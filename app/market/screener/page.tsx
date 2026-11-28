@@ -1,3 +1,4 @@
+import { lastCompletedMonth } from '@/lib/fundamental/monthly-sales-clocks';
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
@@ -9,15 +10,6 @@ export const metadata = pageMetadata({
   description: "مقایسهٔ فروش هم‌دورهٔ شرکت‌ها با دسترسی به گزارش کدال و نمودار روند فروش.",
   path: "/market/screener",
 });
-
-function lastCompletedMonth() {
-  const date = new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn", {
-    year: "numeric", month: "numeric", timeZone: "Asia/Tehran",
-  }).formatToParts(new Date());
-  const year = Number(date.find(part => part.type === "year")?.value);
-  const month = Number(date.find(part => part.type === "month")?.value);
-  return `${month === 1 ? year - 1 : year}-${String(month === 1 ? 12 : month - 1).padStart(2, "0")}`;
-}
 
 export default async function SalesScreenerPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

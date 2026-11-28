@@ -9,6 +9,8 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import FundamentalCharts from "@/components/symbol/FundamentalCharts";
 import MonthlySalesCharts from "@/components/symbol/MonthlySalesCharts";
+import MonthlySalesComparison from "@/components/market/MonthlySalesComparison";
+import { lastCompletedMonth } from "@/lib/fundamental/monthly-sales-clocks";
 import QuarterlyCharts from "@/components/symbol/QuarterlyCharts";
 import HistoryChart, { type HistoryPoint } from "@/components/terminal/HistoryChart";
 import HistoryRecovery from "@/components/symbol/HistoryRecovery";
@@ -588,6 +590,8 @@ export default async function SymbolPage({ params, searchParams }: PageProps) {
             fundamental={
               <div className="space-y-6">{fundamentalTab}</div>
             }
+            monthlyRecovery={!isFund && fundamentalRead.state === "error" && !fundamentalCard
+              ? <MonthlySalesComparison symbols={[sym]} period={lastCompletedMonth()} /> : undefined}
             reports={<CodalReportsTab symbol={sym} stored={storedReports} readFailed={fundamentalRead.state === "error"} />}
             assembly={<SymbolLiveDetail symbol={sym} sections="assembly" />}
           />
