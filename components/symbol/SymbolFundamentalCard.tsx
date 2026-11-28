@@ -83,8 +83,8 @@ export default function SymbolFundamentalCard({ card }: { card: FundamentalCardD
         {fa(card.narrative)}
       </p>
       {measure === "sales" && (
-        <a className={styles.sourceLink} href={"/market/screener?" + new URLSearchParams({period: card.latestMonth, symbol: card.symbol})}>
-          مقایسه با ماه هم‌دوره و بررسی دو سند فروش
+        <a className={styles.sourceLink} href={`/market/screener?period=${encodeURIComponent(card.latestMonth)}&symbol=${encodeURIComponent(card.symbol)}`}>
+          بررسی فروش هم‌دوره و اسناد موجود
         </a>
       )}
 
