@@ -79,7 +79,10 @@ for (const outcome of ["success", "error", "rejection"] as const) {
     await pending; page.render();
     assert.deepEqual(host.navigation, []);
     assert.equal(sdkSessionCommitted, outcome === "success");
-    assert.equal(page.text(), message, "UI deadline is not an SDK cancellation/session rollback");
+    if (outcome === "success") {
+      assert.match(page.text(), /ورود شما تأیید شد/);
+      assert.equal(page.find("a", node => node.props.href === "/dashboard").props.href, "/dashboard");
+    } else assert.equal(page.text(), message);
     await page.submit(); assert.equal(host.calls.length, 1);
     assert.equal(page.find("button", node => node.props.type === "submit").props.disabled, true);
     assert.equal(host.timerCount, 0);
