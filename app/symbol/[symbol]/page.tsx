@@ -11,6 +11,7 @@ import FundamentalCharts from "@/components/symbol/FundamentalCharts";
 import MonthlySalesCharts from "@/components/symbol/MonthlySalesCharts";
 import QuarterlyCharts from "@/components/symbol/QuarterlyCharts";
 import HistoryChart, { type HistoryPoint } from "@/components/terminal/HistoryChart";
+import HistoryRecovery from "@/components/symbol/HistoryRecovery";
 import PriceNavChart, { type PriceNavPoint } from "@/components/symbol/PriceNavChart";
 import FundAnalysisPanel from "@/components/fund/FundAnalysisPanel";
 import AccountBridge from "@/components/account/AccountBridge";
@@ -490,7 +491,7 @@ export default async function SymbolPage({ params, searchParams }: PageProps) {
                       style={{ borderColor: "var(--line-strong)", color: "var(--text-3)" }}
                     >
                       {historyRead.state === "error"
-                        ? "خواندن تاریخچهٔ این نماد موفق نشد؛ این وضعیت به معنی نبود تاریخچه در سامانه نیست. دوباره صفحه را باز کنید."
+                        ? <HistoryRecovery key={sym} symbol={sym}>خواندن تاریخچهٔ این نماد موفق نشد.</HistoryRecovery>
                         : "در نتیجهٔ خواندن فعلی، تاریخچه‌ای برای این نماد ثبت نشده است."}
                     </div>
                   )}

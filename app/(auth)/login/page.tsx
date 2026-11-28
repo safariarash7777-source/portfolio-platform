@@ -249,7 +249,7 @@ function LoginPageContent() {
               className="font-bold"
               style={{ color: "var(--navy)" }}
             >
-              {process.env.NEXT_PUBLIC_OPEN_REGISTRATION === "true" ? "ثبت‌نام کنید" : "راهنمای عضویت با دعوت‌نامه"}
+              {process.env.NEXT_PUBLIC_OPEN_REGISTRATION === "true" ? "ثبت‌نام کنید" : "عضویت با گوگل یا دعوت‌نامه"}
             </Link>
           </div>
         </div>

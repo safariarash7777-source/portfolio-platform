@@ -8,3 +8,18 @@
 .private-workspace-heading nav{display:flex;flex-wrap:wrap;gap:0 1.15rem;margin-block-start:.65rem}
 .private-workspace-heading nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold-ink);font-size:.86rem;font-weight:700}
 .private-workspace-heading nav a:hover{text-decoration:underline}.private-workspace-heading nav a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+.member-section-head { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.member-section-title { padding: clamp(18px, 4vw, 36px); border-inline-start: 4px solid var(--gold); background: linear-gradient(115deg,var(--cream),var(--surface) 70%); }
+.member-section-title h1 { font-size: clamp(1.65rem, 4vw, 2.8rem); line-height: 1.4; margin-block: .35rem; }
+.member-section-tabs { display: flex; flex-wrap: wrap; gap: .25rem; padding: .5rem; border-block-start: 1px solid var(--line); }
+.member-section-tabs a { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding-inline: .85rem; border-radius: 12px; font-size: .85rem; }
+.member-section-tabs a[aria-current] { background: #13284c; color: #fff; }
+.member-section-tabs a:hover { text-decoration: underline; }
+[data-member-section] .card { border-radius: 16px; min-width: 0; }
+[data-member-section] dd { font-variant-numeric: tabular-nums; }
+[data-member-section] form[aria-label="انتخاب دورهٔ جریان نقد"] { border-inline-start: 4px solid var(--gold); }
+@media(max-width: 480px) {
+  .member-section-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .member-section-tabs a { padding-inline: .2rem; font-size: .78rem; }
+}

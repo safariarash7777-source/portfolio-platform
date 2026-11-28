@@ -1,3 +1,4 @@
+import MemberSectionHeader from "@/components/dashboard/MemberSectionHeader";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { loadPortfolioSnapshot, loadPriceRows, loadVersionDebts } from "@/lib/portfolio/service";
@@ -37,13 +38,13 @@ export default async function HoldingsPage({
   // می‌ماند — و هر سه ایرادِ بازبینی دقیقاً در همین اتصال بودند.
 
   return (
-    <><Navbar /><main id="main-content" className="mx-auto w-full max-w-6xl space-y-6 px-5 py-8" dir="rtl">
-      <header className="private-workspace-heading">
+    <><Navbar /><main id="main-content" data-member-section className="mx-auto w-full max-w-6xl space-y-6 px-5 py-8" dir="rtl">
+      <MemberSectionHeader current="/dashboard/holdings">
         <span className="eyebrow">داشبورد</span>
         <h1 className="font-display text-2xl md:text-3xl font-bold mt-1" style={{ color: "var(--navy-deep)" }}>
           دارایی، بدهی و خالص ثروت
         </h1>
-      </header>
+      </MemberSectionHeader>
 
       {historical && selected && <aside aria-labelledby="history-basis" className="card space-y-2 border-s-4 p-5" style={{ borderInlineStartColor: "var(--gold)" }}>
         <h2 id="history-basis" className="font-display text-lg font-bold" style={{ color: "var(--navy-deep)" }}>نسخهٔ بایگانی‌شدهٔ {toPersianDigits(selected.version)}</h2>

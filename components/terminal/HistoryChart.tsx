@@ -140,7 +140,8 @@ export default function HistoryChart({ points }: { points: HistoryPoint[] }) {
         </p>
         <div className="relative h-80">
           <div ref={priceRef} className="h-full w-full" />
-          {interactivePoints !== points && <div className="absolute inset-0"><HistoryPreview points={points} field="close" /></div>}
+          {(interactivePoints !== points || !points.some(day => Number.isFinite(day.close))) &&
+            <div className="absolute inset-0" style={{ background: "var(--surface)" }}><HistoryPreview points={points} field="close" /></div>}
         </div>
       </div>
       <div className="card p-3">
@@ -149,7 +150,8 @@ export default function HistoryChart({ points }: { points: HistoryPoint[] }) {
         </p>
         <div className="relative h-40">
           <div ref={flowRef} className="h-full w-full" />
-          {interactivePoints !== points && <div className="absolute inset-0"><HistoryPreview points={points} field="netFlow" /></div>}
+          {(interactivePoints !== points || !points.some(day => Number.isFinite(day.netFlow))) &&
+            <div className="absolute inset-0" style={{ background: "var(--surface)" }}><HistoryPreview points={points} field="netFlow" /></div>}
         </div>
       </div>
     </div>
