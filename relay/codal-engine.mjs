@@ -22,7 +22,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import {
   classifyAnnouncement, fetchAnnouncementsPage, fetchOfficialMonthlyPage, downloadAndParse,
-  insertParsedReport, existingUrlsFor, faToEn, codalEnv, monthlySectorProfile, monthlyWorkbookType,
+  insertParsedReport, existingUrlsFor, storedReportInventory, faToEn, codalEnv, monthlySectorProfile, monthlyWorkbookType,
   jalaliYmdToGregorian, metaFromAnnouncement, isIndustrialMonthlyWorkbook, readIndustrialMonthlyDecision, readSupplementalMonthlyDecision,
   PARSER_VERSION, MONTHLY_PERIOD_REPAIR_VERSION,
 } from "./codal.mjs";
@@ -756,9 +756,10 @@ async function recoverStoredReports({monthlyOnly,interimWindow=null,monthlyBound
         const retryKey=decisionKey || monthlyRetryKey(a.link,kind,a);
         if(!retryKey||state.fails[retryKey]||!(state.fails[failureKey(a.link,kind,a)]||state.fails[a.link]))continue;
       }
-      if(!knownBySymbol.has(a.l18))knownBySymbol.set(a.l18,await existingUrlsFor(a.l18));
-      const known=knownBySymbol.get(a.l18);
-      if(known.has(a.link)){
+      if(!knownBySymbol.has(a.l18))knownBySymbol.set(a.l18,await storedReportInventory(a.l18, monthlyOnly));
+      const { known, repairs }=knownBySymbol.get(a.l18);
+      const repair = monthlyOnly && kind === "ن-۳۰" && isIndustrialMonthlyWorkbook(a) && repairs.get(a.link);
+      if(known.has(a.link) && !repair){
         st.skippedKnown++;
         if(replay)clearFailure(a,kind);
         advance(row.id);continue;
@@ -768,13 +769,14 @@ async function recoverStoredReports({monthlyOnly,interimWindow=null,monthlyBound
       try {
         const type=monthlyWorkbookType(a);
         const useSupplementalDecision = replay && (['5','6'].includes(type) || (type==='1' && decisionKey));
-        const data = decisionKey && type==='0' ? await readIndustrialMonthlyDecision(a)
+        const data = repair || (decisionKey && type==='0') ? await readIndustrialMonthlyDecision(a)
           : useSupplementalDecision ? await readSupplementalMonthlyDecision(a)
           : await downloadAndParse(a,kind,()=>{stage='admission';},event=>{rejection??=admissionEvent(event,kind);});
         if(decisionKey && !data)state.fails[decisionKey]=1;
-        if(data){
+        if(data && (!repair || (data.unit === "میلیون ریال" && data.period_end === repair.period &&
+            data.period_total_amount === repair.amount && data.monthly_source?.sha256))){
           stage='persistence';st.inserted+=await insertParsedReport(a,kind,data);
-          known.add(a.link);clearFailure(a, kind);
+          known.add(a.link);repairs.delete(a.link);clearFailure(a, kind);
         } else {
           st.parseFailed++;recordFailureDiagnostic('admission','rejected');
           recordRejectedFiling(a,kind,rejection);recordFail(a.link,kind,a,replay);

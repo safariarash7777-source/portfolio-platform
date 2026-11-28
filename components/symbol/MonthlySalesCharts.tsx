@@ -462,7 +462,7 @@ export default function MonthlySalesCharts({
         <QCard
           id="q-monthly-sales"
           question={`${measureLabel} ماهانه چطور حرکت می‌کند؟`}
-          subtitle={`${measureLabel} ماهانهٔ سال ${faDigits(m.currentFY)}${m.priorFY ? ` در کنار سال ${faDigits(m.priorFY)}` : ""} · خط طلایی: میانگین سال جاری · ماه بدون گزارش خالی است`}
+          subtitle={`${measureLabel} ماهانهٔ سال ${faDigits(m.currentFY)}${m.priorFY ? ` در کنار سال ${faDigits(m.priorFY)}` : ""} · خط طلایی: میانگین ${faDigits(m.currentMonths.filter(month => month.amount !== null).length)} ماه دارای مبلغ معتبر · ماه بدون مبلغ معتبر خالی است`}
           narrative={narrativeMonthlyVsAvg(m)}
         >
           <MonthlyBars m={m} />

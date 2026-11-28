@@ -946,6 +946,21 @@ async function fetchAnnouncements(symbol, category) {
   return announcementRows(json);
 }
 
+export function readV2AnnouncementPage(result, page) {
+  if (result?.successful !== true || result.code_http !== 200) {
+    throw Object.assign(new Error("Codal V2 rejected announcement request"), {
+      status: result?.code_http, noRetry: true,
+    });
+  }
+  if (result.page !== page || !Array.isArray(result.data) ||
+      !Number.isInteger(result.count_page) || result.count_page < 0 ||
+      !Number.isInteger(result.count_announcement) || result.count_announcement < 0 ||
+      (!result.data.length && result.count_announcement > 0 && page <= result.count_page)) {
+    throw Object.assign(new Error("Codal V2 inconsistent page"), { name: "AnnouncementSchemaError" });
+  }
+  return announcementRows({ announcement: result.data });
+}
+
 function announcementRows(json) {
   if (!Array.isArray(json?.announcement) || json.announcement.some(a =>
       !a || typeof a !== "object" || Array.isArray(a) || typeof a.link !== "string" || !a.link.trim())) {
@@ -1006,8 +1021,9 @@ const versionedUrl = (link, version = PARSER_VERSION) => version === 1 ? link : 
 
 /** source_urlهای موجود برای نماد — تا اطلاعیهٔ تکراری دوباره دانلود نشود.
  * فقط ردیف‌های نسخهٔ فعلی ملاک‌اند (پسوند #pv جدا می‌شود). */
-async function existingUrls(symbol) {
-  const qs = new URLSearchParams({ select: "source_url", symbol: `eq.${symbol}`, data: "not.is.null", limit: "500" });
+export async function storedReportInventory(symbol, reviewUnits = false) {
+  const select = reviewUnits ? "source_url,report_kind,unit:data->>unit,period:data->>period_end,amount:data->period_total_amount" : "source_url";
+  const qs = new URLSearchParams({ select, symbol: `eq.${symbol}`, data: "not.is.null", limit: "500" });
   const res = await fetch(`${SUPABASE_URL}/rest/v1/codal_reports?${qs}`, {
     headers: SB_HDRS(), signal: AbortSignal.timeout(15000),
   });
@@ -1017,13 +1033,25 @@ async function existingUrls(symbol) {
     throw new Error("existing reports invalid schema");
   }
   const cur = new Set();
+  const repairs = new Map();
+  const newer = new Set();
   for (const r of rows) {
     if (!r.source_url) continue; // legacy metadata-only rows may have no source_url
     const m = String(r.source_url || "").match(/^(.*?)#pv(\d+)$/);
     const [base, ver] = m ? [m[1], Number(m[2])] : [r.source_url, 1];
     if (ver >= PARSER_VERSION) cur.add(base);
+    if (ver >= MONTHLY_PERIOD_REPAIR_VERSION) newer.add(base);
+    if (reviewUnits && ver === PARSER_VERSION && r.report_kind === "ن-۳۰" && !r.unit &&
+        typeof r.period === "string" && Number.isSafeInteger(r.amount) && r.amount >= 0) {
+      repairs.set(base, { period: r.period, amount: r.amount });
+    }
   }
-  return cur;
+  for (const link of newer) repairs.delete(link);
+  return { known: cur, repairs };
+}
+
+async function existingUrls(symbol) {
+  return (await storedReportInventory(symbol)).known;
 }
 
 // A zero insert count is a duplicate, not proof that parsed data was persisted.
@@ -1127,6 +1155,26 @@ export async function fetchAnnouncementsPage({ l18, category, page = 1, date_sta
     ? { producer: "codal-list", budgetClass: "standard" }
     : { producer: "codal-archive", budgetClass: "bulk" };
   if (process.env.CODAL_ANNOUNCEMENT_SOURCE === 'official') return readOfficialAnnouncements({ l18, category, page, date_start });
+  // V2 does not document legacy category or subsidiary filters. Migrate only
+  // unfiltered current discovery; a filtered archive has different semantics.
+  if (process.env.CODAL_CURRENT_FEED_V2 === "true" && purpose === "current" &&
+      !category && !l18 && !date_start) {
+    if (!budgetPorts.client) {
+      if (!budgetPorts.countLegacy) throw Object.assign(new Error("Codal V2 requires metered transport"), { noRetry: true });
+      await budgetPorts.countLegacy(allocation.producer, allocation.budgetClass);
+      const query = new URLSearchParams({ key: BRSAPI_KEY, page: String(page) });
+      const response = await fetch(`${BRSAPI_BASE}/Codal/v2/Announcement.php?${query}`, {
+        headers: HDRS, signal: AbortSignal.timeout(25000), redirect: "error",
+      });
+      if (!response.ok) throw Object.assign(new Error(`Codal V2 HTTP ${response.status}`), { status: response.status, noRetry: true });
+      return readV2AnnouncementPage(await response.json(), page);
+    }
+    const result = await budgetPorts.client.request({
+      endpoint: "Codal/v2/Announcement.php", params: { page: String(page) },
+      ...allocation, priority: "background", dedupeTtlMs: 300_000, timeoutMs: 25_000,
+    });
+    return readV2AnnouncementPage(result, page);
+  }
   const qs = new URLSearchParams({
     key: BRSAPI_KEY, page: String(page),
     only_main_company: "true", only_subsidiaries: "false",
