@@ -21,11 +21,13 @@ type TabKey = (typeof TABS)[number]["key"];
 export default function SymbolTabs({
   overview,
   fundamental,
+  monthlyRecovery,
   reports,
   assembly,
 }: {
   overview: ReactNode;
   fundamental: ReactNode;
+  monthlyRecovery?: ReactNode;
   reports: ReactNode;
   assembly: ReactNode;
 }) {
@@ -106,6 +108,7 @@ export default function SymbolTabs({
           <div key={tab.key} role="tabpanel" id={`${tabId}-${tab.key}-panel`}
             aria-labelledby={`${tabId}-${tab.key}-tab`} tabIndex={0}
             data-symbol-tab={tab.key} hidden={active !== tab.key}>
+            {active === "fundamental" && tab.key === active && monthlyRecovery}
             {{ overview, fundamental, reports, assembly }[tab.key]}
           </div>
         ))}

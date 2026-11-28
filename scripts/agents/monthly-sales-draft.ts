@@ -16,7 +16,9 @@ async function main() {
   const {packet, context, provenance} = monthlyResearchEvidence(JSON.parse(await readFile(filename,"utf8")), symbol);
   if (!mode) { console.log(JSON.stringify({packet, provenance})); return; }
   const root = process.env.PORTFOLIO_RESEARCH_HOME || join(process.env.LOCALAPPDATA || "", "PortfolioResearch");
-  const digest = createHash("sha256").update(JSON.stringify([RESEARCH_MODEL, context, provenance])).digest("hex");
+  // Reading the same filings again must not spend another inference allowance.
+  const {checkedAt: _checkedAt, readState: _readState, ...filingIdentity} = provenance;
+  const digest = createHash("sha256").update(JSON.stringify([RESEARCH_MODEL, context, filingIdentity])).digest("hex");
   const dir = join(root, "monthly-sales-review");
   const output = join(dir,digest+".json");
   const ran = await withResearchLock(join(root,"worker.lock"), async () => {

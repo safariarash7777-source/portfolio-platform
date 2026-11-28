@@ -110,7 +110,7 @@ function monthSeries(reports: CodalN30Data[]): Map<string, CodalN30Data> {
   for (const r of reports) {
     if (!r || !Array.isArray(r.products)) continue;
     const month = String(r.period_end).slice(0, 7);
-    if (!/^\d{4}-\d{2}$/.test(month)) continue;
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) continue;
     if (!byMonth.has(month)) byMonth.set(month, r);
   }
   return new Map([...byMonth.entries()].sort((a, b) => a[0].localeCompare(b[0])));
@@ -184,7 +184,8 @@ export function buildFundamentalCard(
   const measure = latest?.monthly_measure ?? "sales";
 
   // سری ۱۲ ماه اخیر
-  const months12: CardMonth[] = monthKeys.slice(-12).map((month) => {
+  const cutoff = latestMonth && priorYearMonth(latestMonth);
+  const months12: CardMonth[] = monthKeys.filter(month => cutoff && month > cutoff).map((month) => {
     const r = series.get(month)!;
     let dom = 0, exp = 0;
     for (const p of r.products) {

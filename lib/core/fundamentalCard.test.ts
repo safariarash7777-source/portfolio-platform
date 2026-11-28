@@ -160,6 +160,14 @@ test("سری ۱۲ ماه: یکتاسازی ماه، مرتب قدیم←جدید
   assert.ok(y1404 && y1404.yoyPct !== null);
 });
 
+test("missing months keep the trailing calendar window and prior-year comparison separate", () => {
+  const card = buildFundamentalCard("فملی", [
+    report("1405-08", 200, []), report("1405-06", 140, []), report("1404-08", 100, []),
+  ]);
+  assert.deepEqual(card.months12.map(m => m.month), ["1405-06", "1405-08"]);
+  assert.equal(card.yoyPct, 100);
+});
+
 test("ورودی خالی → کارت null-safe (بدون throw، بدون عدد ساختگی)", () => {
   const card = buildFundamentalCard("فملی", []);
   assert.equal(card.latestMonth, null);
