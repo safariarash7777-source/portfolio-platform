@@ -958,7 +958,15 @@ export function readV2AnnouncementPage(result, page) {
       (!result.data.length && result.count_announcement > 0 && page <= result.count_page)) {
     throw Object.assign(new Error("Codal V2 inconsistent page"), { name: "AnnouncementSchemaError" });
   }
-  return announcementRows({ announcement: result.data });
+  return announcementRows({ announcement: result.data }).map(row => {
+    const announcement = { ...row };
+    for (const key of ["date_send", "date_publish"]) {
+      if (typeof row[key] === "string" && /^1[34]\d{2}-\d{2}-\d{2}$/.test(row[key])) {
+        announcement[key] = row[key].replaceAll("-", "/");
+      }
+    }
+    return announcement;
+  });
 }
 
 function announcementRows(json) {
