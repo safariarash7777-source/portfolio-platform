@@ -1006,8 +1006,9 @@ const versionedUrl = (link, version = PARSER_VERSION) => version === 1 ? link : 
 
 /** source_urlهای موجود برای نماد — تا اطلاعیهٔ تکراری دوباره دانلود نشود.
  * فقط ردیف‌های نسخهٔ فعلی ملاک‌اند (پسوند #pv جدا می‌شود). */
-async function existingUrls(symbol) {
-  const qs = new URLSearchParams({ select: "source_url", symbol: `eq.${symbol}`, data: "not.is.null", limit: "500" });
+export async function storedReportInventory(symbol, reviewUnits = false) {
+  const select = reviewUnits ? "source_url,report_kind,unit:data->>unit,period:data->>period_end,amount:data->period_total_amount" : "source_url";
+  const qs = new URLSearchParams({ select, symbol: `eq.${symbol}`, data: "not.is.null", limit: "500" });
   const res = await fetch(`${SUPABASE_URL}/rest/v1/codal_reports?${qs}`, {
     headers: SB_HDRS(), signal: AbortSignal.timeout(15000),
   });
@@ -1017,13 +1018,25 @@ async function existingUrls(symbol) {
     throw new Error("existing reports invalid schema");
   }
   const cur = new Set();
+  const repairs = new Map();
+  const newer = new Set();
   for (const r of rows) {
     if (!r.source_url) continue; // legacy metadata-only rows may have no source_url
     const m = String(r.source_url || "").match(/^(.*?)#pv(\d+)$/);
     const [base, ver] = m ? [m[1], Number(m[2])] : [r.source_url, 1];
     if (ver >= PARSER_VERSION) cur.add(base);
+    if (ver >= MONTHLY_PERIOD_REPAIR_VERSION) newer.add(base);
+    if (reviewUnits && ver === PARSER_VERSION && r.report_kind === "ن-۳۰" && !r.unit &&
+        typeof r.period === "string" && Number.isSafeInteger(r.amount) && r.amount >= 0) {
+      repairs.set(base, { period: r.period, amount: r.amount });
+    }
   }
-  return cur;
+  for (const link of newer) repairs.delete(link);
+  return { known: cur, repairs };
+}
+
+async function existingUrls(symbol) {
+  return (await storedReportInventory(symbol)).known;
 }
 
 // A zero insert count is a duplicate, not proof that parsed data was persisted.
