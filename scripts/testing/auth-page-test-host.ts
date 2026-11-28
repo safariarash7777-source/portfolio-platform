@@ -59,6 +59,7 @@ export function loginPageHost(signIn: SignIn, query = "") {
   }).outputText, {
     exports: loaded.exports, React,
     require(name: string) {
+      if (name === "@/components/account/GoogleEntry") return { __esModule: true, default: () => null };
       if (name === "react") return hooks;
       if (name === "next/navigation") return { useSearchParams: () => new URLSearchParams(query) };
       if (name === "next/link" || name === "@/components/ui/Logo") return { __esModule: true, default: passthrough };

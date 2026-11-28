@@ -18,6 +18,19 @@ import { buildMonthlySales } from "../../../lib/core/monthlyReport";
 
 Object.assign(globalThis, { React });
 
+test("history price and flow draw stored observations in server HTML before hydration", async () => {
+  const { default: HistoryChart } = await import("../../../components/terminal/HistoryChart");
+  const markup = renderToStaticMarkup(React.createElement(HistoryChart, {
+    points: [
+      { time: 1, close: 100, netFlow: -3000 },
+      { time: 2, close: 110, netFlow: null },
+      { time: 3, close: null, netFlow: 1200 },
+    ],
+  }));
+  assert.match(markup, /<path d="M12,108 L300,12 "/);
+  assert.equal((markup.match(/<line /g) ?? []).length, 2);
+});
+
 const require = createRequire(import.meta.url);
 const cssModule = { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) };
 // Only the offline Node renderer needs this; Next compiles the actual stylesheet.

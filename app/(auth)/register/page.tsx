@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState, type FormEvent } from "react";
+import GoogleEntry from "@/components/account/GoogleEntry";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff, UserPlus, CheckCircle } from "lucide-react";
@@ -162,6 +163,7 @@ function RegisterPageContent() {
         </div>
 
         <div className="card-elevated p-8">
+          <GoogleEntry next={returnTo} disabled={loading} />
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             {/* full_name */}
             <Field
