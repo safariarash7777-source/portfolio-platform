@@ -537,8 +537,8 @@ export function narrativeMonthlyVsAvg(m: MonthlySales): string | null {
   const diff = pct(latestAmount - m.avgCurrent, m.avgCurrent);
   if (diff === null || diff === 0) return null;
   return diff > 0
-    ? `${monthlyMeasureLabel(m.measure)} ${m.latestMonthLabel} حدود ${pctText(diff)} بالاتر از میانگین ماهانهٔ سال ${m.currentFY} است.`
-    : `${monthlyMeasureLabel(m.measure)} ${m.latestMonthLabel} حدود ${pctText(diff)} پایین‌تر از میانگین ماهانهٔ سال ${m.currentFY} است.`;
+    ? `${monthlyMeasureLabel(m.measure)} ${m.latestMonthLabel} حدود ${pctText(diff)} بالاتر از میانگین ماه‌های دارای مبلغ معتبر در ${m.currentFY} است.`
+    : `${monthlyMeasureLabel(m.measure)} ${m.latestMonthLabel} حدود ${pctText(diff)} پایین‌تر از میانگین ماه‌های دارای مبلغ معتبر در ${m.currentFY} است.`;
 }
 
 /** روایت چارت ۲: تجمیعی سال جاری در برابر هم‌دورهٔ سال قبل. */
