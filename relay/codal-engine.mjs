@@ -35,6 +35,7 @@ const isBrsLocalDeferral = error => isBrsDeferred(error) || isBrsBudgetDeferral(
 function noteDeferral(error, phase) {
   const reason = isBrsDeferred(error) ? "local_transport" :
     isBrsBudgetDeferral(error) ? "internal_budget" :
+    error?.code === "codal_document_transport" ? "official_document_transport" :
     isCodalSourceDeferred(error) ? "official_source_hold" : null;
   if (reason && !engineStatus.lastDeferral) engineStatus.lastDeferral = { phase, reason };
 }
