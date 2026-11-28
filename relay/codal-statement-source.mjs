@@ -328,7 +328,8 @@ async function captureDecision(url,fetchImpl,request={},reportPath=INTERIM_PATH)
   codalAccess.inspect(htmlBytes.toString('utf8'));
   return {url,htmlBytes,sha256:hash(htmlBytes)};
  };
- const pending=requestTail.then(operation,operation);requestTail=pending.catch(()=>{});return pending;
+ const pending=requestTail.then(operation,operation).catch(error=>{throw codalAccess.documentError(error);});
+ requestTail=pending.catch(()=>{});return pending;
 }
 
 // Only the publisher's advertised read-only sheet selector may be posted. No

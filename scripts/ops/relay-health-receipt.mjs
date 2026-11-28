@@ -87,7 +87,7 @@ function codalDetails(engine, archive) {
     admissionDiagnostics: diagnostics(engine?.admissionDiagnostics, ADMISSION_REASONS),
     lastDeferral: engine?.lastDeferral == null ? null : {
       phase: choice(engine.lastDeferral.phase, ['announcement_search', 'feed_report', 'stored_report', 'issuer_backfill']),
-      reason: choice(engine.lastDeferral.reason, ['local_transport', 'internal_budget', 'official_source_hold']),
+      reason: choice(engine.lastDeferral.reason, ['local_transport', 'internal_budget', 'official_source_hold', 'official_document_transport']),
     },
     archive: {
       reportScope: choice(archive?.reportScope, ['monthly_only', 'all_reports']),

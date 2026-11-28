@@ -1002,6 +1002,8 @@ async function downloadExcelHtml(url, onBody) {
       return html;
     } catch (e) {
       if (isBrsLocalDeferral(e) || isCodalSourceDeferred(e)) throw e;
+      const documentError = codalAccess.documentError(e);
+      if (documentError !== e) throw documentError;
       lastErr = e;
       if (attempt < 3) await sleep(3000 * attempt);
     }
@@ -1654,7 +1656,14 @@ export async function downloadAndParse(a, kind, onDownloaded = () => {}, onRejec
     // A failed Excel endpoint must not hide a valid same-report publisher
     // statement. Local quota deferrals still stop immediately; unsupported or
     // rejected fallback content retains the original download failure stage.
-    if (kind !== "ن-۱۰" || isBrsLocalDeferral(excelError) || isCodalSourceDeferred(excelError)) throw excelError;
+    if (excelError?.code === "codal_document_transport" && kind === "ن-۳۰" && isIndustrialMonthlyWorkbook(a)) {
+      const verified = await readIndustrialMonthlyDecision(a);
+      if (!verified) throw excelError;
+      onDownloaded();
+      return verified;
+    }
+    if (kind !== "ن-۱۰" || isBrsLocalDeferral(excelError) ||
+        (isCodalSourceDeferred(excelError) && excelError.code !== "codal_document_transport")) throw excelError;
     const result = await loadDecisionStatement(a, metaFrom(a, kind), { fetchImpl: fetch });
     if (!result.data) throw excelError;
     onDownloaded();

@@ -19,6 +19,21 @@ test('publisher challenge persists a bounded hold, survives restart and allows l
   assert.throws(() => restarted.restore('0'), /invalid/);
 });
 
+test('an unreachable publisher defers the report without poisoning later scheduled attempts', async () => {
+  const timeout = new TypeError('fetch failed', {cause: Object.assign(new Error(), {code:'UND_ERR_CONNECT_TIMEOUT'})});
+  let offline = true;
+  const {parser, counts} = loadOfflineCodal({fetchFixture: async () => {
+    if (offline) throw timeout;
+    return new Response('<table></table>');
+  }});
+  const report = {link_excel:'https://excel.codal.ir/mock', link:'https://codal.ir/mock'};
+  await assert.rejects(parser.downloadAndParse(report,'ن-۳۰'), {code:'codal_document_transport'});
+  assert.equal(counts.fixtureTransportCalls,1);
+  offline = false;
+  assert.equal(await parser.downloadAndParse(report,'ن-۳۰'),null);
+  assert.equal(counts.fixtureTransportCalls,2);
+});
+
 test('actual Excel producer neither retries CAPTCHA nor falls back to another report route', async () => {
   const { parser, counts } = loadOfflineCodal({ fetchFixture: async () => new Response(challenge) });
   const report = { link_excel: 'https://excel.codal.ir/mock', link: 'https://codal.ir/mock' };
