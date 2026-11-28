@@ -42,6 +42,12 @@ test('existing PKCE callback uses the same client/session without a second token
   assert.deepEqual(f.calls, ['createAuth', 'getUser'])
 })
 
+test('an invitation also validates the authenticated identity before setting a password', async () => {
+  const f = fixture();
+  assert.equal(await recovery.initializePasswordRecovery({ ...f.input, fragment: fragment.replace('type=recovery', 'type=invite') }), 'ready');
+  assert.deepEqual(f.calls, ['clearFragment', 'createAuth', 'setSession', 'getUser']);
+});
+
 for (const bad of [
   '#type=magiclink&access_token=x&refresh_token=y',
   '#type=recovery&access_token=x',

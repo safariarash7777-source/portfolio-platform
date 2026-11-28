@@ -58,6 +58,7 @@ export function loginPageHost(signIn: SignIn, query = "") {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React, esModuleInterop: true }, fileName: filename,
   }).outputText, {
     exports: loaded.exports, React,
+    process: { env: {} },
     require(name: string) {
       if (name === "@/components/account/GoogleEntry") return { __esModule: true, default: () => null };
       if (name === "react") return hooks;

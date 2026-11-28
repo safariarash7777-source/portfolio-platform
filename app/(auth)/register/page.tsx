@@ -116,6 +116,13 @@ function RegisterPageContent() {
     }
   }
 
+  if (process.env.NEXT_PUBLIC_OPEN_REGISTRATION !== "true") return (
+    <main className="card-elevated mx-auto max-w-md space-y-5 p-8" dir="rtl">
+      <h1 className="font-display text-2xl font-bold">عضویت با دعوت‌نامه</h1>
+      <p>برای فعال‌کردن حساب، لینک دعوت‌نامه‌ای را که به ایمیلتان فرستاده شده باز کنید و رمز سایت را انتخاب کنید.</p>
+      <Link className="btn btn-gold w-full" href={accountEntryHref("/login", returnTo)}>ورود اعضای فعلی</Link>
+    </main>
+  );
   if (success) {
     return (
       <div
