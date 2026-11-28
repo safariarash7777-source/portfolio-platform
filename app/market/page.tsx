@@ -19,6 +19,7 @@
  * می‌رود. هیچ کامپوننتی دوباره `stocks.reduce(...)` نمی‌زند.
  */
 import { Suspense } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -297,6 +298,7 @@ export default async function MarketPage({
 
           {/* Commodity quotes read only from the stored market snapshot. */}
           <section id="commodities" className="scroll-mt-24">
+            <Link href="/market/ime" prefetch={false} className="mb-3 inline-block underline">تابلوی بورس کالا · گواهی سپرده و معاملات فیزیکی</Link>
             <CommodityBoard
               rows={ir?.commodities ?? []}
               fetchedAt={ir?.commodityFetchedAt ?? null}
