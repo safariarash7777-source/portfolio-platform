@@ -50,6 +50,7 @@ function LoginPageContent() {
   const [loading, setLoading] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   const [showPass, setShowPass] = useState(false);
+  const [lateSignedIn, setLateSignedIn] = useState(false);
   const [recoveryRequired, setRecoveryRequired] = useState(false);
   const recovery = useRef(false);
   const mounted = useRef(false);
@@ -97,8 +98,15 @@ function LoginPageContent() {
     waitTimer.current = timer;
     try {
       const supabase = createClient();
-      const {error}=await supabase.auth.signInWithPassword({email,password});
-      if (!mounted.current || recovery.current) return;
+      const {error}=await supabase.auth.signInWithPassword({email: email.trim(),password});
+      if (!mounted.current) return;
+      if (recovery.current) {
+        if (!error) {
+          setLateSignedIn(true);
+          setServerError("");
+        }
+        return;
+      }
       if(error){setServerError(supabaseError(error.message));return;}
       // Full navigation has a visible network result and avoids a silently stalled
       // App Router transition while the protected middleware is unavailable.
@@ -215,7 +223,11 @@ function LoginPageContent() {
                 </>
               )}
             </button>
-            {recoveryRequired && (
+            {lateSignedIn && <div role="status">
+              <p>ورود شما تأیید شد.</p>
+              <a className="btn btn-gold w-full" href={returnTo}>ادامه به حساب کاربری</a>
+            </div>}
+            {recoveryRequired && !lateSignedIn && (
               <button
                 type="button"
                 className="btn w-full"
@@ -237,7 +249,7 @@ function LoginPageContent() {
               className="font-bold"
               style={{ color: "var(--navy)" }}
             >
-              ثبت‌نام کنید
+              {process.env.NEXT_PUBLIC_OPEN_REGISTRATION === "true" ? "ثبت‌نام کنید" : "راهنمای عضویت با دعوت‌نامه"}
             </Link>
           </div>
         </div>

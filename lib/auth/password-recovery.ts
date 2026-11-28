@@ -29,7 +29,7 @@ export async function initializePasswordRecovery(input: {
   const access_token = params.get('access_token')
   const refresh_token = params.get('refresh_token')
   if (hasCredentials && (
-    params.get('type') !== 'recovery' ||
+    !['recovery', 'invite'].includes(params.get('type') ?? '') ||
     params.has('error') || params.has('error_description') || params.has('error_code') ||
     params.getAll('access_token').length !== 1 || params.getAll('refresh_token').length !== 1 ||
     params.getAll('type').length !== 1 || !access_token || !refresh_token
