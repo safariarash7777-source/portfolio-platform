@@ -1,7 +1,14 @@
 export default function GoogleEntry({ next, disabled }: { next: string; disabled: boolean }) {
   if (process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN !== "true") return null;
-  return <form action="/auth/google" method="post" className="mb-5">
-    <input type="hidden" name="next" value={next} />
-    <button type="submit" className="btn btn-outline w-full" disabled={disabled}>ادامه با Google</button>
-  </form>;
+  return (
+    <a
+      href={disabled ? undefined : `/auth/google?next=${encodeURIComponent(next)}`}
+      rel="nofollow"
+      aria-disabled={disabled}
+      className="btn w-full mb-5"
+      style={{ background: "var(--surface)", color: "var(--text)", border: "1px solid var(--border)" }}
+    >
+      ادامه با Google
+    </a>
+  );
 }
