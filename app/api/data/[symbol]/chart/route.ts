@@ -3,7 +3,7 @@ import { netIndividualFlow } from "@/lib/core/engine";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ symbol: string }> }) {
   const { symbol } = await params;
-  const result = await readSymbolHistory(symbol, 400);
+  const result = await readSymbolHistory(decodeURIComponent(symbol), 400);
   if (result.state === "error") {
     return Response.json({ error: "history_unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
