@@ -82,6 +82,11 @@ export default function SymbolFundamentalCard({ card }: { card: FundamentalCardD
       >
         {fa(card.narrative)}
       </p>
+      {measure === "sales" && (
+        <a className={styles.sourceLink} href={"/market/screener?" + new URLSearchParams({period: card.latestMonth, symbol: card.symbol})}>
+          مقایسه با ماه هم‌دوره و بررسی دو سند فروش
+        </a>
+      )}
 
       {/* لایهٔ ۲ — زمینه/روند (تاشو) */}
       <button
@@ -91,7 +96,7 @@ export default function SymbolFundamentalCard({ card }: { card: FundamentalCardD
         aria-expanded={openTrend}
         aria-controls={trendId}
       >
-        <span>{measure === "sales" ? "روند و ترکیب فروش" : `روند ${measureLabel}`} (۱۲ ماه)</span>
+        <span>{measure === "sales" ? "روند و ترکیب فروش" : `روند ${measureLabel}`} · {fa(card.months12.length)} ماه دارای گزارش از ۱۲ ماه منتهی به {fa(card.latestMonth)}</span>
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       <div id={trendId} hidden={!openTrend}>
