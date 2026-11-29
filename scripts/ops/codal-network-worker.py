@@ -29,6 +29,8 @@ if request["action"] == "list":
         raise ValueError("invalid exclusions")
     excluded = ",".join(map(str, ignored)) or "0"
     sql = projection + f""" where f.category in ('ماهانه','صورت مالی')
+       and (translate(f.report_code,'۰۱۲۳۴۵۶۷۸۹','0123456789') in ('ن-30','ن-10')
+            or coalesce(trim(f.report_code),'')='')
        and f.id not in ({excluded}) and f.link like 'https://codal.ir/%'
        and not exists (select 1 from codal_reports r where r.symbol=f.symbol
          and r.source_url in (f.link||'#pv2', f.link||'#pv3') and r.data is not null)
