@@ -34,8 +34,24 @@ if request["action"] == "list":
        and f.id not in ({excluded}) and f.link like 'https://codal.ir/%'
        and not exists (select 1 from codal_reports r where r.symbol=f.symbol
          and r.source_url in (f.link||'#pv2', f.link||'#pv3') and r.data is not null)
-       order by f.id desc limit 10"""
-    print(json.dumps(query("select row_to_json(t) from (" + sql + ")t")))
+       """
+    cursor = request.get("archiveCursor", 0)
+    if type(cursor) is not int or cursor < 0:
+        raise ValueError("invalid archive cursor")
+    latest = query("select row_to_json(t) from (" + sql + " order by f.id desc limit 6)t")
+    fresh = latest[:4]
+    skip = ",".join(str(r["id"]) for r in fresh) or "0"
+    older = sql + f" and f.id not in ({skip})"
+    def archive_batch(condition, limit):
+        return query("select row_to_json(t) from (" + older + condition +
+                     f" order by f.id asc limit {limit})t")
+    archive = archive_batch(f" and f.id > {cursor}", 2)
+    if len(archive) < 2 and cursor:
+        archive += archive_batch(f" and f.id <= {cursor}", 2-len(archive))
+    for record in archive:
+        record["archive"] = True
+    seen = {r["id"] for r in fresh + archive}
+    print(json.dumps((fresh + archive + [r for r in latest if r["id"] not in seen])[:6]))
 else:
     row = request["row"]
     filing_id = request["id"]

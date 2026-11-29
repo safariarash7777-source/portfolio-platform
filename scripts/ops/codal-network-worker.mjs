@@ -31,7 +31,7 @@ function save(){
 codalAccess.restore(state.hold);
 codalAccess.check();
 for(const [id,until] of Object.entries(state.retry)) if(until<=Date.now()) delete state.retry[id];
-const list=remote({action:'list',ignored:Object.keys(state.retry).map(Number)});
+const list=remote({action:'list',ignored:Object.keys(state.retry).map(Number),archiveCursor:state.archiveCursor??0});
 const nativeFetch=globalThis.fetch;
 globalThis.fetch=(url,init={})=>{
   const parsed=new URL(url);
@@ -76,6 +76,7 @@ for(const a of list.slice(0,6)){
     throw error;
   }
   state.lastCompletedFiling=a.id;
+  if(a.archive) state.archiveCursor=a.id;
   state.lastAttemptAt=new Date().toISOString();
   save();
   await delay(2200);
