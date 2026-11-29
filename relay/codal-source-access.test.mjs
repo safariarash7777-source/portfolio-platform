@@ -4,6 +4,16 @@ import { createCodalAccessGuard, isCodalSourceDeferred } from './codal-source-ac
 import { loadOfflineCodal } from './fixtures/codal-offline.mjs';
 const challenge = '<h1>تأیید کاربر</h1><img id="captchaImage"><input id="captchaCode">کد امنیتی';
 
+test('multi-address network failures stay retryable and mixed failures remain visible', () => {
+  const guard = createCodalAccessGuard();
+  const failure = code => Object.assign(new Error(), {code});
+  const wrap = errors => new TypeError('fetch failed', {cause: new AggregateError(errors)});
+  assert.equal(guard.documentError(wrap([failure('ENETUNREACH'), failure('ECONNREFUSED')])).code,
+    'codal_document_transport');
+  const mixed = wrap([failure('ETIMEDOUT'), failure('CERT_HAS_EXPIRED')]);
+  assert.equal(guard.documentError(mixed), mixed);
+});
+
 test('publisher challenge persists a bounded hold, survives restart and allows later scheduled access', () => {
   let clock = 1000;
   const guard = createCodalAccessGuard({ now: () => clock });
