@@ -86,7 +86,7 @@ async function actualPage(ir: IrMarket, symbol = stock.id, fundamentals: SymbolF
     if (!React.isValidElement(node)) return;
     const element = node as React.ReactElement<Record<string, unknown>>;
     nodes.push(element);
-    walk(element.props.children); walk(element.props.overview); walk(element.props.fundamental);
+    walk(element.props.children); walk(element.props.overview); walk(element.props.fundamental); walk(element.props.reports);
   };
   walk(tree);
   const stat = (label: string) => {

@@ -5,7 +5,7 @@
 // قواعد: گپ واقعی برای ماه غایب (connectNulls=false)، واحد صریح روی محور،
 // روایت template‌ای قطعی زیر هر چارت، رنگ فقط از توکن‌ها.
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -23,9 +23,13 @@ import {
 } from "recharts";
 import { toPersianDigits } from "@/lib/format";
 import type { CodalN30Data } from "@/lib/fundamental/types";
+import { monthlyMarket, withKnownMonthlyQuantities } from "@/lib/core/monthly-quantity";
 import {
   buildMonthlySales,
+  comparableMonthlyReports,
+  dedupeByMonth,
   monthlyMeasureLabel,
+  meaningfulRate,
   narrativeCumulative,
   narrativeMix,
   narrativeMonthlyVsAvg,
@@ -61,6 +65,67 @@ function fmtQty(v: number): string {
 
 function faDigits(v: string | number): string {
   return toPersianDigits(String(v));
+}
+
+function ProductLedger({ reports }: { reports: CodalN30Data[] }) {
+  const months = useMemo(() => dedupeByMonth(comparableMonthlyReports(reports)), [reports]);
+  const periods = [...months.keys()].sort().reverse();
+  const [selection, setSelection] = useState("");
+  const period = months.has(selection) ? selection : periods[0];
+  const report = months.get(period);
+  if (!report) return null;
+  const format = (value: number | null) => value === null || !Number.isFinite(value)
+    ? "—" : value.toLocaleString("fa-IR", { maximumFractionDigits: 6 });
+  return <section className="card p-4 sm:p-5">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h3 className="font-bold">فروش به تفکیک محصول</h3>
+      <label>ماه گزارش <select value={period} onChange={event => setSelection(event.target.value)}>
+        {periods.map(key => <option key={key} value={key}>{faDigits(key)}</option>)}
+      </select></label>
+    </div>
+    {report.products.length ? <div className="overflow-x-auto"><table className="w-full text-right text-sm">
+      <thead><tr>{["محصول", "بازار", "واحد مقدار", "تولید", "مقدار فروش", "نرخ فروش (ریال بر واحد)", "مبلغ فروش (میلیون ریال)"].map(label =>
+        <th key={label} className="whitespace-nowrap p-2">{label}</th>)}</tr></thead>
+      <tbody>{report.products.map((product, index) => {
+        const scoped = withKnownMonthlyQuantities({...report, products: [product]});
+        const row = scoped.products[0];
+        return <tr key={index} className="border-t">
+          {[row.product_name, monthlyMarket(row), scoped.qty_unit ?? "—", format(row.production_qty),
+            format(row.sales_qty), format(meaningfulRate(row)), format(row.sales_amount)].map((value, column) =>
+              <td key={column} className="whitespace-nowrap p-2 tabular-nums">{value}</td>)}
+        </tr>;
+      })}</tbody>
+    </table></div> : <p>ریز محصولات این ماه در دسترس نیست.</p>}
+  </section>;
+}
+
+function SalesSummary({ reports, label }: { reports: CodalN30Data[]; label: string }) {
+  const months = dedupeByMonth(comparableMonthlyReports(reports));
+  const key = [...months.keys()].sort().at(-1);
+  if (!key) return null;
+  const amount = months.get(key)?.period_total_amount;
+  const end = Number(key.slice(0, 4)) * 12 + Number(key.slice(5)) - 1;
+  const number = new Intl.NumberFormat("fa-IR", {maximumFractionDigits: 1});
+  return <div dir="rtl" className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border sm:grid-cols-4" style={{borderColor:"var(--line)", background:"var(--line)"}}>
+    <div className="p-4" style={{background:"var(--navy)",color:"white"}}>
+      <p className="text-xs">{label} · <bdi>{faDigits(key)}</bdi></p>
+      <p className="mt-2 text-lg font-bold">{amount == null ? "—" : number.format(amount)}</p>
+      <p className="text-xs">میلیون ریال</p>
+    </div>
+    {[1, 6, 12].map(offset => {
+      const i = end - offset;
+      const base = Math.floor(i / 12) + "-" + String(i % 12 + 1).padStart(2, "0");
+      const prior = months.get(base)?.period_total_amount;
+      const delta = amount != null && prior != null && prior > 0 ? (amount / prior - 1) * 100 : null;
+      return <div key={offset} className="p-4" style={{background:"var(--surface)"}}>
+        <p className="text-xs">نسبت به {offset === 1 ? "ماه قبل" : offset === 6 ? "شش ماه قبل" : "ماه مشابه پارسال"}</p>
+        <p className="mt-2 font-bold" style={{color:delta == null || delta === 0 ? "var(--text-2)" : delta > 0 ? "var(--success)" : "var(--danger)"}}>
+          {delta == null ? "قابل محاسبه نیست" : number.format(Math.abs(delta)) + "٪ " + (delta > 0 ? "رشد" : delta < 0 ? "افت" : "تغییر")}
+        </p>
+        <p className="text-xs" style={{color:"var(--text-3)"}}><bdi>{faDigits(base)}</bdi> · {prior == null ? "مبلغ نامشخص" : number.format(prior) + " میلیون ریال"}</p>
+      </div>;
+    })}
+  </div>;
 }
 
 /* ── اجزای مشترک کارت (هم‌خانوادهٔ FundamentalCharts) ───────────────────── */
@@ -118,13 +183,30 @@ const tooltipStyle = {
 
 /* ── چارت ۱: فروش ماهانه سال جاری در برابر سال قبل + خط میانگین ─────────── */
 
-function MonthlyBars({ m }: { m: MonthlySales }) {
-  const data = m.currentMonths.map((cm, i) => ({
+function MonthlyBars({ m, reports }: { m: MonthlySales; reports: CodalN30Data[] }) {
+  const [windowMonths, setWindowMonths] = useState<0 | 12 | 24>(0);
+  const months = useMemo(() => dedupeByMonth(comparableMonthlyReports(reports)), [reports]);
+  const latest = [...months.keys()].sort().at(-1)!;
+  const end = Number(latest.slice(0, 4)) * 12 + Number(latest.slice(5)) - 1;
+  const data = windowMonths ? Array.from({length: windowMonths}, (_, i) => {
+    const index = end - windowMonths + 1 + i;
+    const key = Math.floor(index / 12) + "-" + String(index % 12 + 1).padStart(2, "0");
+    return { label: faDigits(key), current: months.get(key)?.period_total_amount ?? null, prior: null };
+  }) : m.currentMonths.map((cm, i) => ({
     label: cm.monthLabel,
     current: cm.amount,
     prior: m.priorMonths ? m.priorMonths[i].amount : null,
   }));
   return (
+    <>
+    <div role="group" aria-label="بازهٔ نمودار" className="mb-2 flex gap-2">
+      {([0, 12, 24] as const).map(n => <button key={n} type="button" aria-pressed={windowMonths === n}
+        onClick={() => setWindowMonths(n)} className="rounded-full border px-3 py-1 text-xs"
+        style={windowMonths === n ? {background:"var(--navy)",color:"white"} : undefined}>
+        {n ? faDigits(n) + " ماه" : "مقایسهٔ سالانه"}
+      </button>)}
+    </div>
+    {windowMonths > 0 && <p className="mb-2 text-xs">تا {faDigits(latest)} · {faDigits(data.filter(row => row.current !== null).length)} از {faDigits(windowMonths)} ماه دارای مبلغ معتبر</p>}
     <div style={{ height: 280 }} dir="ltr">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
@@ -141,11 +223,11 @@ function MonthlyBars({ m }: { m: MonthlySales }) {
             formatter={(v: unknown, name: unknown) => [v == null ? "—" : fmtMR(Number(v)), String(name)]}
           />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          {m.priorMonths ? (
+          {!windowMonths && m.priorMonths ? (
             <Bar dataKey="prior" name={`سال ${faDigits(m.priorFY ?? "")}`} fill="var(--line-strong)" radius={[3, 3, 0, 0]} />
           ) : null}
-          <Bar dataKey="current" name={`سال ${faDigits(m.currentFY)}`} fill="var(--navy)" radius={[3, 3, 0, 0]} />
-          {m.avgCurrent !== null ? (
+          <Bar dataKey="current" name={windowMonths ? monthlyMeasureLabel(m.measure) : `سال ${faDigits(m.currentFY)}`} fill="var(--navy)" radius={[3, 3, 0, 0]} />
+          {!windowMonths && m.avgCurrent !== null ? (
             <ReferenceLine
               y={m.avgCurrent}
               stroke="var(--gold)"
@@ -156,6 +238,7 @@ function MonthlyBars({ m }: { m: MonthlySales }) {
         </ComposedChart>
       </ResponsiveContainer>
     </div>
+    </>
   );
 }
 
@@ -421,10 +504,12 @@ function ProdSalesChart({ points, label }: { points: ProdSalesPoint[]; label?: s
 
 export default function MonthlySalesCharts({
   reports,
+  productReports = reports,
   sourceTitle,
   sourceUrl,
 }: {
   reports: CodalN30Data[];
+  productReports?: CodalN30Data[];
   sourceTitle: string;
   sourceUrl: string | null;
 }) {
@@ -442,7 +527,7 @@ export default function MonthlySalesCharts({
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-[18px] font-extrabold" style={{ color: "var(--heading)" }}>
-            شناسنامهٔ بنیادی — {measureLabel} ماهانه
+            {measureLabel} ماهانه
           </h2>
           <p className="mt-1 text-[12px]" style={{ color: "var(--text-3)" }}>
             {toPersianDigits(String(m.reportCount))} گزارش فعالیت ماهانه (ن-۳۰) کدال · واحد مبالغ: میلیون ریال (نمایش: میلیارد تومان/همت)
@@ -458,6 +543,7 @@ export default function MonthlySalesCharts({
         </div>
       </header>
 
+      <SalesSummary reports={reports} label={measureLabel} />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <QCard
           id="q-monthly-sales"
@@ -465,7 +551,7 @@ export default function MonthlySalesCharts({
           subtitle={`${measureLabel} ماهانهٔ سال ${faDigits(m.currentFY)}${m.priorFY ? ` در کنار سال ${faDigits(m.priorFY)}` : ""} · خط طلایی: میانگین ${faDigits(m.currentMonths.filter(month => month.amount !== null).length)} ماه دارای مبلغ معتبر · ماه بدون مبلغ معتبر خالی است`}
           narrative={narrativeMonthlyVsAvg(m)}
         >
-          <MonthlyBars m={m} />
+          <MonthlyBars m={m} reports={reports} />
         </QCard>
 
         <QCard
@@ -514,6 +600,7 @@ export default function MonthlySalesCharts({
           </QCard>
         ) : null}
       </div>
+      {m.measure === "sales" && <ProductLedger reports={productReports} />}
     </div>
   );
 }

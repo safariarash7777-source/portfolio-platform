@@ -51,6 +51,29 @@ const chartData = (trace: Trace) => trace.props.data as Array<Record<string, str
 const values = (trace: Trace, key: string) => Array.from(chartData(trace), row => row[key]);
 const formatter = (trace: Trace) => trace.props.formatter as (value: unknown, name: unknown) => [string, string];
 
+test("monthly product ledger includes every row and preserves units independently", () => {
+  const rows = [product({ product_name: "محصول اول", qty_unit: "تن" }),
+    product({ product_name: "محصول دوم", qty_unit: null })];
+  const { html } = renderChart([report("1405-08-30", rows)]);
+  const ledger = html.slice(html.indexOf("فروش به تفکیک محصول"));
+  assert.match(ledger, /محصول اول/);
+  assert.match(ledger, /محصول دوم/);
+  const second = ledger.split("محصول دوم")[1].split("</tr>")[0];
+  assert.equal(second.match(/>—</g)?.length, 4);
+});
+
+test("sales summary compares exact calendar months and leaves missing or zero bases unavailable", () => {
+  const { html } = renderChart([
+    report("1405-08-30", [], { period_total_amount: 125 }),
+    report("1405-07-30", [], { period_total_amount: 100 }),
+    report("1405-03-31", [], { period_total_amount: 40 }),
+    report("1404-08-30", [], { period_total_amount: 0 }),
+  ]);
+  assert.ok(html.includes("۲۵٪ رشد"));
+  assert.equal(html.match(/قابل محاسبه نیست/g)?.length, 2);
+  assert.ok(html.includes("۱۴۰۵-۰۲"));
+});
+
 test("issued premium uses the existing amount charts without mixing older sales or displaying product metrics", () => {
   const old = report("1405-06-31");
   const premium = report("1405-07-30", [], {
