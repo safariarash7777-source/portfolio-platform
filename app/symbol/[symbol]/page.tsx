@@ -20,11 +20,9 @@ import AccountBridge from "@/components/account/AccountBridge";
 import SymbolTabs from "@/components/symbol/SymbolTabs";
 import SymbolLiveDetail from "@/components/symbol/SymbolLiveDetail";
 import CodalReportsTab, { type StoredReport } from "@/components/symbol/CodalReportsTab";
-import SymbolFundamentalCard from "@/components/symbol/SymbolFundamentalCard";
 import styles from "@/components/symbol/SymbolDossier.module.css";
 import { withKnownMonthlyQuantities } from '@/lib/core/monthly-quantity';
 import FundamentalReadNotice from "@/components/symbol/FundamentalReadNotice";
-import { buildFundamentalCard } from "@/lib/core/fundamentalCard";
 import { getAccess } from "@/lib/access";
 import { resolveBackTarget } from "@/lib/market-nav";
 import { getStoredIrMarket, type IrStockRow } from "@/lib/market-ir";
@@ -293,79 +291,24 @@ export default async function SymbolPage({ params, searchParams }: PageProps) {
     }
   }
 
-  // WP-F: کارت بنیادی نمادمحور — موتور خالص lib/core/fundamentalCard (فقط وقتی ن-۳۰ هست)
-  const fundamentalCard =
-    fundamentals?.n30 && fundamentals.n30.data.length > 0
-      ? buildFundamentalCard(sym, fundamentals.n30.data, {
-          title: fundamentals.n30.source.title,
-          url: fundamentals.n30.source.source_url,
-        })
-      : null;
-
-  // T6: محتوای تب بنیادی (T1 + T3 + WP4 + کارت بنیادی WP-F + کارت امتیاز آتی)
   const fundamentalTab = (
     <>
-      {/* WP-F — کارت بنیادی سه‌لایه: روایت یک‌خطی + روند + دادهٔ خام (قبل از نمودارها) */}
-      {fundamentalCard && fundamentalCard.narrative ? (
-        <SymbolFundamentalCard card={fundamentalCard} />
-      ) : null}
-      <section
-        className="rounded-xl px-4 py-4"
-        style={{ background: "var(--surface-2)", border: "1px dashed var(--line-strong)" }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[15px] font-bold" style={{ color: "var(--text-2)" }}>
-            کارت امتیاز سه‌محوره (بنیادی · روند · کیفیت گزارش)
-          </h2>
-          <span
-            className="rounded-full px-2 py-0.5 text-[11px] font-medium"
-            style={{ background: "var(--gold-tint)", color: "var(--heading)" }}
-          >
-            به‌زودی
-          </span>
-        </div>
-        <p className="mt-2 text-[13px] leading-6" style={{ color: "var(--text-3)" }}>
-          هر امتیاز با فرمول شفاف و توضیحِ «چرا» ارائه خواهد شد؛ تا تصویب منطق امتیازدهی،
-          هیچ نمرهٔ موقتی نمایش داده نمی‌شود.
-        </p>
-      </section>
-
-      {/* T1 — شناسنامهٔ بنیادی: فروش ماهانهٔ ن-۳۰ — فقط وقتی داده هست (قانون ۲) */}
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-xl font-bold">شناسنامهٔ بنیادی {sym}</h2>
+        <Link prefetch={false} href="/market/screener" className="text-sm underline">غربال و مقایسهٔ شرکت‌ها</Link>
+      </header>
       <FundamentalReadNotice readFailed={fundamentalRead.state === "error"} stale={fundamentalRead.state === "stale"} unitUnknown={fundamentals?.n30Unavailable?.unitUnknown} />
       {fundamentals?.n30 && fundamentals.n30.data.length > 0 ? (
         <section>
           <MonthlySalesCharts
             reports={fundamentals.n30.data}
+            productReports={storedFundamentals?.n30?.data}
             sourceTitle={fundamentals.n30.source.title}
             sourceUrl={fundamentals.n30.source.source_url}
           />
         </section>
-      ) : null}
+      ) : fundamentalRead.state !== "error" ? <p role="status">گزارش فعالیت ماهانه با مبلغ و واحد معتبر برای این نماد در دسترس نیست.</p> : null}
 
-      {/* T3 — تحلیل فصلی ن-۱۰: فقط وقتی حداقل یک فصل مشتق شده (قانون ۲) */}
-      {hasQuarterMetrics ? (
-        <QuarterlyCharts
-          quarters={quarters}
-          ttm={ttm}
-          peSeries={peSeries}
-          currentPe={currentPe}
-          sourceTitle={quarterlySourceTitle}
-        />
-      ) : null}
-
-      {/* نمودارهای بنیادی WP4 */}
-      <section>
-        <h2 className="mb-3 font-display text-lg font-bold" style={{ color: "var(--heading)" }}>
-          تحلیل بنیادی (گزارش‌های کدال)
-        </h2>
-        <FundamentalCharts
-          readFailed={fundamentalRead.state === "error"}
-          fundamentals={fundamentals ?? { symbol: sym, n10: null, n30: null }}
-          fxRate={fx?.usd_toman ?? null}
-          fxRateDate={fx?.rate_date ?? null}
-          quarterlyPeChartReady={peSeries.filter(point => point.pe !== null).length >= 2}
-        />
-      </section>
     </>
   );
 
@@ -590,9 +533,34 @@ export default async function SymbolPage({ params, searchParams }: PageProps) {
             fundamental={
               <div className="space-y-6">{fundamentalTab}</div>
             }
-            monthlyRecovery={!isFund && fundamentalRead.state === "error" && !fundamentalCard
+            monthlyRecovery={!isFund && fundamentalRead.state === "error" && !fundamentals?.n30?.data.length
               ? <MonthlySalesComparison symbols={[sym]} period={lastCompletedMonth()} /> : undefined}
-            reports={<CodalReportsTab symbol={sym} stored={storedReports} readFailed={fundamentalRead.state === "error"} />}
+            reports={
+              <div className="space-y-6">
+                <CodalReportsTab symbol={sym} stored={storedReports} readFailed={fundamentalRead.state === "error"} />
+                {hasQuarterMetrics ? (
+                  <QuarterlyCharts
+                    quarters={quarters}
+                    ttm={ttm}
+                    peSeries={peSeries}
+                    currentPe={currentPe}
+                    sourceTitle={quarterlySourceTitle}
+                  />
+                ) : null}
+                <section>
+                  <h2 className="mb-3 font-display text-lg font-bold" style={{ color: "var(--heading)" }}>
+                    تحلیل بنیادی (گزارش‌های کدال)
+                  </h2>
+                  <FundamentalCharts
+                    readFailed={fundamentalRead.state === "error"}
+                    fundamentals={{ ...fundamentals, symbol: sym, n10: fundamentals?.n10 ?? null, n30: null }}
+                    fxRate={fx?.usd_toman ?? null}
+                    fxRateDate={fx?.rate_date ?? null}
+                    quarterlyPeChartReady={peSeries.filter(point => point.pe !== null).length >= 2}
+                  />
+                </section>
+              </div>
+            }
             assembly={<SymbolLiveDetail symbol={sym} sections="assembly" />}
           />
 
