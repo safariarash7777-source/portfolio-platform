@@ -150,6 +150,9 @@ export interface IrCommodityRow {
   time: string | null;
   /** Provider Unix seconds, distinct from the feed receipt in milliseconds. */
   timeUnix: number | null;
+  /** Only preserved when normalized onto the explicit physical quote contract. */
+  massUnit?: "g" | "troy-oz";
+  purityPermille?: number;
 }
 export type CommodityState = "received" | "stale" | "unavailable" | "disabled" | "unknown";
 
@@ -395,6 +398,9 @@ function asCommodityRows(value: unknown): IrCommodityRow[] {
       id, name: text(row.name), price: number(row.price), changePercent: number(row.changePercent),
       unit: text(row.unit), date: text(row.date), time: text(row.time),
       timeUnix: unix !== null && validTimestamp(unix * 1000) !== null ? unix : null,
+      ...(row.massUnit === "g" || row.massUnit === "troy-oz" ? { massUnit: row.massUnit } : {}),
+      ...(typeof row.purityPermille === "number" && Number.isInteger(row.purityPermille) &&
+        row.purityPermille > 0 && row.purityPermille <= 1000 ? { purityPermille: row.purityPermille } : {}),
     }];
   });
 }

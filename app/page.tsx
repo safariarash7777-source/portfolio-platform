@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Navbar from "@/components/layout/Navbar";
 import HomeMarketBoard from "@/components/public-design/HomeMarketBoard";
-import { buildQuoteBubbles } from "@/lib/quote-board";
+import { buildQuoteBubbleSnapshot } from "@/lib/quote-board";
 import Method from "@/components/landing/Method";
 import TwoProducts from "@/components/landing/TwoProducts";
 import TrackRecordStrip from "@/components/landing/TrackRecordStrip";
@@ -88,7 +88,7 @@ async function HomeMarket({ read }: { read: ReturnType<typeof readIranMarket> })
         </header>
         <HomeMarketBoard initial={homeMarketSummary(market.data, market.availability)} quotes={market.data ? {
             ir: { gold: market.data.gold, currency: market.data.currency },
-            quoteBubbles: buildQuoteBubbles(market.data.gold, market.data.currency, market.availability.readAt),
+            ...buildQuoteBubbleSnapshot(market.data.gold, market.data.currency, market.availability.readAt, market.data.commodities),
             availability: { iran: market.availability },
           } : null} />
       </section>

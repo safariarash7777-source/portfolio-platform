@@ -2,7 +2,7 @@ import { homeMarketSummary } from "@/lib/public-design/home-market-summary";
 import { NextResponse } from "next/server";
 import { readGlobalMarket, readIranMarket } from "@/lib/market-bounded";
 import { withValidNav } from "@/lib/market-quality";
-import { buildQuoteBubbles, type Quote } from "@/lib/quote-board";
+import { buildQuoteBubbleSnapshot, type Quote } from "@/lib/quote-board";
 import { getGoldUsdTrend } from "@/lib/core/trend";
 import { getLastIrDiag } from "@/lib/market-ir";
 
@@ -16,15 +16,15 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   const withTrends = params.get("quoteTrends") === "1";
-  const [global, iran, quoteTrends] = await Promise.all([readGlobalMarket(), readIranMarket(), withTrends ? getGoldUsdTrend(14).catch(() => []) : Promise.resolve(undefined)]);
+  const [global, iran, quoteTrends] = await Promise.all([readGlobalMarket(), readIranMarket(), withTrends ? getGoldUsdTrend(14, true).catch(() => []) : Promise.resolve(undefined)]);
   const now = Date.now();
   const scope = params.get("quoteScope");
   const ir = scope === "board" || scope === "domestic" ? iran.data : iran.data && { ...iran.data, funds: iran.data.funds.map(fund => withValidNav(fund, null, now)) };
-  const body: Record<string, unknown> = { ...global.data, ir, quoteBubbles: buildQuoteBubbles(ir?.gold ?? [], ir?.currency ?? [], now), quoteTrends, partial: global.availability.state !== "ready" || iran.availability.state !== "ready", availability: { global: global.availability, iran: iran.availability } };
+  const body: Record<string, unknown> = { ...global.data, ir, ...buildQuoteBubbleSnapshot(ir?.gold ?? [], ir?.currency ?? [], now, ir?.commodities), quoteTrends, partial: global.availability.state !== "ready" || iran.availability.state !== "ready", availability: { global: global.availability, iran: iran.availability } };
   if (scope === "domestic") {
     return NextResponse.json({
       ir: ir ? { gold: ir.gold, currency: ir.currency } : null,
-      quoteBubbles: body.quoteBubbles, quoteTrends, availability: { iran: iran.availability },
+      quoteBubbles: body.quoteBubbles, quoteBubbleAbsence: body.quoteBubbleAbsence, quoteTrends, availability: { iran: iran.availability },
     }, { headers: { "Cache-Control": "no-store" } });
   }
   if (params.has("headline")) body.headline = homeMarketSummary(iran.data, iran.availability);

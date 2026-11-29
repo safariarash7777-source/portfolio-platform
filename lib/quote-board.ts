@@ -1,29 +1,79 @@
 import { sourceTime } from "./market-quality";
-import type { IrRow } from "./market-ir";
+import type { IrCommodityRow, IrRow } from "./market-ir";
 import type { TrendSeries } from "./core/trend";
 
 const TROY_OZ_G = 31.1034768;
 const COIN_PURE_G = 7.3197; // same physical specification used in the FX desk
 const ALIGN_MS = 30 * 60 * 1000;
 const STORED_LIMIT = 72 * 60 * 60 * 1000;
-export interface QuoteBubble { amount: number; percent: number; basis: "world-spot" | "domestic-gold"; quality: "aligned" | "stored"; }
+export interface QuoteBubble {
+  amount: number;
+  percent: number;
+  fairValue: number;
+  basis: "world-spot" | "domestic-gold" | "world-silver-spot";
+  quality: "aligned" | "stored";
+}
 
-export function buildQuoteBubbles(gold: IrRow[], currency: IrRow[], now = Date.now()): Record<string, QuoteBubble | null> {
-  const by = (rows: IrRow[], id: string, unit: IrRow["unit"]) => rows.find(r => r.id === id && r.unit === unit && Number.isFinite(r.price) && r.price > 0);
-  const gram = by(gold, "IR_GOLD_18K", "toman"), coin = by(gold, "IR_COIN_EMAMI", "toman");
-  const spot = by(gold, "XAUUSD", "usd"), fx = by(currency, "USD", "toman");
-  const get = (quote: IrRow | undefined, inputs: (IrRow | undefined)[], fair: number, basis: QuoteBubble["basis"]): QuoteBubble | null => {
-    if (!quote || !(fair > 0) || !Number.isFinite(fair)) return null;
-    const clocks = [quote, ...inputs].map(i => sourceTime(i?.sourceDate, i?.sourceTime));
-    if (!clocks.every((t): t is number => t !== null && t <= now && now - t <= STORED_LIMIT)) return null;
+export const QUOTE_BUBBLE_IDS = ["IR_GOLD_18K", "IR_COIN_EMAMI", "IR_SILVER_999"] as const;
+export type QuoteBubbleId = typeof QUOTE_BUBBLE_IDS[number];
+export type QuoteBubbleAbsence = "missing-quote" | "missing-benchmark" | "unknown-unit" | "invalid-clock" | "expired" | "misaligned";
+
+const positive = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
+const clock = (r?: IrRow) => sourceTime(r?.sourceDate, r?.sourceTime);
+const preciselyDatedCommodity = (r: IrCommodityRow) => {
+  const stated = sourceTime(r.date, r.time);
+  const epoch = r.timeUnix === null || !Number.isSafeInteger(r.timeUnix) || r.timeUnix <= 0 ? null : r.timeUnix * 1000;
+  if (epoch !== null && stated !== null && Math.abs(epoch - stated) >= 60_000) return null;
+  if (epoch !== null && (r.date !== null || r.time !== null) && stated === null) return null;
+  return epoch ?? stated;
+};
+const unique = <T extends { id: string }>(rows: readonly T[], id: string) => {
+  const matches = rows.filter(r => r.id === id);
+  return matches.length === 1 ? matches[0] : undefined;
+};
+
+export function buildQuoteBubbleSnapshot(
+  gold: IrRow[], currency: IrRow[], now = Date.now(), commodities: readonly IrCommodityRow[] = [],
+): { quoteBubbles: Record<QuoteBubbleId, QuoteBubble | null>; quoteBubbleAbsence: Partial<Record<QuoteBubbleId, QuoteBubbleAbsence>> } {
+  const quoteBubbles: Record<QuoteBubbleId, QuoteBubble | null> = { IR_GOLD_18K: null, IR_COIN_EMAMI: null, IR_SILVER_999: null };
+  const quoteBubbleAbsence: Partial<Record<QuoteBubbleId, QuoteBubbleAbsence>> = {};
+  const gram = unique(gold,"IR_GOLD_18K"), coin = unique(gold,"IR_COIN_EMAMI");
+  const goldSpot = unique(gold,"XAUUSD"), fx = unique(currency,"USD");
+  const silver = unique(commodities,"IR_SILVER_999"), silverSpot = unique(commodities,"XAGUSD");
+  const evaluate = (
+    id: QuoteBubbleId, quote: number | null | undefined, benchmarks: (number | null | undefined)[], units: boolean,
+    clocks: (number | null)[], fair: number, basis: QuoteBubble["basis"],
+  ) => {
+    const fail = (reason: QuoteBubbleAbsence) => { quoteBubbleAbsence[id] = reason; };
+    if (!positive(quote)) return fail("missing-quote");
+    if (!benchmarks.every(positive)) return fail("missing-benchmark");
+    if (!units || !positive(fair)) return fail("unknown-unit");
+    if (!Number.isFinite(now) || !clocks.every((at): at is number => at !== null && Number.isFinite(at) && at <= now)) return fail("invalid-clock");
     const oldest = Math.min(...clocks);
-    if (Math.max(...clocks) - oldest > ALIGN_MS) return null;
-    return { amount: Math.round(quote.price - fair), percent: Math.round((quote.price / fair - 1) * 10000) / 100, basis, quality: now - oldest > ALIGN_MS ? "stored" : "aligned" };
+    if (now - oldest > STORED_LIMIT) return fail("expired");
+    if (Math.max(...clocks) - oldest > ALIGN_MS) return fail("misaligned");
+    quoteBubbles[id] = { amount: Math.round(quote - fair), percent: Math.round((quote / fair - 1) * 10000) / 100,
+      fairValue: Math.round(fair), basis, quality: now - oldest > ALIGN_MS ? "stored" : "aligned" };
   };
-  return {
-    IR_GOLD_18K: get(gram, [spot, fx], spot && fx ? spot.price * fx.price * .75 / TROY_OZ_G : NaN, "world-spot"),
-    IR_COIN_EMAMI: get(coin, [gram], gram ? gram.price * COIN_PURE_G / .75 : NaN, "domestic-gold"),
-  };
+  evaluate("IR_GOLD_18K", gram?.price, [goldSpot?.price,fx?.price],
+    gram?.unit==="toman" && goldSpot?.unit==="usd" && fx?.unit==="toman",
+    [clock(gram),clock(goldSpot),clock(fx)], (goldSpot?.price??NaN)*(fx?.price??NaN)*.75/TROY_OZ_G, "world-spot");
+  evaluate("IR_COIN_EMAMI", coin?.price, [gram?.price], coin?.unit==="toman" && gram?.unit==="toman",
+    [clock(coin),clock(gram)], (gram?.price??NaN)*COIN_PURE_G/.75, "domestic-gold");
+  // Existing stored XAGUSD is expressly named an ounce in the raw provider row. The market has no
+  // known domestic silver row yet. Require an explicit per-gram 999 contract, never labels alone.
+  const domesticUnits = silver?.massUnit === "g" && silver.purityPermille === 999 && (silver.unit === "تومان" || silver.unit === "toman");
+  const spotUnits = silverSpot?.unit === "دلار" || silverSpot?.unit === "usd";
+  const spotWeight = silverSpot?.massUnit === "troy-oz" || (silverSpot?.massUnit == null && /^(?:اونس|انس) نقره$/.test(silverSpot?.name ?? ""));
+  evaluate("IR_SILVER_999", silver?.price, [silverSpot?.price,fx?.price],
+    domesticUnits && spotUnits && spotWeight && fx?.unit === "toman",
+    [silver ? preciselyDatedCommodity(silver):null,silverSpot ? preciselyDatedCommodity(silverSpot):null,clock(fx)],
+    (silverSpot?.price??NaN)*(fx?.price??NaN)*.999/TROY_OZ_G, "world-silver-spot");
+  return { quoteBubbles, quoteBubbleAbsence };
+}
+
+export function buildQuoteBubbles(gold: IrRow[], currency: IrRow[], now = Date.now(), commodities: readonly IrCommodityRow[] = []) {
+  return buildQuoteBubbleSnapshot(gold,currency,now,commodities).quoteBubbles;
 }
 
 export type QuoteGroup = "gold" | "currency" | "funds" | "stocks" | "crypto";
@@ -31,7 +81,7 @@ export interface Quote { id: string; faName: string; price: number; unit?: "toma
 export interface QuoteBoardFeed {
   ir?: Partial<Record<QuoteGroup, Quote[]>> & { commodities?: Quote[] } | null;
   crypto?: Quote[]; goldGlobal?: Quote[];
-  quoteBubbles?: Record<string, QuoteBubble | null>; quoteTrends?: TrendSeries[]; fetchedAt?: number;
+  quoteBubbles?: Record<string, QuoteBubble | null>; quoteBubbleAbsence?: Partial<Record<QuoteBubbleId, QuoteBubbleAbsence>>; quoteTrends?: TrendSeries[]; fetchedAt?: number;
   availability?: { iran?: { families?: Partial<Record<QuoteGroup, { state: string; retained?: boolean; sourceState?: string | null }>> }; global?: { state: string } };
 }
 export const QUOTE_GROUPS: { id: QuoteGroup; label: string }[] = [

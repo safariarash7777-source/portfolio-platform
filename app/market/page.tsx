@@ -25,7 +25,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import MarketClient from "@/components/market/MarketClient";
 import QuoteBoard from "@/components/market/QuoteBoard";
-import { buildQuoteBubbles } from "@/lib/quote-board";
+import { buildQuoteBubbleSnapshot } from "@/lib/quote-board";
 import CommodityBoard from "@/components/market/CommodityBoard";
 import TodayMarket from "@/components/market/TodayMarket";
 import MarketDesk from "@/components/market/MarketDesk";
@@ -106,7 +106,7 @@ async function DomesticQuotes({
 }) {
   return <QuoteBoard scope="domestic" initial={{
     ir: { gold: ir?.gold ?? [], currency: ir?.currency ?? [] },
-    quoteBubbles: buildQuoteBubbles(ir?.gold ?? [], ir?.currency ?? [], availability.readAt),
+    ...buildQuoteBubbleSnapshot(ir?.gold ?? [], ir?.currency ?? [], availability.readAt, ir?.commodities),
     quoteTrends: await gold,
     availability: { iran: availability },
   }} />;
