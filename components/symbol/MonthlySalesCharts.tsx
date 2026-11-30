@@ -327,13 +327,15 @@ function RateChart({ m }: { m: MonthlySales }) {
           return row;
         });
         const unitLabel = `ریال به ازای ${unit}`;
+        const coveredMonths = data.filter(row => series.some(({index}) => row[`s${index}`] != null)).length;
         return <div key={unit} role="group" aria-label={`نرخ فروش — ${unitLabel}`}>
           <p className="mb-2 text-[12px]" style={{ color: "var(--text-3)" }}>واحد نرخ: {unitLabel}</p>
+          <p className="mb-2 text-[12px]">{faDigits(coveredMonths)} ماه دارای نرخ مستند از {faDigits(data.length)} ماه در بازهٔ نمودار</p>
           <div style={{ height: 280 }} dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--text-3)" }} reversed />
+                <XAxis dataKey="monthKey" tickFormatter={faDigits} minTickGap={18} tick={{ fontSize: 11, fill: "var(--text-3)" }} reversed />
                 <YAxis
                   tickFormatter={(v: number) => faDigits(Math.round(v).toLocaleString("en-US")).replace(/,/g, "٬")}
                   tick={{ fontSize: 10, fill: "var(--text-3)" }}
@@ -342,6 +344,7 @@ function RateChart({ m }: { m: MonthlySales }) {
                 />
                 <Tooltip
                   contentStyle={tooltipStyle}
+                  labelFormatter={value => faDigits(String(value))}
                   formatter={(v: unknown, name: unknown) => [
                     v == null ? "—" : `${faDigits(Math.round(Number(v)).toLocaleString("en-US")).replace(/,/g, "٬")} ${unitLabel}`,
                     String(name),
@@ -483,7 +486,7 @@ function ProdSalesChart({ points, label }: { points: ProdSalesPoint[]; label?: s
               sales: hasQuantityUnit(point, unit) ? point.sales : null,
             }))} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
-              <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: "var(--text-3)" }} reversed />
+              <XAxis dataKey="monthKey" tickFormatter={faDigits} minTickGap={18} tick={{ fontSize: 11, fill: "var(--text-3)" }} reversed />
               <YAxis
                 tickFormatter={(v: number) => fmtQty(v)}
                 tick={{ fontSize: 10, fill: "var(--text-3)" }}
@@ -492,6 +495,7 @@ function ProdSalesChart({ points, label }: { points: ProdSalesPoint[]; label?: s
               />
               <Tooltip
                 contentStyle={tooltipStyle}
+                labelFormatter={value => faDigits(String(value))}
                 formatter={(v: unknown, name: unknown) => [v == null ? "—" : `${fmtQty(Number(v))} ${unit}`, String(name)]}
               />
               <Legend wrapperStyle={{ fontSize: 12 }} />

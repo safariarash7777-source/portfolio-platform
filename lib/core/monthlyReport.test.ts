@@ -807,3 +807,15 @@ test('zero/null quantities and invalid rates keep prior numbers while rate metad
     }
   }
 });
+
+test('rate legend describes plotted market when a historical unverified row creates a gap', () => {
+  const known = unitReport('1405-08-30', [unitProduct()]);
+  const legacy = unitReport('1404-08-30', [unitProduct({ market_basis: undefined })]);
+  const s = buildMonthlySales([known, legacy])!.rateSeries[0];
+  assert.equal(s.market, 'داخلی');
+  assert.ok(s.label.endsWith('داخلی'));
+  assert.equal(s.points[0].rateUnit, null);
+  assert.equal(s.points.at(-1)?.rateUnit?.numerator, 'ریال');
+  const duplicate = unitReport('1405-08-30', [unitProduct(),unitProduct()]);
+  assert.equal(buildMonthlySales([duplicate])!.rateSeries[0].points[0].rate, null);
+});
