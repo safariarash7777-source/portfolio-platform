@@ -13,8 +13,6 @@ import {
   Cell,
   ComposedChart,
   Legend,
-  Line,
-  LineChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -253,55 +251,57 @@ function MonthlyBars({ m, reports }: { m: MonthlySales; reports: CodalN30Data[] 
 /* ── چارت ۲: تجمیعی از ابتدای سال مالی، جاری در برابر قبل ──────────────── */
 
 function CumulativeChart({ m }: { m: MonthlySales }) {
-  const data = m.currentMonths.map((cm, i) => ({
-    label: cm.monthLabel,
-    current: cm.cumulative,
-    prior: m.priorMonths ? m.priorMonths[i].cumulative : null,
+  const endMonth = Number(m.latestMonthKey?.slice(5)) || 12;
+  const current = m.currentMonths.slice(0, endMonth);
+  const data = current.map((point, i) => ({
+    label: point.monthLabel, current: point.cumulative, prior: m.priorMonths?.[i].cumulative ?? null,
   }));
-  return (
-    <div style={{ height: 280 }} dir="ltr">
+  const ytd = observedAverage(data.map(point => point.current));
+  const trailing = observedAverage([
+    ...(m.priorMonths ?? []).slice(endMonth).map(point => point.cumulative),
+    ...data.map(point => point.current),
+  ]);
+  const benchmarks = [
+    { label: "۱۲ ماه اخیر", ...trailing, months: 12, color: "var(--gold)", dash: "7 3" },
+    { label: "از فروردین", ...ytd, months: endMonth, color: "var(--success)", dash: "2 3" },
+  ];
+  const priorYear = m.currentFY - 1;
+  const exact = (value: number | null) => value === null ? "—" : value.toLocaleString("fa-IR", { maximumFractionDigits: 1 });
+  return <>
+    <div style={{ height: 260 }} dir="ltr">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
-          <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--text-3)" }} interval="preserveStartEnd" />
-          <YAxis
-            tickFormatter={fmtAxisMR}
-            tick={{ fontSize: 10, fill: "var(--text-3)" }}
-            width={58}
-            orientation="right"
-          />
-          <Tooltip
-            contentStyle={tooltipStyle}
-            formatter={(v: unknown, name: unknown) => [v == null ? "—" : fmtMR(Number(v)), String(name)]}
-          />
+        <BarChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
+          <XAxis dataKey="label" interval="preserveStartEnd" tick={{ fontSize: 11 }} />
+          <YAxis tickFormatter={fmtAxisMR} width={58} orientation="right" tick={{ fontSize: 10 }} />
+          <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown, name: unknown) =>
+            [v == null ? "—" : exact(Number(v)) + " میلیون ریال", String(name)]} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          {m.priorMonths ? (
-            <Line
-              dataKey="prior"
-              name={`تجمیعی ${faDigits(m.priorFY ?? "")}`}
-              stroke="var(--line-strong)"
-              strokeWidth={2}
-              dot={{ r: 2 }}
-              connectNulls={false}
-            />
-          ) : null}
-          <Line
-            dataKey="current"
-            name={`تجمیعی ${faDigits(m.currentFY)}`}
-            stroke="var(--navy)"
-            strokeWidth={2.5}
-            dot={{ r: 3 }}
-            connectNulls={false}
-          />
-        </LineChart>
+          <Bar dataKey="current" name={`تجمیعی ${faDigits(m.currentFY)}`} fill="var(--navy)" />
+          <Bar dataKey="prior" name={`تجمیعی ${faDigits(priorYear)}`} fill="var(--text-3)" />
+          {benchmarks.map(b => b.mean !== null && <ReferenceLine key={b.label} y={b.mean}
+            ifOverflow="extendDomain" stroke={b.color} strokeWidth={2} strokeDasharray={b.dash} />)}
+        </BarChart>
       </ResponsiveContainer>
     </div>
-  );
+    {benchmarks.map(b => <p key={b.label} className="text-xs"><span style={{color:b.color}}>━ </span>
+      میانگین ارقام تجمیعی {b.label}: {exact(b.mean)} میلیون ریال · {faDigits(b.count)} از {faDigits(b.months)} ماه
+    </p>)}
+    <details className="mt-3"><summary className="cursor-pointer text-sm">مبلغ تجمیعی و تغییر سالانه به تفکیک ماه</summary>
+      <div className="overflow-x-auto"><table className="w-full text-right text-sm"><caption>مبلغ به میلیون ریال</caption>
+        <thead><tr>{["ماه", faDigits(m.currentFY), faDigits(priorYear), "تغییر سالانه"].map(label => <th key={label} className="p-2">{label}</th>)}</tr></thead>
+        <tbody>{data.map(row => <tr key={row.label} className="border-t"><th scope="row" className="p-2">{row.label}</th>
+          <td>{exact(row.current)}</td><td>{exact(row.prior)}</td>
+          <td><bdi>{row.current !== null && row.prior !== null && row.prior > 0
+            ? exact((row.current / row.prior - 1) * 100) + "٪" : "—"}</bdi></td></tr>)}</tbody>
+      </table></div>
+    </details>
+  </>;
 }
 
 /* ── چارت ۳: روند نرخ فروش ۱–۳ محصول پرسهم (داخلی/صادراتی جدا) ─────────── */
 
-function rateAverage(values: (number | null)[]) {
+function observedAverage(values: (number | null)[]) {
   const known = values.filter((v): v is number => v !== null);
   return { count: known.length, mean: known.length ? known.reduce((sum,v) => sum + v, 0) / known.length : null };
 }
@@ -374,11 +374,11 @@ function RateChart({ m }: { m: MonthlySales }) {
               [key]: rates.get(monthKey(year, i+1)) ?? null,
               prior: rates.get(monthKey(year-1, i+1)) ?? null,
             }));
-            const trailing = rateAverage(Array.from({length:12}, (_, i) => {
+            const trailing = observedAverage(Array.from({length:12}, (_, i) => {
               const serial = year * 12 + month - 1 - i;
               return rates.get(monthKey(Math.floor(serial / 12), serial % 12 + 1)) ?? null;
             }));
-            const ytd = rateAverage(data.map(row => row[key] as number | null));
+            const ytd = observedAverage(data.map(row => row[key] as number | null));
             const format = (n: number) => n.toLocaleString("fa-IR", { maximumFractionDigits: 0 });
             const comparison = (base: number | null, current: number | null) =>
               base !== null && base > 0 && current !== null
@@ -617,7 +617,7 @@ export default function MonthlySalesCharts({
         <QCard
           id="q-cumulative"
           question="از ابتدای سال مالی کجاییم؟"
-          subtitle={`${measureLabel} تجمیعی از گزارش سال ${faDigits(m.currentFY)}${m.priorFY ? ` در برابر سال ${faDigits(m.priorFY)}` : ""}`}
+          subtitle={`هر ستون، ${measureLabel} از ابتدای سال مالی شرکت تا پایان ماه است؛ مبلغ از گزارش همان ماه خوانده شده است. دو ستون، ماه هم‌نام امسال و پارسال را مقایسه می‌کنند.`}
           narrative={narrativeCumulative(m)}
         >
           <CumulativeChart m={m} />

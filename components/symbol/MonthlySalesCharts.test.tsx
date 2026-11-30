@@ -113,7 +113,7 @@ test("monthly charts render declared units, actual values, calendar gaps and uni
   const lines = traces.filter(trace => trace.component === "ComposedChart");
   assert.equal(lines.length, 2, "Monthly bars and one same-unit rate chart");
   assert.deepEqual(values(lines[1], "s0"), [100, null, 200]);
-  assert.deepEqual(values(traces.find(trace => trace.component === "BarChart")!, "production"), [20, null, 20]);
+  assert.deepEqual(values(traces.find(trace => trace.component === "BarChart" && "production" in chartData(trace)[0])!, "production"), [20, null, 20]);
   assert.ok(traces.filter(trace => trace.component === "Line").every(trace => trace.props.connectNulls === false));
   const tooltips = traces.filter(trace => trace.component === "Tooltip");
   assert.deepEqual(Array.from(formatter(tooltips[2])(100, "نرخ")), ["۱۰۰ ریال به ازای تن", "نرخ"]);
@@ -137,7 +137,7 @@ test("different valid rate denominators get separate axes and an unknown series 
   assert.deepEqual(Object.keys(chartData(rateCharts[1])[0]), ["label", "monthKey", "s1", "prior"]);
   assert.equal(chartData(rateCharts[0])[0].s0, 100); assert.equal(chartData(rateCharts[1])[0].s1, 200);
   assert.equal(buildMonthlySales(reports)!.rateSeries[2].points[0].rate, 300, "Unknown numeric source value remains in core");
-  const quantities = traces.filter(trace => trace.component === "BarChart");
+  const quantities = traces.filter(trace => trace.component === "BarChart" && "production" in chartData(trace)[0]);
   assert.equal(quantities.length, 1, "Other products cannot invalidate the selected main product's own valid unit");
   assert.deepEqual(values(quantities[0], "sales"), [10]);
 });
@@ -152,7 +152,7 @@ test("mixed units within the main product keep valid market rates but cannot cer
   assert.equal(model.prodVsSales[0].quantityUnit, null);
   const { html, traces } = renderChart(reports);
   assert.equal(traces.filter(trace => trace.component === "ComposedChart").length, 3);
-  assert.equal(traces.filter(trace => trace.component === "BarChart").length, 0);
+  assert.equal(traces.filter(trace => trace.component === "BarChart" && "production" in chartData(trace)[0]).length, 0);
   assert.ok(html.includes("مقدار قابل‌مقایسهٔ تولید و فروش موجود نیست"));
   assert.ok(!html.includes("افزایش موجودی"));
   assert.ok(traces.filter(trace => trace.component === "Bar").some(trace => String(trace.props.name).includes("صادراتی")));
@@ -168,7 +168,7 @@ test("unit changes split the existing calendar into separate plots and suppress 
   assert.equal(rates.length, 2);
   assert.deepEqual(values(rates[0], "s0"), [100, null, null]);
   assert.deepEqual(values(rates[1], "s0"), [null, null, 400]);
-  const quantities = traces.filter(trace => trace.component === "BarChart");
+  const quantities = traces.filter(trace => trace.component === "BarChart" && "production" in chartData(trace)[0]);
   assert.equal(quantities.length, 2);
   assert.deepEqual(values(quantities[0], "sales"), [10, null, null]);
   assert.deepEqual(values(quantities[1], "sales"), [null, null, 10]);
@@ -181,8 +181,8 @@ test("unknown numerator leaves valid quantity visible but cannot label a rate as
   assert.ok(html.includes("نرخ فروش با واحد معتبر موجود نیست"));
   assert.ok(!html.includes("واحد نرخ: ریال"));
   assert.ok(html.includes("واحد مقدار: تن"));
-  assert.equal(traces.filter(trace => trace.component === "LineChart").length, 1);
-  assert.deepEqual(values(traces.find(trace => trace.component === "BarChart")!, "sales"), [10]);
+  assert.equal(traces.filter(trace => trace.component === "LineChart").length, 0);
+  assert.deepEqual(values(traces.find(trace => trace.component === "BarChart" && "production" in chartData(trace)[0])!, "sales"), [10]);
 });
 
 test("reported quantity zero stays zero, while missing quantities stay gaps", () => {
@@ -191,7 +191,7 @@ test("reported quantity zero stays zero, while missing quantities stay gaps", ()
     report("1405-03-31", [product({ production_qty: null })]),
   ]);
   assert.ok(html.includes("واحد مقدار: تن"));
-  const quantities = traces.find(trace => trace.component === "BarChart")!;
+  const quantities = traces.find(trace => trace.component === "BarChart" && "production" in chartData(trace)[0])!;
   assert.deepEqual(values(quantities, "production"), [0, null, null]);
   assert.deepEqual(values(quantities, "sales"), [0, null, null]);
   const tooltips = traces.filter(trace => trace.component === "Tooltip");
@@ -207,8 +207,8 @@ test("legacy, services, explicit null and out-of-catalog units remain honest una
     const { html, traces } = renderChart(reports);
     assert.ok(html.includes("نرخ فروش با واحد معتبر موجود نیست"));
     assert.ok(html.includes("مقدار قابل‌مقایسهٔ تولید و فروش موجود نیست"));
-    assert.equal(traces.filter(trace => trace.component === "BarChart").length, 0);
-    assert.equal(traces.filter(trace => trace.component === "LineChart").length, 1);
+    assert.equal(traces.filter(trace => trace.component === "BarChart" && "production" in chartData(trace)[0]).length, 0);
+    assert.equal(traces.filter(trace => trace.component === "LineChart").length, 0);
     assert.equal(buildMonthlySales(reports)!.rateSeries[0].points[0].rate, 100);
     assert.ok(!html.includes("افزایش موجودی"), "Unknown quantity units must not certify inventory narrative");
   }
@@ -233,11 +233,11 @@ test("actual archived HTML through parser, quantity gate, core and UI renders go
   assert.ok(html.includes('خدمات در این نمودار نیست'));assert.ok(html.includes('هر نمودار فقط کالای همان بازار است'));
   assert.ok(html.includes('واحد مقدار: هزار تن'));assert.ok(html.includes('نرخ فروش با واحد معتبر موجود نیست'));
   assert.ok(!html.includes('واحد نرخ: ریال'));assert.ok(!html.includes('افزایش موجودی'));
-  const charts = traces.filter(t => t.component === 'BarChart');
+  const charts = traces.filter(t => t.component === 'BarChart' && "production" in chartData(t)[0]);
   assert.equal(charts.length, 2);
   assert.deepEqual(values(charts[0], 'production'), [279]);assert.deepEqual(values(charts[0], 'sales'), [238]);
   assert.deepEqual(values(charts[1], 'production'), [0]);assert.deepEqual(values(charts[1], 'sales'), [66]);
-  assert.equal(traces.filter(t => t.component === 'LineChart').length, 1, 'Only cumulative money, no new-unit rate lines');
+  assert.equal(traces.filter(t => t.component === 'LineChart').length, 0, 'No unverified rate lines');
   const tooltips = traces.filter(t => t.component === 'Tooltip');
   assert.equal(formatter(tooltips.at(-1)!)(0, 'تولید')[0], '۰ هزار تن');
   assert.equal(formatter(tooltips.at(-2)!)(279, 'تولید')[0], '۲۷۹ هزار تن');
@@ -253,7 +253,7 @@ test("a failed scoped witness cannot turn into a goods-and-service aggregate or 
   const { html, traces } = renderChart([withKnownMonthlyQuantities(raw)]);
   assert.ok(html.includes('محصولات گرم — کالای داخلی: مقدار قابل‌مقایسهٔ تولید و فروش موجود نیست'));
   assert.ok(html.includes('محصولات گرم — کالای صادراتی'));
-  const charts = traces.filter(t => t.component === 'BarChart');
+  const charts = traces.filter(t => t.component === 'BarChart' && "production" in chartData(t)[0]);
   assert.equal(charts.length, 1);assert.deepEqual(values(charts[0], 'production'), [0]);
   assert.deepEqual(values(charts[0], 'sales'), [66]);
   assert.ok(!html.includes('افزایش موجودی'));assert.ok(!html.includes('واحد نرخ: ریال'));
@@ -267,7 +267,7 @@ test("scoped UI preserves the existing calendar gaps and never borrows a witness
   delete amendment.products.find(p => p.product_name === 'محصولات گرم' && p.market === 'داخلی')!.quantity_witness;
   const { html, traces } = renderChart([amendment, raw, earlier].map(withKnownMonthlyQuantities));
   assert.ok(html.includes('ماه فاقد مقدار کامل یا واحد معتبر خالی می‌ماند'));
-  const charts = traces.filter(t => t.component === 'BarChart');
+  const charts = traces.filter(t => t.component === 'BarChart' && "production" in chartData(t)[0]);
   assert.deepEqual(values(charts[0], 'production'), [279, null, null]);
   assert.deepEqual(values(charts[0], 'sales'), [238, null, null]);
   assert.deepEqual(values(charts[1], 'production'), [0, null, 0]);
@@ -310,4 +310,16 @@ test("paired bars match exact prior-year months and the two means use separate c
   assert.deepEqual(benchmarks.map(t => t.props.y), [300, 200]);
   assert.match(html, /۳ از ۱۲ ماه/);
   assert.match(html, /۲ از ۳ ماه/);
+});
+
+test("cumulative bars take each filing's own fiscal total, keeping missing months and reported zeros distinct", () => {
+  const rows: [string, number][] = [["1404-03-31",0],["1404-12-29",900],["1405-01-31",100],["1405-03-31",500]];
+  const { traces, html } = renderChart(rows.map(([period, fy_cumulative_amount]) => report(period, [], {fy_cumulative_amount})));
+  const chart = traces.find(t => t.component === "BarChart" && "current" in chartData(t)[0])!;
+  assert.deepEqual(values(chart,"current"),[100,null,500]);
+  assert.deepEqual(values(chart,"prior"),[null,null,0]);
+  const benchmarks = traces.filter(t => t.component === "ReferenceLine" && t.props.ifOverflow === "extendDomain");
+  assert.deepEqual(benchmarks.map(t => t.props.y),[500,300]);
+  assert.match(html,/۳ از ۱۲ ماه/); assert.match(html,/۲ از ۳ ماه/);
+  assert.doesNotMatch(html,/Infinity|NaN/);
 });
