@@ -819,3 +819,11 @@ test('rate legend describes plotted market when a historical unverified row crea
   const duplicate = unitReport('1405-08-30', [unitProduct(),unitProduct()]);
   assert.equal(buildMonthlySales([duplicate])!.rateSeries[0].points[0].rate, null);
 });
+
+test('reported equipment counts require a witnessed unit and cannot inherit a legacy label', async () => {
+  const {observedMonthlyUnit,withKnownMonthlyQuantities}=await import('./monthly-quantity');
+  assert.equal(observedMonthlyUnit('دستگاه'), 'دستگاه');
+  assert.equal(observedMonthlyUnit('---'), null);
+  const report=unitReport('1405-06-31',[unitProduct({qty_unit:'دستگاه'})]);
+  assert.equal(withKnownMonthlyQuantities(report).products[0].sales_rate,null);
+});
