@@ -273,3 +273,11 @@ test("scoped UI preserves the existing calendar gaps and never borrows a witness
   assert.deepEqual(values(charts[1], 'production'), [0, null, 0]);
   assert.deepEqual(values(charts[1], 'sales'), [66, null, 66]);
 });
+
+test("the rate comparison shows actual periods, like units and percentage across a calendar gap", () => {
+  const {html} = renderChart([report("1405-08-30", [product({sales_rate:125})]), report("1405-06-31")]);
+  const table=html.split("مقایسهٔ نرخ فروش · ریال به ازای تن")[1].split("</table>")[0];
+  assert.match(table,/۱۴۰۵-۰۶/);
+  assert.match(table,/۱۴۰۵-۰۸/);
+  assert.match(table,/۲۵٪ رشد/);
+});

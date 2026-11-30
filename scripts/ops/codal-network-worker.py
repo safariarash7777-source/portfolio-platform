@@ -19,7 +19,7 @@ def query(sql):
 
 projection = """select f.id,f.symbol as l18,f.company_name as l30,f.title,
     f.report_code as code,f.publish_date as date_publish,f.link,f.link_pdf,f.link_excel from codal_feed f"""
-historical = """select -r.id as id,r.id as prior_report_id,r.symbol as l18,r.company_name as l30,r.title,
+historical = """select -r.id as id,r.id as prior_report_id,r.source_url as prior_url,r.symbol as l18,r.company_name as l30,r.title,
     r.raw->>'code' as code,r.raw->>'date_publish' as date_publish,r.raw->>'announcement_link' as link,
     r.raw->>'link_pdf' as link_pdf,r.raw->>'link_excel' as link_excel,r.data->>'unit' as prior_unit,
     r.data->>'period_end' as repair_period,r.data->'period_total_amount' as repair_amount,
@@ -45,6 +45,10 @@ if request["action"] == "list":
         raise ValueError("invalid archive cursor")
     latest = query("select row_to_json(t) from (" + sql + " order by f.id desc limit 6)t")
     fresh = latest[:4]
+    anchor = request.get("historyAnchor", 0)
+    if type(anchor) is not int or anchor < 0:
+        raise ValueError("invalid history anchor")
+    issuer = f"(select symbol from codal_reports where id={anchor} and report_kind='ن-۳۰')"
     skip = ",".join(str(r["id"]) for r in fresh) or "0"
     older = sql + f" and f.id not in ({skip})"
     def archive_batch(condition, limit):
@@ -61,21 +65,28 @@ if request["action"] == "list":
       and r.period_end >= (current_date - interval '24 months')::date
       and jsonb_typeof(r.data->'period_total_amount')='number'
       and r.raw->>'announcement_link' like 'https://codal.ir/%'
-      and r.source_url=(r.raw->>'announcement_link')||'#pv2'
+      and r.source_url in ((r.raw->>'announcement_link')||'#pv2',(r.raw->>'announcement_link')||'#pv3')
       and r.raw->>'link_excel' like 'https://excel.codal.ir/service/Excel/GetAll/%/0'
       and -r.id not in ({excluded})
-      and not exists (select 1 from codal_reports newer where newer.source_url in
+      and not exists (select 1 from codal_reports newer where newer.id<>r.id and newer.source_url in
           ((r.raw->>'announcement_link')||'#pv3',(r.raw->>'announcement_link')||'#pv4'))
-      order by (r.id<{repair_cursor}) desc,r.id desc limit 1"""
-    repair = query("select row_to_json(t) from (" + repair_sql + ")t")
+      """
+    scoped = query("select row_to_json(t) from (" + repair_sql +
+                   f" and r.symbol={issuer} order by r.period_end desc,r.id desc limit 1)t") if anchor else []
+    repair_sql += f" order by (r.id<{repair_cursor}) desc,r.id desc limit 1"
+    repair = scoped or query("select row_to_json(t) from (" + repair_sql + ")t")
     slots = 2-len(repair)
-    archive = archive_batch(f" and f.id > {cursor}", slots)
+    issuer_missing = query("select row_to_json(t) from (" + older +
+                           f" and f.symbol={issuer} and f.category='ماهانه' order by f.id desc limit 1)t") if anchor else []
+    archive = issuer_missing or archive_batch(f" and f.id > {cursor}", slots)
     if len(archive) < slots and cursor:
         archive += archive_batch(f" and f.id <= {cursor}", slots-len(archive))
     for record in archive:
-        record["archive"] = True
+        record["archive"] = not bool(issuer_missing)
+    for record in scoped + issuer_missing:
+        record["history_anchor"] = anchor
     seen = {r["id"] for r in fresh + archive}
-    print(json.dumps((fresh + repair + archive + [r for r in latest if r["id"] not in seen])[:6]))
+    print(json.dumps((repair + fresh + archive + [r for r in latest if r["id"] not in seen])[:6]))
 else:
     row = request["row"]
     filing_id = request["id"]
@@ -96,12 +107,12 @@ else:
         raise ValueError("filing mismatch")
     if row["source_url"].endswith("#pv4"):
         prev = row["raw"].get("previous_report_id")
-        if type(prev) is not int or prev < 1:
+        if type(prev) is not int or prev < 1 or prev != -filing_id:
             raise ValueError("invalid previous report")
         old, = query(f"select row_to_json(t) from (select symbol,source_url,period_end,data from codal_reports where id={prev})t")
         data = old["data"]
         capture = row["raw"].get("quantity_capture") or {}
-        if (old["symbol"] != row["symbol"] or old["source_url"] != source["link"]+"#pv2"
+        if (old["symbol"] != row["symbol"] or old["source_url"] not in [source["link"]+"#pv2",source["link"]+"#pv3"]
             or old["period_end"] != row["period_end"] or data.get("unit") != row["data"].get("unit")
             or data.get("period_total_amount") != row["data"].get("period_total_amount")
             or (data.get("fy_cumulative_amount") is not None and data["fy_cumulative_amount"] != row["data"].get("fy_cumulative_amount"))
