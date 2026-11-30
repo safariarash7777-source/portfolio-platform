@@ -1,8 +1,6 @@
 name: Check hosted access to an archived public Codal workbook
 on:
   workflow_dispatch:
-  pull_request:
-    paths: ['.github/workflows/codal-hosted-access.yml']
 permissions: {}
 jobs:
   workbook:
