@@ -299,7 +299,7 @@ function buildFYMonths(fy: number, months: Map<number, CodalN30Data> | undefined
 /** ساخت مدل کامل «شناسنامهٔ فروش ماهانه» از گزارش‌های ن-۳۰ یک نماد.
  * ورودی: گزارش‌ها از جدید به قدیم (خروجی supabase.ts همین است).
  * خروجی null یعنی هیچ گزارش قابل‌استفاده‌ای وجود ندارد — بخش رندر نشود. */
-export function buildMonthlySales(reports: CodalN30Data[]): MonthlySales | null {
+export function buildMonthlySales(reports: CodalN30Data[], rateProduct?: string): MonthlySales | null {
   const comparable = comparableMonthlyReports(reports ?? []);
   const byMonth = dedupeByMonth(comparable);
   if (byMonth.size === 0) return null;
@@ -349,7 +349,8 @@ export function buildMonthlySales(reports: CodalN30Data[]): MonthlySales | null 
       else comboTotals.set(ck, { name: p.product_name, market, rawMarket: p.market, amount: p.sales_amount });
     }
   }
-  const topCombos = [...comboTotals.values()].sort((a, b) => b.amount - a.amount).slice(0, 3);
+  const topCombos = [...comboTotals.values()].filter(combo => !rateProduct || combo.name === rateProduct)
+    .sort((a, b) => b.amount - a.amount).slice(0, 3);
   // Shared presentation slots only: never invent a report or change a reported rate.
   const rateMonthKeys = monthlyCalendarKeys(sortedKeys);
   const rateSeries: RateSeries[] = topCombos.map((c) => {

@@ -1729,7 +1729,7 @@ export function buildParsedReportRow(a, kind, data, priorQuantityReport = null) 
   if (priorQuantityReport) {
     if (parserVersion !== PARSER_VERSION || !quantityCapture || data?.unit !== "میلیون ریال"
       || !Number.isSafeInteger(priorQuantityReport.id) || priorQuantityReport.id <= 0
-      || priorQuantityReport.symbol !== a.l18 || priorQuantityReport.url !== versionedUrl(a.link)
+      || priorQuantityReport.symbol !== a.l18 || ![versionedUrl(a.link),versionedUrl(a.link, MONTHLY_PERIOD_REPAIR_VERSION)].includes(priorQuantityReport.url)
       || priorQuantityReport.period !== data.period_end || !Number.isSafeInteger(priorQuantityReport.amount)
       || priorQuantityReport.amount !== data.period_total_amount
       || (priorQuantityReport.cumulative != null && priorQuantityReport.cumulative !== data.fy_cumulative_amount))

@@ -43,7 +43,17 @@ codalAccess.restore(state.hold);
 codalAccess.check();
 for(const [id,until] of Object.entries(state.retry)) if(until<=Date.now()) delete state.retry[id];
 stage='list';
-const list=remote({action:'list',ignored:Object.keys(state.retry).map(Number),archiveCursor:state.archiveCursor??0,repairCursor:state.repairCursor??0});
+state.historyQueue ??= [];
+const issuerTurn=(state.historyTurn??0)%3!==2;
+const anchor=issuerTurn ? state.historyQueue[0] : null;
+const list=remote({action:'list',ignored:Object.keys(state.retry).map(Number),archiveCursor:state.archiveCursor??0,
+  repairCursor:state.repairCursor??0,historyAnchor:anchor?.id??0});
+if(anchor){
+  state.historyQueue.shift();
+  if(list.some(item=>item.history_anchor===anchor.id)) state.historyQueue.push(anchor);
+}
+state.historyTurn=((state.historyTurn??0)+1)%3;
+save();
 const nativeFetch=globalThis.fetch;
 globalThis.fetch=(url,init={})=>{
   const parsed=new URL(url);
@@ -83,12 +93,15 @@ for(const a of list.slice(0,6)){
       && /^[a-f0-9]{64}$/.test((quantityRepair?data.quantity_source?.htmlSha256:data.monthly_source?.sha256)??''));
     consecutiveTransportFailures=0;
     if(data && reconciled){
-      const prior=quantityRepair ? {id:a.prior_report_id,symbol:a.l18,url:a.link+'#pv2',period:a.repair_period,
+      const prior=quantityRepair ? {id:a.prior_report_id,symbol:a.l18,url:a.prior_url,period:a.repair_period,
         amount:a.repair_amount,cumulative:a.repair_cumulative} : null;
       const row=buildParsedReportRow(a,kind,data,prior);
       stage='store_report';
       const result=remote({action:'store',id:a.id,row});
       state.lastStored={filing:a.id,report:result.id,symbol:a.l18,at:new Date().toISOString()};
+      if(kind==='ن-۳۰' && !repair && !a.archive && !a.history_anchor
+        && !state.historyQueue.some(item=>item.symbol===a.l18)) state.historyQueue.push({symbol:a.l18,id:result.id});
+      save();
       console.log(JSON.stringify({filing:a.id,symbol:a.l18,stored:result.id,period:data.period_end,amount:data.period_total_amount,unit:data.unit}));
     } else {
       state.retry[a.id]=Date.now()+24*3600000;
@@ -109,7 +122,7 @@ for(const a of list.slice(0,6)){
   }
   state.lastCompletedFiling=a.id;
   if(a.archive) state.archiveCursor=a.id;
-  if(Object.hasOwn(a,'repair_period')) state.repairCursor=a.prior_report_id;
+  if(Object.hasOwn(a,'repair_period') && !a.history_anchor) state.repairCursor=a.prior_report_id;
   state.lastAttemptAt=new Date().toISOString();
   save();
   await delay(2200);

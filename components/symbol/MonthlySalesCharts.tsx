@@ -308,6 +308,40 @@ function hasRateUnit(point: RateSeries["points"][number], unit = point.rateUnit?
     && point.quantityUnit === unit;
 }
 
+function RateComparison({ series, unit }: { series: RateSeries[]; unit: string }) {
+  const [endChoice, setEnd] = useState("");
+  const [baseChoice, setBase] = useState("");
+  const periods = series[0].points.map(point => point.monthKey);
+  const value = (item: RateSeries, key: string) => {
+    const point = item.points.find(p => p.monthKey === key);
+    return point && hasRateUnit(point, unit) ? point.rate : null;
+  };
+  const end = periods.includes(endChoice) ? endChoice : periods.at(-1)!;
+  const earlier = periods.filter(key => key < end).reverse();
+  const base = earlier.includes(baseChoice) ? baseChoice
+    : earlier.find(key => series.some(item => value(item, end) !== null && value(item, key) !== null)) ?? earlier[0];
+  const fmt = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 2 });
+  return <div className="mt-3 space-y-2" dir="rtl">
+    <div className="flex flex-wrap gap-3 text-sm">
+      <label>ماه مبنا <select value={base ?? ""} disabled={!earlier.length} onChange={e => setBase(e.target.value)}>
+        {earlier.map(key => <option key={key} value={key}>{faDigits(key)}</option>)}</select></label>
+      <label>ماه مقایسه <select value={end} onChange={e => setEnd(e.target.value)}>
+        {periods.map(key => <option key={key} value={key}>{faDigits(key)}</option>)}</select></label>
+    </div>
+    <div className="overflow-x-auto"><table className="w-full text-right text-sm">
+      <caption className="text-right">مقایسهٔ نرخ فروش · ریال به ازای {unit}</caption>
+      <thead><tr>{["محصول و بازار", faDigits(base ?? "—"), faDigits(end), "تغییر نرخ"].map((label,i)=><th className="p-2" key={i}>{label}</th>)}</tr></thead>
+      <tbody>{series.map(item => {
+        const before = base ? value(item, base) : null, after = value(item, end);
+        const change = before !== null && before > 0 && after !== null ? (after/before-1)*100 : null;
+        return <tr key={item.label} className="border-t"><th scope="row" className="p-2">{item.label}</th>
+          {[before,after].map((v,i)=><td className="p-2 tabular-nums" key={i}>{v === null ? "فاقد نرخ مستند" : fmt.format(v)}</td>)}
+          <td className="p-2">{change === null ? "—" : fmt.format(Math.abs(change))+"٪ "+(change>0?"رشد":change<0?"افت":"تغییر")}</td></tr>;
+      })}</tbody>
+    </table></div>
+  </div>;
+}
+
 function RateChart({ m }: { m: MonthlySales }) {
   const units = [...new Set(m.rateSeries.flatMap(series => series.points
     .filter(point => hasRateUnit(point)).map(point => point.rateUnit!.denominator)))];
@@ -366,6 +400,7 @@ function RateChart({ m }: { m: MonthlySales }) {
               </LineChart>
             </ResponsiveContainer>
           </div>
+          <RateComparison series={series.map(({value}) => value)} unit={unit} />
         </div>;
       })}
       {unverified ? <p role="status" className="text-[12px]" style={{ color: "var(--text-3)" }}>نرخ‌های با واحد نامعلوم رسم نشده‌اند؛ واحدهای متفاوت در نمودارهای جدا نمایش داده می‌شوند و فاصله‌ها به هم وصل نمی‌شوند.</p> : null}
@@ -523,7 +558,12 @@ export default function MonthlySalesCharts({
   sourceTitle: string;
   sourceUrl: string | null;
 }) {
-  const m = useMemo(() => buildMonthlySales(reports), [reports]);
+  const [rateProduct, setRateProduct] = useState("");
+  const rateProducts = useMemo(() => [...new Set(comparableMonthlyReports(reports).flatMap(r =>
+    r.products.filter(p => p.product_name && p.sales_amount != null && meaningfulRate(p) !== null && ["داخلی","صادراتی"].includes(monthlyMarket(p)))
+      .map(p => p.product_name)))].sort((a,b) => a.localeCompare(b,"fa")), [reports]);
+  const selectedProduct = rateProducts.includes(rateProduct) ? rateProduct : "";
+  const m = useMemo(() => buildMonthlySales(reports, selectedProduct), [reports, selectedProduct]);
   if (!m) return null;
   const measureLabel = monthlyMeasureLabel(m.measure);
   const firstRate = m.rateSeries[0];
@@ -580,6 +620,10 @@ export default function MonthlySalesCharts({
             subtitle="واحد نرخ کنار هر نمودار · واحدهای متفاوت جدا هستند · خط‌چین = صادراتی · ماه بدون رکورد = گپ واقعی"
             narrative={rateNarrative}
           >
+            <label className="mb-3 block text-sm">محصول برای مقایسه <select value={selectedProduct} onChange={e => setRateProduct(e.target.value)}>
+              <option value="">محصولات پرفروش</option>
+              {rateProducts.map(product => <option key={product} value={product}>{product}</option>)}
+            </select></label>
             <RateChart m={m} />
           </QCard>
         ) : null}
