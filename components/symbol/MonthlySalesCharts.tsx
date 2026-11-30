@@ -103,14 +103,20 @@ function SalesSummary({ reports, label }: { reports: CodalN30Data[]; label: stri
   const months = dedupeByMonth(comparableMonthlyReports(reports));
   const key = [...months.keys()].sort().at(-1);
   if (!key) return null;
-  const amount = months.get(key)?.period_total_amount;
+  const report = months.get(key)!;
+  const amount = report.period_total_amount;
   const end = Number(key.slice(0, 4)) * 12 + Number(key.slice(5)) - 1;
   const number = new Intl.NumberFormat("fa-IR", {maximumFractionDigits: 1});
-  return <div dir="rtl" className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border sm:grid-cols-4" style={{borderColor:"var(--line)", background:"var(--line)"}}>
+  return <div dir="rtl" className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border sm:grid-cols-5" style={{borderColor:"var(--line)", background:"var(--line)"}}>
     <div className="p-4" style={{background:"var(--navy)",color:"white"}}>
       <p className="text-xs">{label} · <bdi>{faDigits(key)}</bdi></p>
       <p className="mt-2 text-lg font-bold">{amount == null ? "—" : number.format(amount)}</p>
       <p className="text-xs">میلیون ریال</p>
+    </div>
+    <div className="p-4" style={{background:"var(--surface)"}}>
+      <p className="text-xs">{label} تجمعی از ابتدای سال مالی</p>
+      <p className="mt-2 text-lg font-bold">{report.fy_cumulative_amount == null ? "—" : number.format(report.fy_cumulative_amount)}</p>
+      <p className="text-xs">میلیون ریال · طبق گزارش <bdi>{faDigits(report.period_end)}</bdi></p>
     </div>
     {[1, 6, 12].map(offset => {
       const i = end - offset;
@@ -590,7 +596,7 @@ export default function MonthlySalesCharts({
             id="q-prod-vs-sales"
             question="تولید و فروش هم‌خوان‌اند؟"
             subtitle={m.quantitySeries?.length
-              ? `مقدار کالای «${m.mainProductName}» به تفکیک بازار؛ خدمات در این نمودار نیست. هر نمودار فقط کالای همان بازار است؛ ماه فاقد شاهد کامل خالی می‌ماند و صفر گزارش‌شده حفظ می‌شود`
+              ? `مقدار کالای «${m.mainProductName}» به تفکیک بازار؛ خدمات در این نمودار نیست. مقدار هر بخش پیش از تعدیلات تخصیص‌نیافته نمایش داده می‌شود. هر نمودار فقط کالای همان بازار است؛ ماه فاقد شاهد کامل خالی می‌ماند و صفر گزارش‌شده حفظ می‌شود`
               : `مقدار تولید و فروش «${m.mainProductName}» (محصول اصلی) — ماه فاقد گزارش یا مقدار کامل روی محور خالی است؛ صفر گزارش‌شده حفظ می‌شود`}
             narrative={quantityNarrative}
           >
