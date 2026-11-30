@@ -281,3 +281,19 @@ test("the rate comparison shows actual periods, like units and percentage across
   assert.match(table,/۱۴۰۵-۰۸/);
   assert.match(table,/۲۵٪ رشد/);
 });
+
+test("time runs left to right and three same-unit products have distinct charts with a common scale", () => {
+  const rows = ["الف", "ب", "ج"].map((product_name, i) =>
+    product({ product_name, sales_amount: 3 - i, sales_rate: 100 * (i + 1) }));
+  const reports = [report("1405-08-30", rows), report("1405-06-31", rows)];
+  const { traces } = renderChart(reports);
+  assert.ok(traces.filter(t => t.component === "XAxis").every(t => t.props.reversed !== true));
+  const charts = traces.filter(t => t.component === "LineChart").slice(1);
+  assert.equal(charts.length, 3);
+  charts.forEach((chart, i) => {
+    assert.deepEqual(values(chart, "monthKey"), ["1405-06", "1405-07", "1405-08"]);
+    assert.equal(values(chart, "s" + i)[1], null);
+  });
+  assert.equal(traces.filter(t => t.component === "YAxis" && Array.isArray(t.props.domain) && t.props.domain[1] === 300).length, 3);
+  assert.equal(buildMonthlySales(reports, undefined, "ب")?.mainProductName, "ب");
+});
