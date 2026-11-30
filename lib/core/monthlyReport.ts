@@ -6,7 +6,7 @@
 // روایت‌ها فقط template‌ای و قطعی‌اند — هیچ ارزش‌داوری تجویزی.
 
 import { isMonthlyMeasure, MONTHLY_MEASURE_LABELS, type CodalN30Data, type MonthlyMeasure, type N30Market } from "@/lib/fundamental/types";
-import { squareMetreUnit, monthlyMarket, monthlyMarketUnavailableReason, withKnownMonthlyQuantities, type MonthlyMarketUnavailableReason, type QuantityWitnessedReport, type QuantityWitnessedProduct, type MonthlyQuantityWitness } from "./monthly-quantity";
+import { observedMonthlyUnit, monthlyMarket, monthlyMarketUnavailableReason, withKnownMonthlyQuantities, type MonthlyMarketUnavailableReason, type QuantityWitnessedReport, type QuantityWitnessedProduct, type MonthlyQuantityWitness } from "./monthly-quantity";
 
 /* ── انواع خروجی ─────────────────────────────────────────────────────────── */
 
@@ -455,7 +455,7 @@ export function buildMonthlySales(reports: CodalN30Data[]): MonthlySales | null 
       if (source?.symbol !== r.symbol || source.periodEnd !== r.period_end || !Array.isArray(source.rows)) continue;
       for (const row of source.rows) {
         if (row?.productName === mainProductName && (row.market === "داخلی" || row.market === "صادراتی")
-          && typeof row.rawUnit === "string" && (row.rawUnit.replace(/[\s\u200c]+/g, "") === "هزارتن" || squareMetreUnit(row.rawUnit))) markets.add(row.market);
+          && typeof row.rawUnit === "string" && (row.rawUnit.replace(/[\s\u200c]+/g, "") === "هزارتن" || observedMonthlyUnit(row.rawUnit))) markets.add(row.market);
       }
     }
     for (const market of markets) {
@@ -469,12 +469,12 @@ export function buildMonthlySales(reports: CodalN30Data[]): MonthlySales | null 
         const rowIndices = rows.map(row => row.quantity_witness?.rowIndex);
         const expectedIndices = expected.map(row => row.rowIndex);
         const unit = r ? commonQuantityUnit(rows.map(row => productUnitMetadata(r, row, null).quantityUnit)) : null;
-        // For tiles the chart shows the explicitly labelled gross goods section.
+        // For recognized physical units the chart shows the explicitly labelled gross goods section.
         // Unallocated returns remain separate in the product ledger.
-        const grossTileSection = expected.length > 0 && expected.every(row => squareMetreUnit(row.rawUnit));
+        const grossGoodsSection = expected.length > 0 && expected.every(row => observedMonthlyUnit(row.rawUnit));
         const reason: QuantitySeries["points"][number]["scopeUnavailableReason"] = !r ? "missing-report"
           : !source || source.symbol !== r.symbol || source.periodEnd !== r.period_end ? "missing-source"
-          : !grossTileSection && (observations.some(row => !["داخلی", "صادراتی", "خدمات"].includes(row.market)) || mainRows.some(row => monthlyMarket(row) === "نامشخص")) ? "unverified-market"
+          : !grossGoodsSection && (observations.some(row => !["داخلی", "صادراتی", "خدمات"].includes(row.market)) || mainRows.some(row => monthlyMarket(row) === "نامشخص")) ? "unverified-market"
           : !expected.length ? "missing-market-row"
           : new Set(rowIndices).size !== rowIndices.length || new Set(expectedIndices).size !== expectedIndices.length ? "ambiguous-row"
           : expected.some(row => row.admitted !== true) || rows.length !== expected.length || rowIndices.some(index => !expectedIndices.includes(index!)) ? "incomplete-source-coverage"

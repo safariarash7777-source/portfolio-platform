@@ -140,17 +140,20 @@ export function hasThousandTonneQuantityWitness(report: CodalN30Data, product: N
   return ['داخلی', 'صادراتی'].includes(monthlyMarket(product)) && thousandTonnes(product.qty_unit) && quantityRow(report, product) !== null;
 }
 
-export function squareMetreUnit(value: unknown): boolean {
-  return typeof value === 'string' && value.trim().replace(/[\s\u200c]+/g, '') === 'مترمربع';
+const observedUnits = new Map([...UNITS].map(unit => [unit.replace(/ /g, ''), unit]));
+/** Only orthographic variants of an existing physical unit share a denominator. */
+export function observedMonthlyUnit(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const key = value.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\s\u200c]+/g, '');
+  return observedUnits.get(key) ?? null;
 }
-
 /** Preserve money; quantity aggregates require a declared common denominator. */
 export function withKnownMonthlyQuantities(report: CodalN30Data): CodalN30Data {
   const units = report.products.map(p => {
     const claimed = knownUnit(Object.prototype.hasOwnProperty.call(p,'qty_unit') ? p.qty_unit : report.qty_unit);
     const hasWitnessContract = (report as QuantityWitnessedReport).quantity_source != null || (p as QuantityWitnessedProduct).quantity_witness != null;
     if (hasWitnessContract && !quantityRow(report, p)) return null;
-    return hasWitnessContract && squareMetreUnit(p.qty_unit) ? 'متر مربع' : claimed;
+    return hasWitnessContract ? observedMonthlyUnit(p.qty_unit) : claimed;
   });
   // Existing rate eligibility remains the exact old unit contract. A new
   // quantity-only witness must never expand it or certify a rate numerator.
@@ -159,13 +162,13 @@ export function withKnownMonthlyQuantities(report: CodalN30Data): CodalN30Data {
   const quantityUnit = legacyUnit ?? (witnessedThousandTonnes ? 'هزار تن' : null);
   const moneyKnown = typeof report.unit === 'string' && report.unit.replace(/\s/g,'') === 'میلیونریال';
   return { ...report, qty_unit: quantityUnit, products: report.products.map((p, index) => {
-    // A unitless discount line cannot invalidate a separately witnessed tile row.
-    const squareMetreRow = units[index] === 'متر مربع' && quantityRow(report, p) !== null;
+    // A unitless discount line cannot invalidate a separately witnessed product row.
+    const rowUnit = units[index] !== null && quantityRow(report, p) !== null;
     return {
     ...p,
-    production_qty: legacyUnit || squareMetreRow || hasThousandTonneQuantityWitness(report, p) ? p.production_qty : null,
-    sales_qty: legacyUnit || squareMetreRow || hasThousandTonneQuantityWitness(report, p) ? p.sales_qty : null,
-    sales_rate: (legacyUnit || squareMetreRow) && moneyKnown ? p.sales_rate : null,
+    production_qty: legacyUnit || rowUnit || hasThousandTonneQuantityWitness(report, p) ? p.production_qty : null,
+    sales_qty: legacyUnit || rowUnit || hasThousandTonneQuantityWitness(report, p) ? p.sales_qty : null,
+    sales_rate: (legacyUnit || rowUnit) && moneyKnown ? p.sales_rate : null,
     };
   }) };
 }
