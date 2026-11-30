@@ -109,7 +109,7 @@ for(const a of list.slice(0,6)){
   }
   state.lastCompletedFiling=a.id;
   if(a.archive) state.archiveCursor=a.id;
-  if(Object.hasOwn(a,'repair_period')) state.repairCursor=a.id;
+  if(Object.hasOwn(a,'repair_period')) state.repairCursor=a.prior_report_id;
   state.lastAttemptAt=new Date().toISOString();
   save();
   await delay(2200);

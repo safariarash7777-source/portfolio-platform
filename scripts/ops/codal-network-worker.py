@@ -19,13 +19,18 @@ def query(sql):
 
 projection = """select f.id,f.symbol as l18,f.company_name as l30,f.title,
     f.report_code as code,f.publish_date as date_publish,f.link,f.link_pdf,f.link_excel from codal_feed f"""
+historical = """select -r.id as id,r.id as prior_report_id,r.symbol as l18,r.company_name as l30,r.title,
+    r.raw->>'code' as code,r.raw->>'date_publish' as date_publish,r.raw->>'announcement_link' as link,
+    r.raw->>'link_pdf' as link_pdf,r.raw->>'link_excel' as link_excel,r.data->>'unit' as prior_unit,
+    r.data->>'period_end' as repair_period,r.data->'period_total_amount' as repair_amount,
+    r.data->'fy_cumulative_amount' as repair_cumulative from codal_reports r"""
 if request["action"] == "list":
     held, = query("""select to_json(coalesce((payload->>'sourceHoldUntil')::bigint,0)
         > extract(epoch from now())*1000) from ir_market_snapshots where key='codal_engine_state'""")
     if held:
         raise SystemExit("publisher hold active")
     ignored = request.get("ignored", [])
-    if len(ignored) > 3000 or not all(type(i) is int and i > 0 for i in ignored):
+    if len(ignored) > 3000 or not all(type(i) is int and i != 0 for i in ignored):
         raise ValueError("invalid exclusions")
     excluded = ",".join(map(str, ignored)) or "0"
     sql = projection + f""" where f.category in ('ماهانه','صورت مالی')
@@ -50,16 +55,18 @@ if request["action"] == "list":
     repair_cursor = request.get("repairCursor", 0)
     if type(repair_cursor) is not int or repair_cursor < 0:
         raise ValueError("invalid repair cursor")
-    repair_sql = projection.replace(" from codal_feed", ",r.id as prior_report_id,r.data->>'unit' as prior_unit,r.data->>'period_end' as repair_period,r.data->'period_total_amount' as repair_amount,r.data->'fy_cumulative_amount' as repair_cumulative from codal_feed") + f"""
-      join codal_reports r on r.source_url=f.link||'#pv2' and r.symbol=f.symbol
+    repair_sql = historical + f"""
       where r.report_kind='ن-۳۰' and (r.data->>'unit' is null or
         (r.data->>'unit'='میلیون ریال' and r.raw->'quantity_capture' is null and jsonb_array_length(r.data->'products')>0))
       and r.period_end >= (current_date - interval '24 months')::date
       and jsonb_typeof(r.data->'period_total_amount')='number'
-      and f.link like 'https://codal.ir/%' and f.link_excel like 'https://excel.codal.ir/service/Excel/GetAll/%/0'
-      and f.id not in ({excluded})
-      and not exists (select 1 from codal_reports newer where newer.source_url in (f.link||'#pv3', f.link||'#pv4'))
-      order by (f.id<{repair_cursor}) desc,f.id desc limit 1"""
+      and r.raw->>'announcement_link' like 'https://codal.ir/%'
+      and r.source_url=(r.raw->>'announcement_link')||'#pv2'
+      and r.raw->>'link_excel' like 'https://excel.codal.ir/service/Excel/GetAll/%/0'
+      and -r.id not in ({excluded})
+      and not exists (select 1 from codal_reports newer where newer.source_url in
+          ((r.raw->>'announcement_link')||'#pv3',(r.raw->>'announcement_link')||'#pv4'))
+      order by (r.id<{repair_cursor}) desc,r.id desc limit 1"""
     repair = query("select row_to_json(t) from (" + repair_sql + ")t")
     slots = 2-len(repair)
     archive = archive_batch(f" and f.id > {cursor}", slots)
@@ -74,7 +81,15 @@ else:
     filing_id = request["id"]
     if type(filing_id) is not int or request["action"] != "store":
         raise ValueError("invalid filing")
-    source, = query("select row_to_json(t) from (" + projection + f" where f.id={filing_id})t")
+    if filing_id < 0:
+        source, = query("select row_to_json(t) from (" + historical + f" where r.id={-filing_id})t")
+        if (row["source_url"] not in [source["link"]+"#pv3",source["link"]+"#pv4"]
+            or row["data"].get("period_end") != source["repair_period"]
+            or row["data"].get("period_total_amount") != source["repair_amount"]
+            or (source["repair_cumulative"] is not None and row["data"].get("fy_cumulative_amount") != source["repair_cumulative"])):
+            raise ValueError("archive reconciliation failed")
+    else:
+        source, = query("select row_to_json(t) from (" + projection + f" where f.id={filing_id})t")
     if (row["symbol"] != source["l18"] or row["title"] != source["title"] or
         row["raw"]["link_excel"] != source["link_excel"] or
         row["source_url"] not in [source["link"]+suffix for suffix in ("#pv2","#pv3","#pv4")]):
