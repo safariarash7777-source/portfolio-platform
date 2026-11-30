@@ -380,7 +380,7 @@ function RateChart({ m }: { m: MonthlySales }) {
                     <YAxis domain={[0, maximum || 1]} tickCount={3} tickFormatter={(v: number) => v.toLocaleString("fa-IR")} width={67} tick={{ fontSize: 10 }} orientation="right" />
                     <Tooltip contentStyle={tooltipStyle} labelFormatter={v => faDigits(String(v))}
                       formatter={(v: unknown, name: unknown) => [v == null ? "—" : Number(v).toLocaleString("fa-IR") + " " + unitLabel, String(name)]} />
-                    <Line dataKey={key} name={value.label} stroke={RATE_COLORS[index % RATE_COLORS.length]} strokeWidth={2}
+                    <Line key={value.label} dataKey={key} name={value.label} stroke={RATE_COLORS[index % RATE_COLORS.length]} strokeWidth={2}
                       strokeDasharray={value.market === "صادراتی" ? "6 4" : undefined} dot={{ r: 2.5 }} connectNulls={false} />
                   </LineChart>
                 </ResponsiveContainer>
