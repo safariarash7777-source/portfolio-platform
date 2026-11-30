@@ -28,7 +28,7 @@ export function loadOfflineCodal({ fetchFixture, environment = {} } = {}) {
     if (fetchFixture) { counts.fixtureTransportCalls++; return fetchFixture(...args); }
     counts.network++; throw new Error("Offline parser network denied");
   };
-  const instantiate = vm.runInThisContext(`(function(fetch,notifyAdmissionRejection,process,console,createHash,isBrsLocalDeferral,loadDecisionStatement,loadMonthlyDecision,monthlyDecisionTypeWithoutWorkbook,codalAccess,isCodalSourceDeferred){\n${source}\nreturn {parseHtmlTables,normalizeN10,normalizeN10Bank,normalizeN30,unitFromHeader,unitFromArithmetic,resolveAmountUnit,PARSER_VERSION,metaFrom,downloadAndParse,insertParsedReport};\n})`, { filename: "actual-codal-offline.mjs" });
+  const instantiate = vm.runInThisContext(`(function(fetch,notifyAdmissionRejection,process,console,createHash,isBrsLocalDeferral,loadDecisionStatement,loadMonthlyDecision,monthlyDecisionTypeWithoutWorkbook,codalAccess,isCodalSourceDeferred){\n${source}\nreturn {parseHtmlTables,normalizeN10,normalizeN10Bank,normalizeN30,unitFromHeader,unitFromArithmetic,resolveAmountUnit,PARSER_VERSION,metaFrom,downloadAndParse,buildParsedReportRow,insertParsedReport};\n})`, { filename: "actual-codal-offline.mjs" });
   const offlineStatement = (announcement, meta) => loadDecisionStatement(announcement, meta, { fetchImpl: fetch });
   const offlineMonthly = (announcement, meta) => loadMonthlyDecision(announcement, meta, { fetchImpl: fetch });
   return { parser: instantiate(fetch, notifyAdmissionRejection, syntheticProcess, console, createHash, isBrsLocalDeferral, offlineStatement, offlineMonthly, monthlyDecisionTypeWithoutWorkbook, createCodalAccessGuard(), isCodalSourceDeferred), counts };

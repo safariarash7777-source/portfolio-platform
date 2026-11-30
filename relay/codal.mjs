@@ -1713,7 +1713,7 @@ export async function downloadAndParse(a, kind, onDownloaded = () => {}, onRejec
 }
 
 /** Same immutable row for collector writes and operator dry-run review. */
-export function buildParsedReportRow(a, kind, data) {
+export function buildParsedReportRow(a, kind, data, priorQuantityReport = null) {
   const meta = metaFrom(a, kind);
   const decision = kind === "ن-۳۰" && industrialMonthlyDecisions.get(data);
   const parserVersion = decision && decision.link === a.link && decision.symbol === a.l18 &&
@@ -1725,13 +1725,26 @@ export function buildParsedReportRow(a, kind, data) {
     && captured.receipt.link_excel === a.link_excel && captured.receipt.period_end_jalali === meta.period_end
     && captured.receipt.source_url === versionedUrl(a.link) && captured.receipt.parser_version === PARSER_VERSION
     ? structuredClone(captured.receipt) : null;
+  let storedVersion = parserVersion;
+  if (priorQuantityReport) {
+    if (parserVersion !== PARSER_VERSION || !quantityCapture || data?.unit !== "میلیون ریال"
+      || !Number.isSafeInteger(priorQuantityReport.id) || priorQuantityReport.id <= 0
+      || priorQuantityReport.symbol !== a.l18 || priorQuantityReport.url !== versionedUrl(a.link)
+      || priorQuantityReport.period !== data.period_end || !Number.isSafeInteger(priorQuantityReport.amount)
+      || priorQuantityReport.amount !== data.period_total_amount
+      || (priorQuantityReport.cumulative != null && priorQuantityReport.cumulative !== data.fy_cumulative_amount))
+      throw new Error("historical quantity capture mismatch");
+    storedVersion = 4;
+    quantityCapture.parser_version = storedVersion;
+    quantityCapture.source_url = versionedUrl(a.link, storedVersion);
+  }
   const row = {
     symbol: a.l18,
     company_name: meta.company_name,
     report_kind: kind,
     period_end: jalaliStrToGregorian(meta.period_end),
     title: a.title || null,
-    source_url: versionedUrl(a.link, parserVersion),
+    source_url: versionedUrl(a.link, storedVersion),
     published_at: null,
     data,
     raw: {
@@ -1743,7 +1756,8 @@ export function buildParsedReportRow(a, kind, data) {
       period_end_jalali: meta.period_end,
       audited: meta.audited,
       period_months: meta.period_months,
-      parser_version: parserVersion,
+      parser_version: storedVersion,
+      ...(priorQuantityReport ? {previous_report_id: priorQuantityReport.id} : {}),
       announcement_link: a.link,
       discovered_by: "engine-v3",
       ...(quantityCapture ? { quantity_capture: quantityCapture } : {}),
