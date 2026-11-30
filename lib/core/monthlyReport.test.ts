@@ -827,3 +827,14 @@ test('reported equipment counts require a witnessed unit and cannot inherit a le
   const report=unitReport('1405-06-31',[unitProduct({qty_unit:'دستگاه'})]);
   assert.equal(withKnownMonthlyQuantities(report).products[0].sales_rate,null);
 });
+
+test('compact workbook coordinates must be a matching pair with exact quantity headers', () => {
+  const r=structuredClone(foladQuantityFixture().report) as QuantityWitnessedReport;
+  const s=r.quantity_source!;
+  s.productionColumn=2;s.salesColumn=3;s.productionHeader='تعداد تولید';s.salesHeader='تعداد فروش';
+  assert.ok(hasThousandTonneQuantityWitness(r,r.products[0]));
+  s.salesColumn=14;
+  assert.equal(hasThousandTonneQuantityWitness(r,r.products[0]),false);
+  s.salesColumn=3;s.salesHeader='مقدار';
+  assert.equal(hasThousandTonneQuantityWitness(r,r.products[0]),false);
+});
