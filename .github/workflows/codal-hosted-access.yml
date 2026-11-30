@@ -1,0 +1,14 @@
+name: Check hosted access to an archived public Codal workbook
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  workbook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify captured workbook bytes from hosted network
+        run: |
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 25 \
+            'https://excel.codal.ir/service/Excel/GetAll/gydqJFdZKnacyzti6P09xg%3d%3d/0' -o "$RUNNER_TEMP/workbook"
+          echo "e2d17584dbd635ec31e86bc2f31fa5d66dd7ad50d536d1cd65d7c7440396cbb0  $RUNNER_TEMP/workbook" | sha256sum --check

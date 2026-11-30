@@ -21,6 +21,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import ProductHistory from "@/components/symbol/ProductHistory";
 import { toPersianDigits } from "@/lib/format";
 import type { CodalN30Data } from "@/lib/fundamental/types";
 import { monthlyMarket, withKnownMonthlyQuantities } from "@/lib/core/monthly-quantity";
@@ -654,6 +655,7 @@ export default function MonthlySalesCharts({
           </QCard>
         ) : null}
       </div>
+      {m.measure === "sales" && <ProductHistory reports={productReports} />}
       {m.measure === "sales" && <ProductLedger reports={productReports} />}
     </div>
   );

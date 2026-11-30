@@ -44,7 +44,8 @@ if request["action"] == "list":
     if type(cursor) is not int or cursor < 0:
         raise ValueError("invalid archive cursor")
     latest = query("select row_to_json(t) from (" + sql + " order by f.id desc limit 6)t")
-    fresh = latest[:4]
+    fresh = query("select row_to_json(t) from (" + sql +
+                  " and f.created_at>=now()-interval '48 hours' order by f.id desc limit 4)t")
     anchor = request.get("historyAnchor", 0)
     if type(anchor) is not int or anchor < 0:
         raise ValueError("invalid history anchor")
@@ -56,6 +57,7 @@ if request["action"] == "list":
                      f" order by f.id asc limit {limit})t")
     # Reserve at most one existing archive slot for a previously stored
     # industrial workbook whose monetary unit is still unverified.
+    repair_limit = 5-len(fresh)  # retain a slot for an unparsed historical filing
     repair_cursor = request.get("repairCursor", 0)
     if type(repair_cursor) is not int or repair_cursor < 0:
         raise ValueError("invalid repair cursor")
@@ -72,17 +74,19 @@ if request["action"] == "list":
           ((r.raw->>'announcement_link')||'#pv3',(r.raw->>'announcement_link')||'#pv4'))
       """
     scoped = query("select row_to_json(t) from (" + repair_sql +
-                   f" and r.symbol={issuer} order by r.period_end desc,r.id desc limit 1)t") if anchor else []
-    repair_sql += f" order by (r.id<{repair_cursor}) desc,r.id desc limit 1"
-    repair = scoped or query("select row_to_json(t) from (" + repair_sql + ")t")
-    slots = 2-len(repair)
+                   f" and r.symbol={issuer} order by r.period_end desc,r.id desc limit {repair_limit})t") if anchor else []
+    selected_ids = ",".join(str(row["prior_report_id"]) for row in scoped) or "0"
+    repair_sql += f" and r.id not in ({selected_ids}) order by (r.id<{repair_cursor}) desc,r.id desc limit {repair_limit-len(scoped)}"
+    repair = scoped + (query("select row_to_json(t) from (" + repair_sql + ")t") if len(scoped)<repair_limit else [])
+    slots = 6-len(fresh)-len(repair)
     issuer_missing = query("select row_to_json(t) from (" + older +
                            f" and f.symbol={issuer} and f.category='ماهانه' order by f.id desc limit 1)t") if anchor else []
-    archive = issuer_missing or archive_batch(f" and f.id > {cursor}", slots)
+    skip_issuer = issuer_missing[0]["id"] if issuer_missing else 0
+    archive = issuer_missing + archive_batch(f" and f.id<>{skip_issuer} and f.id > {cursor}", slots-len(issuer_missing))
     if len(archive) < slots and cursor:
-        archive += archive_batch(f" and f.id <= {cursor}", slots-len(archive))
+        archive += archive_batch(f" and f.id<>{skip_issuer} and f.id <= {cursor}", slots-len(archive))
     for record in archive:
-        record["archive"] = not bool(issuer_missing)
+        record["archive"] = record["id"] != skip_issuer
     for record in scoped + issuer_missing:
         record["history_anchor"] = anchor
     seen = {r["id"] for r in fresh + archive}

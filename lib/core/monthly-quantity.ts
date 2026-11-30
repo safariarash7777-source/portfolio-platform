@@ -46,8 +46,8 @@ export interface MonthlyQuantitySource {
   tableIndex: number;
   headerRowIndex: number;
   unitColumn: 1;
-  productionColumn: 13;
-  salesColumn: 14;
+  productionColumn: 13 | 2;
+  salesColumn: 14 | 3;
   unitHeader: string;
   productionHeader: string;
   salesHeader: string;
@@ -120,7 +120,10 @@ function quantityRow(report: CodalN30Data, product: N30ProductRow): MonthlyQuant
     || typeof source.symbol !== 'string' || !source.symbol.trim() || source.symbol.trim() !== source.symbol
     || typeof source.periodEnd !== 'string' || !/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/.test(source.periodEnd)
     || source.symbol !== report.symbol || source.periodEnd !== report.period_end
-    || !index(source.tableIndex) || !index(source.headerRowIndex) || source.unitColumn !== 1 || source.productionColumn !== 13 || source.salesColumn !== 14
+    || !index(source.tableIndex) || !index(source.headerRowIndex) || source.unitColumn !== 1
+    || !((source.productionColumn === 13 && source.salesColumn === 14)
+      || (source.productionColumn === 2 && source.salesColumn === 3
+        && source.productionHeader === 'تعداد تولید' && source.salesHeader === 'تعداد فروش'))
     || source.unitHeader !== 'واحد' || typeof source.productionHeader !== 'string' || !source.productionHeader.includes('تولید')
     || typeof source.salesHeader !== 'string' || !['تعداد فروش', 'مقدار فروش', 'مقدار'].includes(source.salesHeader)
     || !Array.isArray(source.rows)) return null;
