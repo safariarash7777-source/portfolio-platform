@@ -140,7 +140,8 @@ export function hasThousandTonneQuantityWitness(report: CodalN30Data, product: N
   return ['داخلی', 'صادراتی'].includes(monthlyMarket(product)) && thousandTonnes(product.qty_unit) && quantityRow(report, product) !== null;
 }
 
-const observedUnits = new Map([...UNITS].map(unit => [unit.replace(/ /g, ''), unit]));
+const observedUnits = new Map([...UNITS, 'دستگاه', 'قطعه', 'جفت', 'بسته', 'کارتن', 'ست']
+  .map(unit => [unit.replace(/ /g, ''), unit]));
 /** Only orthographic variants of an existing physical unit share a denominator. */
 export function observedMonthlyUnit(value: unknown): string | null {
   if (typeof value !== 'string') return null;

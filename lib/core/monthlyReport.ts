@@ -357,9 +357,10 @@ export function buildMonthlySales(reports: CodalN30Data[]): MonthlySales | null 
     const rateDenominators: Array<string | null> = [];
     const points = rateMonthKeys.map((key) => {
       const r = byMonth.get(key);
-      const p = r?.products.find(
+      const matching = r?.products.filter(
         (x) => x.product_name === c.name && x.market === c.rawMarket,
       );
+      const p = matching?.length === 1 ? matching[0] : undefined;
       const mo = Number(key.slice(5, 7));
       const rate = meaningfulRate(p ?? null);
       const metadata = r ? productUnitMetadata(r, p, rate) : { quantityUnit: null, rateUnit: null };
@@ -368,10 +369,13 @@ export function buildMonthlySales(reports: CodalN30Data[]): MonthlySales | null 
       return { monthKey: key, monthLabel: JALALI_MONTHS[mo - 1], rate, ...metadata };
     });
     const denominator = commonQuantityUnit(rateDenominators);
+    // Only points with a verified section and rate unit reach the chart.
+    // An unplottable legacy month must not relabel other months' verified market.
+    const chartMarket = points.some(point => point.rateUnit && point.rate !== null) ? c.rawMarket : c.market;
     return {
       productName: c.name,
-      market: c.market,
-      label: `${c.name} — ${c.market === "نامشخص" ? "تفکیک نامعلوم" : c.market}`,
+      market: chartMarket,
+      label: `${c.name} — ${chartMarket === "نامشخص" ? "تفکیک نامعلوم" : chartMarket}`,
       quantityUnit: commonQuantityUnit(observedUnits),
       rateUnit: denominator ? { numerator: "ریال" as const, denominator } : null,
       points,
