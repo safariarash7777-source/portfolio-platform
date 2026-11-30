@@ -110,8 +110,8 @@ test("monthly charts render declared units, actual values, calendar gaps and uni
   assert.ok(html.includes("واحد نرخ: ریال به ازای تن"));
   assert.ok(html.includes("واحد مقدار: تن"));
   assert.ok(html.includes("https://codal.ir/Reports/fixture"));
-  const lines = traces.filter(trace => trace.component === "LineChart");
-  assert.equal(lines.length, 2, "Cumulative chart and one same-unit rate chart");
+  const lines = traces.filter(trace => trace.component === "ComposedChart");
+  assert.equal(lines.length, 2, "Monthly bars and one same-unit rate chart");
   assert.deepEqual(values(lines[1], "s0"), [100, null, 200]);
   assert.deepEqual(values(traces.find(trace => trace.component === "BarChart")!, "production"), [20, null, 20]);
   assert.ok(traces.filter(trace => trace.component === "Line").every(trace => trace.props.connectNulls === false));
@@ -131,10 +131,10 @@ test("different valid rate denominators get separate axes and an unknown series 
   const { html, traces } = renderChart(reports);
   assert.ok(html.includes("ریال به ازای تن")); assert.ok(html.includes("ریال به ازای عدد"));
   assert.ok(html.includes("نرخ‌های با واحد نامعلوم رسم نشده‌اند"));
-  const rateCharts = traces.filter(trace => trace.component === "LineChart").slice(1);
+  const rateCharts = traces.filter(trace => trace.component === "ComposedChart").slice(1);
   assert.equal(rateCharts.length, 2);
-  assert.deepEqual(Object.keys(chartData(rateCharts[0])[0]), ["label", "monthKey", "s0"]);
-  assert.deepEqual(Object.keys(chartData(rateCharts[1])[0]), ["label", "monthKey", "s1"]);
+  assert.deepEqual(Object.keys(chartData(rateCharts[0])[0]), ["label", "monthKey", "s0", "prior"]);
+  assert.deepEqual(Object.keys(chartData(rateCharts[1])[0]), ["label", "monthKey", "s1", "prior"]);
   assert.equal(chartData(rateCharts[0])[0].s0, 100); assert.equal(chartData(rateCharts[1])[0].s1, 200);
   assert.equal(buildMonthlySales(reports)!.rateSeries[2].points[0].rate, 300, "Unknown numeric source value remains in core");
   const quantities = traces.filter(trace => trace.component === "BarChart");
@@ -151,11 +151,11 @@ test("mixed units within the main product keep valid market rates but cannot cer
   assert.equal(model.prodVsSales[0].sales, 20, "The existing numeric core sum is unchanged");
   assert.equal(model.prodVsSales[0].quantityUnit, null);
   const { html, traces } = renderChart(reports);
-  assert.equal(traces.filter(trace => trace.component === "LineChart").length, 3);
+  assert.equal(traces.filter(trace => trace.component === "ComposedChart").length, 3);
   assert.equal(traces.filter(trace => trace.component === "BarChart").length, 0);
   assert.ok(html.includes("مقدار قابل‌مقایسهٔ تولید و فروش موجود نیست"));
   assert.ok(!html.includes("افزایش موجودی"));
-  assert.ok(traces.filter(trace => trace.component === "Line").some(trace => trace.props.strokeDasharray === "6 4"));
+  assert.ok(traces.filter(trace => trace.component === "Bar").some(trace => String(trace.props.name).includes("صادراتی")));
 });
 
 test("unit changes split the existing calendar into separate plots and suppress cross-unit rate narrative", () => {
@@ -164,7 +164,7 @@ test("unit changes split the existing calendar into separate plots and suppress 
   assert.equal(model.rateSeries[0].rateUnit, null);
   assert.ok(narrativeRate(model), "The old numeric narrative exists and must not certify mixed units in UI");
   const { html, traces } = renderChart(reports);
-  const rates = traces.filter(trace => trace.component === "LineChart").slice(1);
+  const rates = traces.filter(trace => trace.component === "ComposedChart").slice(1);
   assert.equal(rates.length, 2);
   assert.deepEqual(values(rates[0], "s0"), [100, null, null]);
   assert.deepEqual(values(rates[1], "s0"), [null, null, 400]);
@@ -288,12 +288,26 @@ test("time runs left to right and three same-unit products have distinct charts 
   const reports = [report("1405-08-30", rows), report("1405-06-31", rows)];
   const { traces } = renderChart(reports);
   assert.ok(traces.filter(t => t.component === "XAxis").every(t => t.props.reversed !== true));
-  const charts = traces.filter(t => t.component === "LineChart").slice(1);
+  const charts = traces.filter(t => t.component === "ComposedChart").slice(1);
   assert.equal(charts.length, 3);
   charts.forEach((chart, i) => {
-    assert.deepEqual(values(chart, "monthKey"), ["1405-06", "1405-07", "1405-08"]);
-    assert.equal(values(chart, "s" + i)[1], null);
+    assert.deepEqual(values(chart, "monthKey").slice(-3), ["1405-06", "1405-07", "1405-08"]);
+    assert.equal(values(chart, "s" + i).at(-2), null);
   });
   assert.equal(traces.filter(t => t.component === "YAxis" && Array.isArray(t.props.domain) && t.props.domain[1] === 300).length, 3);
   assert.equal(buildMonthlySales(reports, undefined, "ب")?.mainProductName, "ب");
+});
+
+test("paired bars match exact prior-year months and the two means use separate calendar windows", () => {
+  const observations: [string, number][] = [
+    ["1404-03-31", 800], ["1404-12-29", 500], ["1405-01-31", 100], ["1405-03-31", 300],
+  ];
+  const { traces, html } = renderChart(observations.map(([period, sales_rate]) => report(period, [product({sales_rate})])));
+  const rateChart = traces.filter(t => t.component === "ComposedChart").at(-1)!;
+  assert.deepEqual(values(rateChart, "s0"), [100, null, 300]);
+  assert.deepEqual(values(rateChart, "prior"), [null, null, 800]);
+  const benchmarks = traces.filter(t => t.component === "ReferenceLine").slice(-2);
+  assert.deepEqual(benchmarks.map(t => t.props.y), [300, 200]);
+  assert.match(html, /۳ از ۱۲ ماه/);
+  assert.match(html, /۲ از ۳ ماه/);
 });

@@ -403,7 +403,7 @@ test("market basis: all three actual consumers distinguish unknown, verified zer
   const verifiedLines = presentationNodes(verifiedRateTree).filter(n => typeof n.props.dataKey === "string" && /^s\d+$/.test(n.props.dataKey));
   assert.equal(verifiedLines.length, 2);
   assert.equal(new Set(verifiedLines.map(n => n.key)).size, 2, "Verified same-name market buckets need independent React identities");
-  assert.deepEqual(verifiedLines.map(n => n.props.name), ["محصول تکراری — داخلی", "محصول تکراری — صادراتی"]);
+  assert.deepEqual(verifiedLines.map(n => String(n.props.name).split(" · ")[0]), ["محصول تکراری — داخلی", "محصول تکراری — صادراتی"]);
   assert.match(render(verifiedRepeated)[0], /واحد نرخ: ریال به ازای تن/);
   const verified = { ...report, products: report.products.map(p => ({ ...p, market_basis: "section_header" as const })) };
   const known = render(verified);

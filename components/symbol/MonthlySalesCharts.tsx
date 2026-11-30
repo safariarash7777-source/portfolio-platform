@@ -26,6 +26,7 @@ import { toPersianDigits } from "@/lib/format";
 import type { CodalN30Data } from "@/lib/fundamental/types";
 import { monthlyMarket, withKnownMonthlyQuantities } from "@/lib/core/monthly-quantity";
 import {
+  JALALI_MONTHS,
   buildMonthlySales,
   comparableMonthlyReports,
   dedupeByMonth,
@@ -300,7 +301,10 @@ function CumulativeChart({ m }: { m: MonthlySales }) {
 
 /* ── چارت ۳: روند نرخ فروش ۱–۳ محصول پرسهم (داخلی/صادراتی جدا) ─────────── */
 
-const RATE_COLORS = ["var(--navy)", "var(--gold)", "var(--success)"] as const;
+function rateAverage(values: (number | null)[]) {
+  const known = values.filter((v): v is number => v !== null);
+  return { count: known.length, mean: known.length ? known.reduce((sum,v) => sum + v, 0) / known.length : null };
+}
 
 function hasRateUnit(point: RateSeries["points"][number], unit = point.rateUnit?.denominator): boolean {
   return typeof point.rate === "number" && Number.isFinite(point.rate)
@@ -360,32 +364,49 @@ function RateChart({ m }: { m: MonthlySales }) {
           <p className="mb-2 text-xs">واحد نرخ: {unitLabel}</p>
           {series.map(({value, index}) => {
             const key = `s${index}`;
-            const data = value.points.map(point => ({
-              label: point.monthLabel, monthKey: point.monthKey,
-              [key]: hasRateUnit(point, unit) ? point.rate : null,
+            const rates = new Map(value.points.filter(point => hasRateUnit(point, unit))
+              .map(point => [point.monthKey, point.rate]));
+            const end = value.points[value.points.length - 1].monthKey;
+            const [year, month] = end.split("-").map(Number);
+            const monthKey = (y: number, n: number) => y + "-" + String(n).padStart(2, "0");
+            const data = Array.from({ length: month }, (_, i) => ({
+              label: JALALI_MONTHS[i], monthKey: monthKey(year, i+1),
+              [key]: rates.get(monthKey(year, i+1)) ?? null,
+              prior: rates.get(monthKey(year-1, i+1)) ?? null,
             }));
-            const observed = value.points.filter(point => hasRateUnit(point, unit));
-            const last = observed[observed.length - 1];
-            return <figure key={value.label} className="border-t py-3">
-              <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-                <strong>{value.label}</strong>
-                <span className="text-xs">{faDigits(last.monthKey)} · {last.rate!.toLocaleString("fa-IR")} {unitLabel}</span>
-              </figcaption>
-              <p className="text-xs">{faDigits(observed.length)} ماه دارای نرخ مستند از {faDigits(data.length)} ماه</p>
-              <div style={{ height: 145 }} dir="ltr">
+            const trailing = rateAverage(Array.from({length:12}, (_, i) => {
+              const serial = year * 12 + month - 1 - i;
+              return rates.get(monthKey(Math.floor(serial / 12), serial % 12 + 1)) ?? null;
+            }));
+            const ytd = rateAverage(data.map(row => row[key] as number | null));
+            const format = (n: number) => n.toLocaleString("fa-IR", { maximumFractionDigits: 0 });
+            const comparison = (base: number | null, current: number | null) =>
+              base !== null && base > 0 && current !== null
+                ? ((current/base - 1)*100).toLocaleString("fa-IR", {maximumFractionDigits:1,signDisplay:"exceptZero"}) + "٪" : "—";
+            const latest = rates.get(end) ?? null;
+            const priorMonth = (month === 1 ? rates.get(monthKey(year-1,12)) : rates.get(monthKey(year,month-1))) ?? null;
+            return <details key={value.label} name="monthly-product-rate" open={index === m.rateSeries.findIndex(s => s.points.some(p => hasRateUnit(p))) && unit === value.points.filter(p => hasRateUnit(p)).at(-1)?.quantityUnit} className="border-t py-3">
+              <summary className="cursor-pointer font-bold">{value.label} · {unitLabel}</summary>
+              <p className="mt-2 text-sm">{faDigits(end)} · تغییر نسبت به ماه قبل <bdi>{comparison(priorMonth,latest)}</bdi> · نسبت به ماه مشابه پارسال <bdi>{comparison(data[month-1].prior,latest)}</bdi></p>
+              <p className="text-xs">ستون سرمه‌ای: {faDigits(year)} · ستون خاکستری: {faDigits(year-1)}</p>
+              <div style={{ height: 215 }} dir="ltr">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
+                  <ComposedChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
-                    <XAxis dataKey="monthKey" tickFormatter={faDigits} interval="preserveStartEnd" minTickGap={20} tick={{ fontSize: 10 }} />
-                    <YAxis domain={[0, maximum || 1]} tickCount={3} tickFormatter={(v: number) => v.toLocaleString("fa-IR")} width={67} tick={{ fontSize: 10 }} orientation="right" />
-                    <Tooltip contentStyle={tooltipStyle} labelFormatter={v => faDigits(String(v))}
-                      formatter={(v: unknown, name: unknown) => [v == null ? "—" : Number(v).toLocaleString("fa-IR") + " " + unitLabel, String(name)]} />
-                    <Line key={value.label} dataKey={key} name={value.label} stroke={RATE_COLORS[index % RATE_COLORS.length]} strokeWidth={2}
-                      strokeDasharray={value.market === "صادراتی" ? "6 4" : undefined} dot={{ r: 2.5 }} connectNulls={false} />
-                  </LineChart>
+                    <XAxis dataKey="label" interval="preserveStartEnd" minTickGap={10} tick={{ fontSize: 10 }} />
+                    <YAxis domain={[0, maximum || 1]} tickCount={3} tickFormatter={format} width={67} tick={{ fontSize: 10 }} orientation="right" />
+                    <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown, name: unknown) => [
+                      v == null ? "—" : format(Number(v)) + " " + unitLabel, String(name)]} />
+                    <Bar key={value.label} dataKey={key} name={value.label + " · " + faDigits(year)} fill="var(--navy)" />
+                    <Bar dataKey="prior" name={value.label + " · " + faDigits(year-1)} fill="var(--text-3)" />
+                    {trailing.mean !== null && <ReferenceLine y={trailing.mean} stroke="var(--gold)" strokeWidth={2} strokeDasharray="7 3" />}
+                    {ytd.mean !== null && <ReferenceLine y={ytd.mean} stroke="var(--success)" strokeWidth={2} strokeDasharray="2 3" />}
+                  </ComposedChart>
                 </ResponsiveContainer>
               </div>
-            </figure>;
+              <p className="text-xs"><span style={{color:"var(--gold)"}}>━</span> میانگین ۱۲ ماه اخیر: {trailing.mean === null ? "—" : format(trailing.mean)} · {faDigits(trailing.count)} از ۱۲ ماه</p>
+              <p className="text-xs"><span style={{color:"var(--success)"}}>┄</span> میانگین از فروردین: {ytd.mean === null ? "—" : format(ytd.mean)} · {faDigits(ytd.count)} از {faDigits(month)} ماه</p>
+            </details>;
           })}
           <RateComparison series={series.map(({value}) => value)} unit={unit} />
         </div>;
@@ -606,7 +627,7 @@ export default function MonthlySalesCharts({
           <QCard
             id="q-rate-trend"
             question="نرخ فروش چه روندی دارد؟"
-            subtitle="هر نمودار برای یک محصول و بازار است. نمودارهای هم‌واحد مقیاس یکسان دارند. فاصلهٔ خالی یعنی نرخ آن ماه در دسترس نیست."
+            subtitle="برای هر ماه، نرخ امسال و پارسال کنار هم آمده‌اند. میانگین‌ها بر پایهٔ نرخ ماه‌های مستند همان محصول، بازار و واحد محاسبه می‌شوند. جای خالی یعنی نرخ موجود نیست."
             narrative={rateNarrative}
           >
             <label className="mb-3 block text-sm">محصول برای مقایسه <select value={selectedProduct} onChange={e => setRateProduct(e.target.value)}>
