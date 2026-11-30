@@ -218,7 +218,7 @@ function MonthlyBars({ m, reports }: { m: MonthlySales; reports: CodalN30Data[] 
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
-          <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--text-3)" }} reversed />
+          <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--text-3)" }} interval="preserveStartEnd" />
           <YAxis
             tickFormatter={fmtAxisMR}
             tick={{ fontSize: 10, fill: "var(--text-3)" }}
@@ -262,7 +262,7 @@ function CumulativeChart({ m }: { m: MonthlySales }) {
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
-          <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--text-3)" }} reversed />
+          <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--text-3)" }} interval="preserveStartEnd" />
           <YAxis
             tickFormatter={fmtAxisMR}
             tick={{ fontSize: 10, fill: "var(--text-3)" }}
@@ -353,54 +353,40 @@ function RateChart({ m }: { m: MonthlySales }) {
       {units.map(unit => {
         const series = m.rateSeries.map((value, index) => ({ value, index }))
           .filter(({ value }) => value.points.some(point => hasRateUnit(point, unit)));
-        const data = (m.rateSeries[0]?.points ?? []).map((point, i) => {
-          const row: Record<string, string | number | null> = { label: point.monthLabel, monthKey: point.monthKey };
-          series.forEach(({ value, index }) => {
-            const observed = value.points[i];
-            row[`s${index}`] = observed && hasRateUnit(observed, unit) ? observed.rate : null;
-          });
-          return row;
-        });
         const unitLabel = `ریال به ازای ${unit}`;
-        const coveredMonths = data.filter(row => series.some(({index}) => row[`s${index}`] != null)).length;
+        const maximum = Math.max(...series.flatMap(({value}) => value.points
+          .filter(point => hasRateUnit(point, unit)).map(point => point.rate!)));
         return <div key={unit} role="group" aria-label={`نرخ فروش — ${unitLabel}`}>
-          <p className="mb-2 text-[12px]" style={{ color: "var(--text-3)" }}>واحد نرخ: {unitLabel}</p>
-          <p className="mb-2 text-[12px]">{faDigits(coveredMonths)} ماه دارای نرخ مستند از {faDigits(data.length)} ماه در بازهٔ نمودار</p>
-          <div style={{ height: 280 }} dir="ltr">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
-                <XAxis dataKey="monthKey" tickFormatter={faDigits} minTickGap={18} tick={{ fontSize: 11, fill: "var(--text-3)" }} reversed />
-                <YAxis
-                  tickFormatter={(v: number) => faDigits(Math.round(v).toLocaleString("en-US")).replace(/,/g, "٬")}
-                  tick={{ fontSize: 10, fill: "var(--text-3)" }}
-                  width={64}
-                  orientation="right"
-                />
-                <Tooltip
-                  contentStyle={tooltipStyle}
-                  labelFormatter={value => faDigits(String(value))}
-                  formatter={(v: unknown, name: unknown) => [
-                    v == null ? "—" : `${faDigits(Math.round(Number(v)).toLocaleString("en-US")).replace(/,/g, "٬")} ${unitLabel}`,
-                    String(name),
-                  ]}
-                />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                {series.map(({ value: s, index: si }) => (
-                  <Line
-                    key={`s${si}`}
-                    dataKey={`s${si}`}
-                    name={s.label}
-                    stroke={RATE_COLORS[si % RATE_COLORS.length]}
-                    strokeWidth={2}
-                    strokeDasharray={s.market === "صادراتی" ? "6 4" : undefined}
-                    dot={{ r: 2.5 }}
-                    connectNulls={false}
-                  />
-                ))}
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          <p className="mb-2 text-xs">واحد نرخ: {unitLabel}</p>
+          {series.map(({value, index}) => {
+            const key = `s${index}`;
+            const data = value.points.map(point => ({
+              label: point.monthLabel, monthKey: point.monthKey,
+              [key]: hasRateUnit(point, unit) ? point.rate : null,
+            }));
+            const observed = value.points.filter(point => hasRateUnit(point, unit));
+            const last = observed[observed.length - 1];
+            return <figure key={value.label} className="border-t py-3">
+              <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
+                <strong>{value.label}</strong>
+                <span className="text-xs">{faDigits(last.monthKey)} · {last.rate!.toLocaleString("fa-IR")} {unitLabel}</span>
+              </figcaption>
+              <p className="text-xs">{faDigits(observed.length)} ماه دارای نرخ مستند از {faDigits(data.length)} ماه</p>
+              <div style={{ height: 145 }} dir="ltr">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
+                    <XAxis dataKey="monthKey" tickFormatter={faDigits} interval="preserveStartEnd" minTickGap={20} tick={{ fontSize: 10 }} />
+                    <YAxis domain={[0, maximum || 1]} tickCount={3} tickFormatter={(v: number) => v.toLocaleString("fa-IR")} width={67} tick={{ fontSize: 10 }} orientation="right" />
+                    <Tooltip contentStyle={tooltipStyle} labelFormatter={v => faDigits(String(v))}
+                      formatter={(v: unknown, name: unknown) => [v == null ? "—" : Number(v).toLocaleString("fa-IR") + " " + unitLabel, String(name)]} />
+                    <Line key={value.label} dataKey={key} name={value.label} stroke={RATE_COLORS[index % RATE_COLORS.length]} strokeWidth={2}
+                      strokeDasharray={value.market === "صادراتی" ? "6 4" : undefined} dot={{ r: 2.5 }} connectNulls={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </figure>;
+          })}
           <RateComparison series={series.map(({value}) => value)} unit={unit} />
         </div>;
       })}
@@ -522,7 +508,7 @@ function ProdSalesChart({ points, label }: { points: ProdSalesPoint[]; label?: s
               sales: hasQuantityUnit(point, unit) ? point.sales : null,
             }))} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
-              <XAxis dataKey="monthKey" tickFormatter={faDigits} minTickGap={18} tick={{ fontSize: 11, fill: "var(--text-3)" }} reversed />
+              <XAxis dataKey="monthKey" tickFormatter={faDigits} minTickGap={18} tick={{ fontSize: 11, fill: "var(--text-3)" }} interval="preserveStartEnd" />
               <YAxis
                 tickFormatter={(v: number) => fmtQty(v)}
                 tick={{ fontSize: 10, fill: "var(--text-3)" }}
@@ -559,12 +545,14 @@ export default function MonthlySalesCharts({
   sourceTitle: string;
   sourceUrl: string | null;
 }) {
+  const [quantityProduct, setQuantityProduct] = useState("");
+  const quantityProducts = useMemo(() => [...new Set(comparableMonthlyReports(reports).flatMap(r => r.products.filter(p => p.product_name && p.sales_amount != null).map(p => p.product_name)))].sort((a,b) => a.localeCompare(b,"fa")), [reports]);
   const [rateProduct, setRateProduct] = useState("");
   const rateProducts = useMemo(() => [...new Set(comparableMonthlyReports(reports).flatMap(r =>
     r.products.filter(p => p.product_name && p.sales_amount != null && meaningfulRate(p) !== null && ["داخلی","صادراتی"].includes(monthlyMarket(p)))
       .map(p => p.product_name)))].sort((a,b) => a.localeCompare(b,"fa")), [reports]);
   const selectedProduct = rateProducts.includes(rateProduct) ? rateProduct : "";
-  const m = useMemo(() => buildMonthlySales(reports, selectedProduct), [reports, selectedProduct]);
+  const m = useMemo(() => buildMonthlySales(reports, selectedProduct, quantityProduct), [reports, selectedProduct, quantityProduct]);
   if (!m) return null;
   const measureLabel = monthlyMeasureLabel(m.measure);
   const firstRate = m.rateSeries[0];
@@ -618,7 +606,7 @@ export default function MonthlySalesCharts({
           <QCard
             id="q-rate-trend"
             question="نرخ فروش چه روندی دارد؟"
-            subtitle="واحد نرخ کنار هر نمودار · واحدهای متفاوت جدا هستند · خط‌چین = صادراتی · ماه بدون رکورد = گپ واقعی"
+            subtitle="هر نمودار برای یک محصول و بازار است. نمودارهای هم‌واحد مقیاس یکسان دارند. فاصلهٔ خالی یعنی نرخ آن ماه در دسترس نیست."
             narrative={rateNarrative}
           >
             <label className="mb-3 block text-sm">محصول برای مقایسه <select value={selectedProduct} onChange={e => setRateProduct(e.target.value)}>
@@ -646,9 +634,12 @@ export default function MonthlySalesCharts({
             question="تولید و فروش هم‌خوان‌اند؟"
             subtitle={m.quantitySeries?.length
               ? `مقدار کالای «${m.mainProductName}» به تفکیک بازار؛ خدمات در این نمودار نیست. مقدار هر بخش پیش از تعدیلات تخصیص‌نیافته نمایش داده می‌شود. هر نمودار فقط کالای همان بازار است؛ ماه فاقد شاهد کامل خالی می‌ماند و صفر گزارش‌شده حفظ می‌شود`
-              : `مقدار تولید و فروش «${m.mainProductName}» (محصول اصلی) — ماه فاقد گزارش یا مقدار کامل روی محور خالی است؛ صفر گزارش‌شده حفظ می‌شود`}
+              : `مقدار تولید و فروش «${m.mainProductName}» — ماه فاقد گزارش یا مقدار کامل روی محور خالی است؛ صفر گزارش‌شده حفظ می‌شود`}
             narrative={quantityNarrative}
           >
+            <label className="mb-3 block text-sm">محصول برای مقایسهٔ تولید و فروش <select value={m.mainProductName} onChange={e => setQuantityProduct(e.target.value)}>
+              {quantityProducts.map(name => <option key={name} value={name}>{name}</option>)}
+            </select></label>
             {m.quantitySeries?.length ? <div className="space-y-6">{m.quantitySeries.map(series => (
               <ProdSalesChart key={series.market} points={series.points} label={series.label} />
             ))}</div> : <ProdSalesChart points={m.prodVsSales} />}

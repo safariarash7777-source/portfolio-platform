@@ -15,17 +15,16 @@ type Row = { week_start: string; signups: number };
 
 /**
  * رشد کاربران (۹۰ روز، باکت هفتگی) — نمودار خطی.
- * برای RTL: محورِ افقی reversed (قدیمی‌ترین سمت راست) و محورِ عمودی سمت راست.
+ * قدیمی‌ترین هفته سمت چپ و محورِ عمودی سمت راست.
  */
 export default function UserGrowthChart({ data }: { data: Row[] }) {
   return (
     <div dir="ltr" style={{ width: "100%", height: 280 }}>
       <ResponsiveContainer>
-        <LineChart data={data} margin={{ top: 10, right: 8, left: 4, bottom: 4 }}>
+        <LineChart data={[...data].sort((a,b) => a.week_start.localeCompare(b.week_start))} margin={{ top: 10, right: 8, left: 4, bottom: 4 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
           <XAxis
             dataKey="week_start"
-            reversed
             tickFormatter={faWeekLabel}
             tick={{ fill: "var(--text-3)", fontSize: 11 }}
             stroke="var(--line)"

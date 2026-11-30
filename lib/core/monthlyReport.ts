@@ -299,7 +299,7 @@ function buildFYMonths(fy: number, months: Map<number, CodalN30Data> | undefined
 /** ساخت مدل کامل «شناسنامهٔ فروش ماهانه» از گزارش‌های ن-۳۰ یک نماد.
  * ورودی: گزارش‌ها از جدید به قدیم (خروجی supabase.ts همین است).
  * خروجی null یعنی هیچ گزارش قابل‌استفاده‌ای وجود ندارد — بخش رندر نشود. */
-export function buildMonthlySales(reports: CodalN30Data[], rateProduct?: string): MonthlySales | null {
+export function buildMonthlySales(reports: CodalN30Data[], rateProduct?: string, quantityProduct?: string): MonthlySales | null {
   const comparable = comparableMonthlyReports(reports ?? []);
   const byMonth = dedupeByMonth(comparable);
   if (byMonth.size === 0) return null;
@@ -426,7 +426,7 @@ export function buildMonthlySales(reports: CodalN30Data[], rateProduct?: string)
       prodTotals.set(p.product_name, (prodTotals.get(p.product_name) ?? 0) + p.sales_amount);
     }
   }
-  const mainProductName = [...prodTotals.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  const mainProductName = quantityProduct && prodTotals.has(quantityProduct) ? quantityProduct : [...prodTotals.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
   const prodVsSales: ProdSalesPoint[] = [];
   if (mainProductName) {
     for (const key of rateMonthKeys) {
