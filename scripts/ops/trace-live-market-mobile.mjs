@@ -20,7 +20,7 @@ try {
     cdp.on("Network.requestWillBeSent", e=>{
       if (e.type==="Document" && !start) {documentId=e.requestId;start=e.timestamp;}
       const url = new URL(e.request.url);
-      if (url.pathname.endsWith(".css") || url.pathname === "/api/market/headline" || url.pathname === "/market") {
+      if (url.pathname.endsWith(".css") || url.pathname.endsWith(".woff2") || url.pathname === "/api/market/headline" || url.pathname === "/market") {
         critical.set(e.requestId,{type:e.type,path:url.pathname, start:relative(e.timestamp)});
       }
     });
