@@ -31,9 +31,20 @@ export default function MonthlySalesComparison({ symbols, period }: { symbols: s
     const data = await Promise.allSettled(symbols.map(async symbol => {
       const query = new URLSearchParams({ symbol, period });
       const response = await fetch("/api/screener/monthly-sales?" + query, { signal, cache: "no-store" });
-      if (!response.ok) throw new Error("دریافت تاریخچه ممکن نشد.");
+      const binding = response.headers.get("X-Monthly-History-Binding");
+      const direct = async () => {
+        const { readBrowserSymbolHistory } = await import("@/lib/fundamental/monthly-history.browser");
+        return readBrowserSymbolHistory(symbol,period,binding,signal);
+      };
+      if (!response.ok) {
+        if (response.status === 503 && binding) return direct();
+        throw new Error("دریافت تاریخچه ممکن نشد.");
+      }
       const history: History = await response.json();
       if (history.symbol !== symbol || !Array.isArray(history.points)) throw new Error("تاریخچهٔ نماد قابل تأیید نیست.");
+      if (history.readState === "retained" && binding) {
+        try { return await direct(); } catch { signal.throwIfAborted(); }
+      }
       return history;
     }));
     const histories = data.map(item => {
