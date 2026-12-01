@@ -25,9 +25,10 @@ jobs:
           node-version: "22"
       - name: Trace public production on mobile
         env:
-          MARKET_EXPECTED_SHA: '78bf9121266c6a9bfa8d784ad1dc591a35a92a42'
+          MARKET_EXPECTED_SHA: ${{ inputs.note }}
         run: |
           set -o pipefail
+          [[ "$MARKET_EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           npm install --prefix "$RUNNER_TEMP/market-browser" --ignore-scripts --no-audit --no-fund playwright-core@1.62.1
           export MARKET_PLAYWRIGHT_PATH="$RUNNER_TEMP/market-browser/node_modules/playwright-core/index.mjs"
           export MARKET_CHROME="$(command -v google-chrome)"
