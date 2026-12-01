@@ -10,6 +10,7 @@ import Footer from "@/components/layout/Footer";
 import FundamentalCharts from "@/components/symbol/FundamentalCharts";
 import MonthlySalesCharts from "@/components/symbol/MonthlySalesCharts";
 import MonthlySalesComparison from "@/components/market/MonthlySalesComparison";
+import { monthOffset } from "@/lib/fundamental/monthly-sales-screen";
 import { lastCompletedMonth } from "@/lib/fundamental/monthly-sales-clocks";
 import QuarterlyCharts from "@/components/symbol/QuarterlyCharts";
 import HistoryChart, { type HistoryPoint } from "@/components/terminal/HistoryChart";
@@ -100,6 +101,9 @@ export default async function SymbolPage({ params, searchParams }: PageProps) {
   const { symbol } = await params;
   const sym = decodeURIComponent(symbol);
   const sp = searchParams ? await searchParams : {};
+  const latestMonth = lastCompletedMonth();
+  const reportMonths = Array.from({ length: 24 }, (_, i) => monthOffset(latestMonth, -i));
+  const selectedMonth = typeof sp.period === "string" && reportMonths.includes(sp.period) ? sp.period : null;
 
   const [ir, historyRead, fundamentalRead, fxRates, navHistory, access] = await Promise.all([
     getStoredIrMarket(),
@@ -533,8 +537,17 @@ export default async function SymbolPage({ params, searchParams }: PageProps) {
             fundamental={
               <div className="space-y-6">{fundamentalTab}</div>
             }
-            monthlyRecovery={!isFund && fundamentalRead.state === "error" && !fundamentals?.n30?.data.length
-              ? <MonthlySalesComparison symbols={[sym]} period={lastCompletedMonth()} /> : undefined}
+            monthlyRecovery={!isFund ? <div className="space-y-3">
+              <form action={`/symbol/${encodeURIComponent(sym)}#fundamental`} className="flex flex-wrap items-center gap-2">
+                {typeof sp.from === "string" && <input type="hidden" name="from" value={back.href} />}
+                <label>دورهٔ فروش ماهانه <select name="period" defaultValue={selectedMonth ?? latestMonth}>
+                  {reportMonths.map(month => <option key={month} value={month}>{toPersianDigits(month)}</option>)}
+                </select></label>
+                <button className="underline" type="submit">نمایش مبلغ، نمودار و سند</button>
+              </form>
+              {(selectedMonth || (fundamentalRead.state === "error" && !fundamentals?.n30?.data.length)) &&
+                <MonthlySalesComparison symbols={[sym]} period={selectedMonth ?? latestMonth} />}
+            </div> : undefined}
             reports={
               <div className="space-y-6">
                 <CodalReportsTab symbol={sym} stored={storedReports} readFailed={fundamentalRead.state === "error"} />

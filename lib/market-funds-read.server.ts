@@ -59,7 +59,7 @@ export async function readFundsMarket(options?: FundsMarketReadOptions): Promise
     });
     pair = fundamentalReadPair(captured);
   } catch { pair = null; }
-  const result = await getStoredIrMarket({ pair });
+  const result = await getStoredIrMarket({ pair, view: "funds" });
   const quality = result.state === "read" ? iranReadQuality(result.data, result.readAt) : failedIranReadQuality(null, result.readAt);
   if (result.state !== "read") observeFailure({ selector: "explicit", state: result.state, reason: result.reason,
     status: result.status, readAt: result.readAt, urlPresent, keyPresent, selectedPair: pair !== null, data: result.data });

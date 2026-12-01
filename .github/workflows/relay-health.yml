@@ -113,6 +113,12 @@ jobs:
           console.log('Per-process spacing verified; replica count and external key users remain separate checks.');
           NODE
 
+      - name: Stored market headline contract
+        if: always()
+        run: |
+          set -o pipefail
+          node scripts/ops/verify-market-headlines.cjs https://arashsafari.org monitor | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Single passive health and storage receipt
         if: always()
         env:

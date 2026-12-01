@@ -114,7 +114,7 @@ function privateReader(environment: Environment = {}, cap = 5000) {
   const observations: Readonly<Record<string, unknown>>[] = [];
   let warningSink = (_record: Readonly<Record<string, unknown>>) => {};
   const clock={now:Date.parse('2026-10-31T08:00:00Z')};
-  let responder: (url:string,init:RequestInit)=>Promise<Response> = async()=>Response.json([{payload:snapshot()}]);
+  let responder: (url:string,init:RequestInit)=>Promise<Response> = async url=>Response.json(new URL(url).searchParams.get("select") === "payload" ? [{payload:snapshot()}] : [snapshot()]);
   // Real SHA-256, without thread-pool scheduling in cache-order tests. Slow
   // digest/expiry scenarios still supply their explicit deferred overrides.
   let digester: (algorithm:AlgorithmIdentifier,data:BufferSource)=>Promise<ArrayBuffer> = async(algorithm,data)=>{
@@ -161,7 +161,7 @@ test('actual adapter captures only the existing server pair and sends one scoped
   const pending=h.readFunds({environment});environment.FUNDAMENTAL_READ_ANON_KEY=syntheticKey('changed');
   const result=await pending;assert.equal(result.data?.funds.length,1);assert.equal(result.availability.families?.funds.state,'unknown-time');
   assert.equal(h.calls.length,1);const {url,init}=h.calls[0];assert.equal(url.origin+url.pathname,origin+'/rest/v1/ir_market_snapshots');
-  assert.equal(url.search,'?key=eq.latest&select=payload');assert.equal(init.method,'GET');assert.equal(init.redirect,'error');assert.equal(init.credentials,'omit');assert.equal(init.cache,'no-store');
+  assert.equal(url.searchParams.get('key'),'eq.latest');assert.equal(url.searchParams.get('select'),'funds:payload->funds,stocks:payload->stocks,indices:payload->indices,fetchedAt:payload->fetchedAt,snapshotQuality:payload->snapshotQuality');assert.equal(init.method,'GET');assert.equal(init.redirect,'error');assert.equal(init.credentials,'omit');assert.equal(init.cache,'no-store');
   const headers=new Headers(init.headers);assert.equal(headers.get('apikey'),key);assert.equal(headers.get('Authorization'),'Bearer '+key);assert.equal(headers.has('Cookie'),false);
   assert.deepEqual([...headers.keys()].sort(),['accept','apikey','authorization']);
   assert.doesNotMatch(JSON.stringify(result),/synthetic-signature|FUNDAMENTAL_READ|liara-preview/);assert.ok(h.deadlines.every(ms=>ms>0&&ms<=5000));
@@ -219,8 +219,8 @@ test('HTTP redirect malformed and absent reads never retry or become confirmed f
 test('a genuine family-empty snapshot stays distinct from unknown clocks partial rows and invalid payload', async()=>{
   const h=privateReader(), at=h.clock.now;
   const empty={...snapshot(),funds:[],snapshotQuality:{version:1,state:'partial',attemptedAt:at,families:{funds:{state:'empty',receivedAt:at,retained:false}}}};
-  h.respond(async()=>Response.json([{payload:empty}]));assert.equal((await h.readFunds({environment:environmentPair()})).availability.families?.funds.state,'empty');
-  h.respond(async()=>Response.json([{payload:snapshot('unknown-clock')} ]));const result=await h.readFunds({environment:environmentPair()});
+  h.respond(async()=>Response.json([empty]));assert.equal((await h.readFunds({environment:environmentPair()})).availability.families?.funds.state,'empty');
+  h.respond(async()=>Response.json([snapshot('unknown-clock')]));const result=await h.readFunds({environment:environmentPair()});
   assert.equal(result.data?.funds.length,1);assert.equal(result.data?.funds[0].sourceDate,null);assert.equal(result.availability.families?.funds.validAt,null);assert.equal(result.availability.families?.funds.state,'unknown-time');assert.equal(result.availability.families?.funds.receivedAt,at);
 });
 
@@ -252,7 +252,7 @@ test('late body cleanup cannot erase a fresh same-pair inflight read and no raw 
 test('explicit availability ignores legacy diagnostics and leaves the host environment and globals untouched', async()=>{
   const before={fetch:globalThis.fetch,date:Date.now,digest:crypto.subtle.digest};
   const h=privateReader({NEXT_PUBLIC_SUPABASE_URL:'https://old.invalid',NEXT_PUBLIC_SUPABASE_ANON_KEY:'dummy'});
-  h.respond(async url=>url.startsWith(origin)?Response.json([{payload:snapshot()}]):new Response(null,{status:402}));
+  h.respond(async url=>url.startsWith(origin)?Response.json([snapshot()]):new Response(null,{status:402}));
   await h.market.getIrMarket();assert.equal(h.market.getLastIrDiag()?.error,'http_402');
   const result=await h.readFunds({environment:environmentPair()});assert.equal(result.data?.funds.length,1);assert.notEqual(result.availability.reason,'read-error');assert.equal(h.market.getLastIrDiag()?.error,'http_402');
   assert.equal(globalThis.fetch,before.fetch);assert.equal(Date.now,before.date);assert.equal(crypto.subtle.digest,before.digest);
@@ -333,7 +333,7 @@ test('successful empty and unknown-clock reads remain silent with unchanged expl
       const h=privateReader({NEXT_PUBLIC_SUPABASE_URL:'https://database.invalid',NEXT_PUBLIC_SUPABASE_ANON_KEY:'test-only',IR_MARKET_RELAY_URL:'https://relay.invalid'});
       const at=h.clock.now;
       const payload=kind==='empty'?{...snapshot(),funds:[],snapshotQuality:{version:1,state:'partial',families:{funds:{state:'empty',receivedAt:at,retained:false}}}}:snapshot('PRIVATE_PAYLOAD_SENTINEL',kind==='rows'?'1405-08-09':null);
-      h.respond(async()=>Response.json([{payload}]));
+      h.respond(async()=>Response.json(mode==='explicit'?[payload]:[{payload}]));
       const result=await h.readFunds({environment:mode==='explicit'?environmentPair():{}});
       assert.equal(h.calls.length,1);assert.equal(result.data?.funds.length,kind==='empty'?0:1);assert.equal(h.observations.length,0);
       assert.equal(result.availability.families?.funds.state,kind==='empty'?'empty':kind==='rows'?'ready':'unknown-time');
@@ -403,4 +403,20 @@ test('unknown proxy counts are logged as null without coercion or changing the o
     assert.equal(result.data,data);assert.equal(result.data.funds,funds);assert.equal(target.length,1);
     assert.equal(reads,1);assert.equal(writes,0);assert.equal(result.availability.state,'error');assert.equal(result.availability.reason,'read-error');
   }
+});
+
+test('concurrent funds projection and full snapshot use separate stored reads for the same binding', async () => {
+  const h = privateReader();
+  h.respond(async url => {
+    const full = new URL(url).searchParams.get('select') === 'payload';
+    return Response.json(full ? [{payload: snapshot('full-view')}] : [snapshot('funds-view')]);
+  });
+  const pair = transportPair();
+  const [full, funds] = await Promise.all([
+    h.market.getStoredIrMarket(pair),
+    h.market.getStoredIrMarket({...pair, view: 'funds'}),
+  ]);
+  assert.equal(h.calls.length, 2);
+  assert.equal(full.data?.funds[0].id, 'full-view');
+  assert.equal(funds.data?.funds[0].id, 'funds-view');
 });
