@@ -131,7 +131,9 @@ test('existing acceptance and spacing guards remain fail closed', async () => {
 });
 test('workflow preserves existing gates and adds one receipt invocation with sanitized artifact', async () => {
   const workflow = await readFile(new URL('../../.github/workflows/relay-health.yml', import.meta.url), 'utf8');
-  assert.equal(workflow.includes('schedule:'), false);
+  const [marketJob, relayJobs] = workflow.split('\n  check:');
+  assert.match(relayJobs, /if: \$\{\{ github.event_name == 'workflow_dispatch'/);
+  assert.doesNotMatch(marketJob, /relay-health-receipt\.mjs|secrets\./);
   assert.match(workflow, /for i in \$\(seq 1 12\)/);
   assert.match(workflow, /relay-gate.mjs accept/);
   assert.match(workflow, /i < 3/);

@@ -714,8 +714,14 @@ test("health credential scope rejects extra use and write commands", () => {
 
 test('discovery workflow is isolated, manual main attempt1, bounded and source-pinned',()=>{
   const w=HEALTH_WF.replace(/\r\n/g,'\n'), d=w.split('  discovery:\n')[1];
-  assert.match(w,/options: \[health, discovery\]\n        default: health/);
-  assert.ok(w.includes("if: ${{ (inputs.operation == 'health' || inputs.operation == '') }}"));
+  assert.match(w,/options: \[health, discovery, market\]\n        default: health/);
+  const scheduledMarket = w.split("  scheduled-market:")[1].split("  check:")[0];
+  assert.ok(w.includes("cron: '17 * * * *'"));
+  assert.ok(scheduledMarket.includes("if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.operation == 'market')"));
+  assert.ok(scheduledMarket.includes("persist-credentials: false"));
+  assert.ok(scheduledMarket.includes("https://arashsafari.org monitor"));
+  assert.doesNotMatch(scheduledMarket, /secrets\.|RELAY_TOKEN|DEBUG_URL|HEALTH_URL/);
+  assert.ok(w.includes("if: ${{ github.event_name == 'workflow_dispatch' && (inputs.operation == 'health' || inputs.operation == '') }}"));
   assert.ok(d.includes("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.operation == 'discovery'"));
   assert.match(w,/group: relay-health\n  cancel-in-progress: false/);
   assert.match(d,/timeout-minutes: 2\n    permissions:\n      contents: read/);

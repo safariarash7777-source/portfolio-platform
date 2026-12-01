@@ -49,6 +49,7 @@ async function probe(stage) {
   const metrics = validate(payload, mode === "monitor");
   report(stage, { endpoint, elapsedMs: Date.now() - started, edge: response.headers.get("x-vercel-id"), readAt: payload.readAt, receivedAt: payload.receivedAt, metrics });
   if (mode === "monitor") {
+    const renderStarted = Date.now();
     const page = await fetch(origin + "/market?view=headlines", { signal: AbortSignal.timeout(20000), headers: { accept: "text/html" } });
     assert.equal(page.status, 200);
     const html = await page.text();
@@ -69,7 +70,7 @@ async function probe(stage) {
         if (metric.sourceAt === Number(source)) assert.equal(Number(displayed), metric.value, "same record discrepancy " + metric.key);
       } else assert.ok(card.includes("زمان منبع نامشخص است"), "missing time explanation " + metric.key);
     }
-    report("stored-api-and-render", { rows: metrics.length });
+    report("stored-api-and-render", { rows: metrics.length, renderElapsedMs: Date.now() - renderStarted });
   }
   return payload;
 }
