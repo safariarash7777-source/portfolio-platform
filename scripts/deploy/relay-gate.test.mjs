@@ -717,7 +717,7 @@ test('discovery workflow is isolated, manual main attempt1, bounded and source-p
   assert.match(w,/options: \[health, discovery\]\n        default: health/);
   const scheduledMarket = w.split("  scheduled-market:")[1].split("  check:")[0];
   assert.ok(w.includes("cron: '17 * * * *'"));
-  assert.ok(scheduledMarket.includes("if: github.event_name == 'schedule'"));
+  assert.ok(scheduledMarket.includes("if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.operation == 'market')"));
   assert.ok(scheduledMarket.includes("persist-credentials: false"));
   assert.ok(scheduledMarket.includes("https://arashsafari.org monitor"));
   assert.doesNotMatch(scheduledMarket, /secrets\.|RELAY_TOKEN|DEBUG_URL|HEALTH_URL/);

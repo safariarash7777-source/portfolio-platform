@@ -17,7 +17,7 @@ on:
       operation:
         description: "Read-only operation (discovery remains source-closed)"
         type: choice
-        options: [health, discovery]
+        options: [health, discovery, market]
         default: health
         required: true
       note:
@@ -40,7 +40,7 @@ env:
 
 jobs:
   scheduled-market:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.operation == 'market')
     name: Stored market API and cards
     runs-on: ubuntu-latest
     timeout-minutes: 2
