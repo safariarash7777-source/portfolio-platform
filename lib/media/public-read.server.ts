@@ -1,4 +1,5 @@
 import "server-only";
+import { fetchStoredMarketRows } from "../market-ir";
 import { createClient as createAnonymousClient } from "@supabase/supabase-js";
 import { readMediaContent } from "./content-read.server";
 import { publicContentId, publicMediaItems } from "./public-media";
@@ -17,7 +18,9 @@ export async function readPublicMedia(contentId?: string): Promise<HomeMediaRead
     try {
       const claims = JSON.parse(Buffer.from(key.split(".")[1] ?? "", "base64url").toString());
       if (claims.role !== "anon" || claims.iss !== "supabase" || !Number.isFinite(claims.exp) || claims.exp <= Date.now() / 1000) return { data: null, error: true };
-      const client = createAnonymousClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+      const client = createAnonymousClient(url, key, {
+        global: { fetch: (input, init) => fetchStoredMarketRows(String(input), { ...init, signal, cache: "no-store" }, fetch, 1600) },
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
       let query = client.from("content_hub").select("id, platform, kind, content_url, title, description, published_at, created_at")
         .is("deleted_at", null).not("published_at", "is", null).order("published_at", { ascending: false });
       if (contentId) query = query.eq("id", contentId);
