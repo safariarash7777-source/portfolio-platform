@@ -54,7 +54,7 @@ test("an unpriced asset opens its own editor and a missing value leaves a gap ne
   };
   const page = renderToStaticMarkup(<Member summary={summary} />);
   assert.match(page, /href="\/dashboard\/holdings#position-sample-asset"/);
-  const plot = page.match(/<svg[^>]*class="dos-plot"[^>]*>(.*?)<\/svg>/s)?.[1];
+  const plot = page.match(/<svg[^>]*class="dos-plot"[^>]*>([\s\S]*?)<\/svg>/)?.[1];
   assert.ok(plot);
   assert.equal((plot.match(/<circle /g) ?? []).length, 1);
   assert.doesNotMatch(plot, /<polyline /);
