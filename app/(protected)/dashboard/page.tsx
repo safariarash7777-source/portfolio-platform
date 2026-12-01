@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import DashboardClient from "./DashboardClient";
+import MemberLogout from "@/components/dashboard/MemberLogout";
 import PersonalFinance, { type MemberFinanceSummary } from "@/components/dashboard/PersonalFinance";
 import AccessStatusCard from "@/components/dashboard/AccessStatusCard";
 import { getAccess } from "@/lib/access";
@@ -164,6 +165,8 @@ export default async function DashboardPage() {
     targetState: memberSnapshot.targetState ?? "error",
   };
 
+  const access = await getAccess();
+
   // A failed read is not a new member or an empty risk history.
   if (profileRes.error || !profileRes.data || assessmentRes.error || scoreHistoryRes.error) {
     return (
@@ -173,15 +176,17 @@ export default async function DashboardPage() {
           <div role="alert" className="card p-6 space-y-4">
             <p>اطلاعات پروفایل یا سابقهٔ ارزیابی ریسک دریافت نشد. بخش ارزیابی ریسک تا بازیابی اطلاعات نمایش داده نمی‌شود؛ دفتر مالی شما در ادامه در دسترس است.</p>
             <a href="/dashboard" className="btn btn-outline">تلاش دوباره</a>
+            <MemberLogout />
           </div>
           <PersonalFinance summary={memberFinance} />
+          <AccessStatusCard access={access} />
         </main>
         <Footer />
       </>
     );
   }
 
-  const access = await getAccess();
+
 
   const seenSet = new Set((seenRes.data ?? []).map((d) => d.announcement_id));
   const announcements = (announcementsRes.data ?? []).map((a) => ({

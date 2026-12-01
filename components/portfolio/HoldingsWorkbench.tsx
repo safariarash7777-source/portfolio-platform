@@ -9,6 +9,8 @@ import { toPersianDigits, toLatinDigits, formatToman, formatJalali } from "@/lib
 import type { AssetClassRow, CoverageGap, HoldingPosition } from "@/lib/portfolio/contracts";
 import { normalisePosition } from "@/lib/portfolio/financialInput";
 import { positionFromStored } from "@/lib/portfolio/balanceSheet";
+import { valuePositions } from "@/lib/portfolio/valuation";
+import type { SymbolHistoryRow } from "@/lib/portfolio/prices";
 import HoldingsImportPreview from "./HoldingsImportPreview";
 import { financialSaveAttempt, sendFinancialAttempt, type FinancialSaveAttempt } from "@/lib/portfolio/saveAttempt";
 
@@ -101,6 +103,7 @@ export default function HoldingsWorkbench({
   totalValue,
   showComparison = true,
   showImport = true,
+  priceRows = [],
 }: {
   ready: boolean;
   targetFailed: boolean;
@@ -116,6 +119,7 @@ export default function HoldingsWorkbench({
   totalValue: number | null;
   showComparison?: boolean;
   showImport?: boolean;
+  priceRows?: readonly SymbolHistoryRow[];
 }) {
 
   const historical = activeVersion !== null && activeVersion !== latestVersion;
@@ -195,6 +199,7 @@ export default function HoldingsWorkbench({
     importCurrent = nonblank.map(r => positionFromStored(normalisePosition(draftInput(r))));
   } catch { /* Incomplete unsaved rows must not disappear when a file is applied. */ }
 
+  const draft = editor.active && importCurrent?.length && importCurrent.length === rows.length ? valuePositions(importCurrent, priceRows, new Date()) : null;
   const submit = async () => {
     if (saveLock.current || completed.current || conflict || activeVersion !== null && activeVersion !== latestVersion || !editor.acquire()) return;
     setError("");
@@ -290,8 +295,8 @@ export default function HoldingsWorkbench({
 
         <div className="space-y-3">
           {rows.map((r, i) => (
-            <fieldset key={i} className="rounded-xl border p-4 space-y-3" style={{ borderColor: "var(--line)" }}>
-            <legend className="text-sm font-bold">دارایی {toPersianDigits(i + 1)}</legend>
+            <fieldset key={i} id={r.positionKey ? `position-${r.positionKey}` : undefined} tabIndex={-1} className="scroll-mt-24 rounded-xl border p-4 space-y-3 target:ring-2 target:ring-[var(--gold)]" style={{ borderColor: "var(--line)" }}>
+            <legend className="text-sm font-bold">{r.title || r.label || `دارایی ${toPersianDigits(i + 1)}`}</legend>
             <div className="grid grid-cols-1 md:grid-cols-6 gap-2 items-end">
               <label className="md:col-span-2 space-y-1">
                 <span className="block text-xs font-bold" style={{ color: "var(--text-2)" }}>
@@ -343,7 +348,7 @@ export default function HoldingsWorkbench({
                 </button>
               </div>
             </div>
-            <details className="rounded-lg border p-3" open={r.valuationMode === "declared" || undefined}>
+            <details className="rounded-lg border p-3" open={r.valuationMode !== "market" || undefined}>
               <summary className="cursor-pointer text-sm font-bold">مالکیت، تاریخ و ارزش‌گذاری</summary>
               <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
               <label className="space-y-1"><span className="text-xs">عنوان اختیاری دارایی</span><input className="input w-full" value={r.title} disabled={editingLocked} maxLength={300} onChange={e => patch(i, { title: e.target.value })} /></label>
@@ -368,6 +373,11 @@ export default function HoldingsWorkbench({
           <Plus size={13} /> افزودن قلم
         </button>
 
+        {draft && <aside aria-label="پیش‌نمایش دارایی" className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-4">
+          <h4 className="font-bold">پس از ذخیرهٔ این نسخه</h4>
+          <p>ارزش سهم شما از اقلام قیمت‌دار · {draft.subtotal === null ? "قابل محاسبه نیست" : formatToman(draft.subtotal)}</p>
+          <p className="text-sm">{toPersianDigits(draft.positions.length - draft.gaps.length)} از {toPersianDigits(draft.positions.length)} قلم قیمت‌دار{draft.gaps.length > 0 && " · ارزش کل هنوز نامشخص است"}</p>
+        </aside>}
         {error && (
           <div role="alert" className="flex items-center gap-2 text-sm" style={{ color: "var(--danger)" }}>
             <AlertCircle size={15} /> {error}

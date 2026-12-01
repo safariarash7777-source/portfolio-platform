@@ -44,10 +44,11 @@ export default function PersonalFinance({ summary }: { summary?: MemberFinanceSu
   const failed = !summary || summary.assetsState === "error", empty = summary?.assetsState === "empty";
   const p = failed || empty ? undefined : summary?.picture;
   const known = p?.positions.filter(row => row.amount !== null) ?? [];
+  const incomplete = p?.positions.find(row => row.amount === null);
   const next = failed ? ["بازخوانی پرونده", "دریافت دارایی‌ها تأیید نشده است.", "/dashboard", "بازخوانی اطلاعات"]
     : empty || summary?.assetCount === 0 ? ["اولین دارایی را ثبت کنید", "عنوان، مقدار یا ارزش و سهم مالکیت کافی است.", asset, "ثبت دارایی"]
     : p?.pricesFailed ? ["منبع قیمت را بررسی کنید", "دریافت قیمت از منبع فعلاً ممکن نیست؛ ثبت‌های شما محفوظ‌اند.", asset, "مشاهدهٔ دارایی‌ها"]
-    : p?.positions.some(row => row.amount === null) ? ["ارزش دارایی ناقص را تکمیل کنید", "ارزش، تاریخ و منبع را در دفتر دارایی بررسی کنید.", asset, "تکمیل ارزش‌گذاری"]
+    : incomplete ? [`ارزش «${incomplete.name}» را تکمیل کنید`, "مبلغ، تاریخ و منبع همین قلم را ثبت کنید.", `/dashboard/holdings#position-${encodeURIComponent(incomplete.id)}`, "ثبت ارزش این دارایی"]
     : summary?.debtsState === "error" ? ["دفتر تعهدها را بررسی کنید", "مانده و موعد هنوز تأیید نشده است.", debt, "بازکردن دفتر بدهی"]
     : p?.due ? ["قسط ثبت‌شده را مرور کنید", "مبلغ و موعد را با دفتر بدهی مقایسه کنید.", debt, "مشاهدهٔ تعهد"]
     : summary?.scopeState === "unconfirmed" ? ["محدودهٔ سبدتان را مشخص کنید", "انتخاب کنید کدام دارایی‌ها جزو سبد سرمایه‌گذاری‌اند.", scope, "تعیین محدودهٔ سبد"]
@@ -114,7 +115,7 @@ function RecordedTrend({ history }: { history?: DossierPicture["history"] }) {
   const timed = points.filter(pt => Number.isFinite(Date.parse(pt.date))).sort((a,b) => Date.parse(a.date) - Date.parse(b.date));
   const values = timed.filter((pt): pt is HistoryPoint & {amount:number} => pt.amount !== null);
   const from = Date.parse(timed[0]?.date ?? ""), to = Date.parse(timed.at(-1)?.date ?? "");
-  const show = values.length > 1 && to > from && new Set(values.map(p => Date.parse(p.date))).size > 1;
+  const show = values.length > 0 && to > from;
   const max = Math.max(...values.map(v => v.amount), 1);
   // The readable table is the accessible equivalent of the drawing.
   const x = (pt: HistoryPoint) => 8 + (Date.parse(pt.date) - from) / (to - from) * 284;
@@ -126,7 +127,7 @@ function RecordedTrend({ history }: { history?: DossierPicture["history"] }) {
     segments[segments.length-1].push(`${x(pt)},${y(pt.amount)}`);
   }
   return <>
-    {show ? <><p className="dos-muted">ارزش اظهارشده هنگام ثبت هر نسخه؛ تغییر ارزش، سود نیست. واریز و برداشت هم اثر دارند.</p>
+    {show ? <><p className="dos-muted">{values.length === 1 ? "یک نسخهٔ قیمت‌دار ثبت شده است. برای مقایسه، یک نسخهٔ قیمت‌دار دیگر لازم است." : "ارزش اظهارشده هنگام ثبت هر نسخه؛ واریز و برداشت هم بر تغییر آن اثر دارند."}</p>
       <svg className="dos-plot" viewBox="0 0 300 94" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <line x1="8" x2="292" y1="82" y2="82" stroke="var(--rule)" />
         {segments.filter(seg => seg.length > 1).map((seg,i) => <polyline key={i} points={seg.join(" ")} fill="none" stroke="var(--chart-stroke)" strokeWidth="2" vectorEffect="non-scaling-stroke" />)}

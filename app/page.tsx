@@ -84,7 +84,7 @@ async function HomeMarket({ read }: { read: ReturnType<typeof readIranMarket> })
     <section className={s.homeMarket} id="market-glance">
         <header>
           <h2>نمای عمومی بازار</h2>
-          <a href="/market">مشاهدهٔ کامل بازار</a>
+          <nav aria-label="مسیرهای بازار" className="flex flex-wrap gap-4"><a href="/market">مشاهدهٔ کامل بازار</a><a href="/market/screener">غربال و مقایسهٔ شرکت‌ها</a></nav>
         </header>
         <HomeMarketBoard initial={homeMarketSummary(market.data, market.availability)} quotes={market.data ? {
             ir: { gold: market.data.gold, currency: market.data.currency },
