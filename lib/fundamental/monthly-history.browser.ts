@@ -1,8 +1,11 @@
 import { readSymbolHistory, type MonthlyTableRead } from "./monthly-stored-history";
 
 export async function readBrowserSymbolHistory(symbol:string, period:string, bindingDigest:string | null, signal:AbortSignal) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const monthlyUrl = process.env.NEXT_PUBLIC_MONTHLY_READ_URL;
+  const monthlyAnon = process.env.NEXT_PUBLIC_MONTHLY_READ_ANON_KEY;
+  const explicit = monthlyUrl !== undefined || monthlyAnon !== undefined;
+  const url = explicit ? monthlyUrl : process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = explicit ? monthlyAnon : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anon || !bindingDigest || !/^[a-f0-9]{64}$/.test(bindingDigest)) throw Error("Missing public history binding");
   const origin = new URL(url);
   const claims = JSON.parse(atob(anon.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));

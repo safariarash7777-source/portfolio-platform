@@ -19,6 +19,11 @@ function binding(): Binding | null {
     const override = fundamentalReadPair(pair);
     return override && override.expiresAt > Date.now()/1000 ? override : null;
   }
+  const monthlyUrl = process.env.NEXT_PUBLIC_MONTHLY_READ_URL, monthlyAnon = process.env.NEXT_PUBLIC_MONTHLY_READ_ANON_KEY;
+  if (monthlyUrl !== undefined || monthlyAnon !== undefined) {
+    const monthly = fundamentalReadPair({ FUNDAMENTAL_READ_URL:monthlyUrl, FUNDAMENTAL_READ_ANON_KEY:monthlyAnon });
+    return monthly && monthly.expiresAt > Date.now()/1000 ? monthly : null;
+  }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   return url && anon ? {url,anon} : null;
 }
