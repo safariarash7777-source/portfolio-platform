@@ -5,7 +5,7 @@ import { isKind, isPlatform, type ContentItem } from "../content-hub";
 
 interface ContentReadResult { data: ContentItem[] | null; error: unknown }
 type LegacyRead = (signal: AbortSignal) => PromiseLike<ContentReadResult>;
-export type ArchiveSource = "instagram" | "telegram" | "twitter" | "shared-youtube";
+export type ArchiveSource = "instagram" | "telegram" | "twitter" | "youtube" | "shared-youtube";
 // Fixed predicate; never interpolate caller input into a PostgREST expression.
 export const sharedYoutubeFilter = "title.ilike.*youtu.be/*,description.ilike.*youtu.be/*,title.ilike.*youtube.com/*,description.ilike.*youtube.com/*";
 interface ContentReadOptions { environment?: Readonly<Record<string, string | undefined>>; contentId?: string; source?: ArchiveSource }

@@ -41,7 +41,18 @@ export function sharedVideoLinks(text: string): string[] {
 }
 export function uniqueMedia(items: MediaItem[]): MediaItem[] {
   const seen = new Set<string>();
+  // A URL-only Telegram share can represent the same original as a native video.
+  // Keep commentary, multi-link shares, and standalone Telegram archive records.
+  const nativeVideos = new Set(items.filter(item => item.platform === "youtube").map(item => sourceUrl(item.content_url)));
   return items.filter(item => {
+    if (item.platform === "telegram" && nativeVideos.size) {
+      const fields = [item.title?.trim(), item.description?.trim()].filter((text): text is string => !!text);
+      if (fields.length && fields.every(text => {
+        if (/\s/.test(text)) return false;
+        const video = sourceUrl(text);
+        return !!video && video.startsWith("https://www.youtube.com/watch?v=") && nativeVideos.has(video);
+      }) && new Set(fields.map(sourceUrl)).size === 1) return false;
+    }
     const url = sourceUrl(item.content_url);
     if (!url) return false;
     const key = new URL(url);

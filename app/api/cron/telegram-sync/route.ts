@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runTelegramFeedSync } from "@/lib/telegram-sync";
 import { runWithLedger } from "@/lib/cron/ledger";
+import { runYoutubeFeedSync } from "@/lib/media/youtube-sync.server";
 import { createCronLedgerStore, currentDeploymentSha } from "@/lib/cron/store";
 import { tryCreateContentSyncClient } from "@/lib/supabase/content-sync";
 
@@ -43,8 +44,17 @@ export async function GET(req: NextRequest) {
 
   // runWithLedger records an unexpected job exception and returns no value.
   // Keep the failure and its ledger receipt visible instead of throwing a 500.
-  if (!result) {
-    return NextResponse.json({ ok: false, reason: "unhandled_exception", ledgerRecorded, runId }, { status: 502 });
-  }
-  return NextResponse.json({ ...result, ledgerRecorded, runId }, { status: result.ok ? 200 : 502 });
+  const telegram = result ?? { ok: false, reason: "unhandled_exception" };
+  const channel = process.env.MEDIA_YOUTUBE_CHANNEL_ID;
+  if (!channel) return NextResponse.json({ ...telegram, ledgerRecorded, runId }, { status: telegram.ok ? 200 : 502 });
+  const youtube = await runWithLedger({
+    store: createCronLedgerStore(tryCreateContentSyncClient(), "CONTENT_SYNC_SERVICE_ROLE_KEY"),
+    jobKey: "youtube-sync", deploymentSha: currentDeploymentSha(),
+    job: async () => {
+      const feed = await runYoutubeFeedSync(channel);
+      return { value: feed, outcome: { ok: feed.ok, processedCount: feed.inserted ?? 0, errorCode: feed.reason ?? null, rawError: feed.reason ?? null } };
+    },
+  });
+  const ok = telegram.ok && !!youtube.result?.ok;
+  return NextResponse.json({ ...telegram, ok, ledgerRecorded, runId, youtube }, { status: ok ? 200 : 502 });
 }

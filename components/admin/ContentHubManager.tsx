@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Sparkles, Send, Instagram, Twitter, Link2, CheckCircle2, AlertCircle, EyeOff, ExternalLink, RefreshCw,
+  Sparkles, Youtube, Send, Instagram, Twitter, Link2, CheckCircle2, AlertCircle, EyeOff, ExternalLink, RefreshCw,
 } from "lucide-react";
 import { formatJalali } from "@/lib/format";
 import Link from "next/link";
@@ -24,6 +24,7 @@ interface Row {
 }
 
 function PlatformIcon({ platform, size = 18 }: { platform: Platform; size?: number }) {
+  if (platform === "youtube") return <Youtube size={size} />;
   if (platform === "telegram") return <Send size={size} />;
   if (platform === "instagram") return <Instagram size={size} />;
   return <Twitter size={size} />;
@@ -72,7 +73,7 @@ export default function ContentHubManager({ items }: { items: Row[] }) {
   const onUrlChange = (v: string) => {
     setUrl(v);
     const p = detectPlatform(v);
-    if (p) setPlatform(p);
+    if (p && p !== "youtube") setPlatform(p);
     if (v.trim()) setKind(guessKind(v));
   };
 

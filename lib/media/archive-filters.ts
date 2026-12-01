@@ -36,3 +36,9 @@ export function patchArchiveHash(hash: string, patch: Record<string, string>): s
   }
   return params.toString();
 }
+
+/** Use only hashtags explicitly present in source text. */
+export function mediaTopics(item: { title: string | null; description: string | null }): string[] {
+  const text = [item.title, item.description].join(" ");
+  return [...new Set(Array.from(text.matchAll(/(?:^|[\s،(])#([\p{L}\p{M}\p{N}_\u200c]{1,60})(?=$|[^\p{L}\p{M}\p{N}_\u200c])/gu), m => m[1]))];
+}
