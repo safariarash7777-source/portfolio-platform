@@ -4,7 +4,7 @@ import {
   ExternalLink,
   Instagram,
   Send,
-  Twitter,
+  Twitter, Youtube,
 } from "lucide-react";
 import { KIND_LABEL, PLATFORM_META, type ContentItem } from "@/lib/content-hub";
 import { formatJalali } from "@/lib/format";
@@ -26,7 +26,7 @@ function MediaCard({ item }: { item: ContentItem }) {
       ? Send
       : item.platform === "instagram"
         ? Instagram
-        : Twitter;
+        : item.platform === "youtube" ? Youtube : Twitter;
   const url = sourceUrl(item.content_url);
   return (
     <article className={`${s.panel} ${s.homeMediaCard}`}>

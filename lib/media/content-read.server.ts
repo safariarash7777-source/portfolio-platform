@@ -5,7 +5,10 @@ import { isKind, isPlatform, type ContentItem } from "../content-hub";
 
 interface ContentReadResult { data: ContentItem[] | null; error: unknown }
 type LegacyRead = (signal: AbortSignal) => PromiseLike<ContentReadResult>;
-interface ContentReadOptions { environment?: Readonly<Record<string, string | undefined>>; contentId?: string }
+export type ArchiveSource = "instagram" | "telegram" | "twitter" | "youtube" | "shared-youtube";
+// Fixed predicate; never interpolate caller input into a PostgREST expression.
+export const sharedYoutubeFilter = "title.ilike.*youtu.be/*,description.ilike.*youtu.be/*,title.ilike.*youtube.com/*,description.ilike.*youtube.com/*";
+interface ContentReadOptions { environment?: Readonly<Record<string, string | undefined>>; contentId?: string; source?: ArchiveSource }
 const projection = "id,platform,kind,content_url,title,description,published_at,created_at";
 
 function contentRows(value: unknown): ContentItem[] | null {
@@ -56,6 +59,10 @@ export async function readMediaContent(legacyRead: LegacyRead, options?: Content
       select: projection, deleted_at: "is.null", published_at: "not.is.null",
       order: "published_at.desc", limit: options?.contentId ? "1" : "60",
     });
+    if (options?.source === "shared-youtube") {
+      query.set("platform", "eq.telegram");
+      query.set("or", "(" + sharedYoutubeFilter + ")");
+    } else if (options?.source) query.set("platform", "eq." + options.source);
     if (options?.contentId) query.set("id", `eq.${options.contentId}`);
     const response = await fetch(`${selected.url}/rest/v1/content_hub?${query}`, {
       method: "GET", headers: { apikey: selected.anon, Authorization: `Bearer ${selected.anon}` },

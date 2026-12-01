@@ -2,7 +2,7 @@
 // منبعِ واحدِ حقیقت برای هم باتِ تلگرام (سرور) و هم UI. رنگ‌ها اینجا نیستند؛
 // رنگ = توکنِ CSS در globals.css (--brand-telegram/instagram/x).
 
-export type Platform = "telegram" | "instagram" | "twitter";
+export type Platform = "telegram" | "instagram" | "twitter" | "youtube";
 export type ContentKind = "post" | "video" | "story" | "reel";
 
 export const PLATFORMS: Platform[] = ["telegram", "instagram", "twitter"];
@@ -37,6 +37,10 @@ export const PLATFORM_META: Record<
     tintVar: "var(--brand-instagram-tint)",
     followUrl: "https://www.instagram.com/arash_safariiiiiii/",
   },
+  youtube: {
+    label: "یوتیوب", colorVar: "var(--brand-x)", tintVar: "var(--brand-x-tint)",
+    followUrl: "https://www.youtube.com/@arashsafarii",
+  },
   twitter: {
     label: "توییتر / X",
     colorVar: "var(--brand-x)",
@@ -53,7 +57,7 @@ export const KIND_LABEL: Record<ContentKind, string> = {
 };
 
 export function isPlatform(v: unknown): v is Platform {
-  return typeof v === "string" && (PLATFORMS as string[]).includes(v);
+  return typeof v === "string" && (v === "youtube" || (PLATFORMS as string[]).includes(v));
 }
 
 export function isKind(v: unknown): v is ContentKind {
@@ -62,6 +66,7 @@ export function isKind(v: unknown): v is ContentKind {
 
 /** تشخیصِ پلتفرم از روی دامنهٔ لینک. ناشناخته → null. */
 export function detectPlatform(url: string): Platform | null {
+  if (/^https:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)\//i.test(url)) return "youtube";
   const u = url.toLowerCase();
   if (/(?:^|\/\/|\.)t\.me\/|telegram\.(?:me|org|dog)\//.test(u)) return "telegram";
   if (/instagram\.com\//.test(u)) return "instagram";
@@ -71,6 +76,7 @@ export function detectPlatform(url: string): Platform | null {
 
 /** حدسِ نوعِ محتوا از روی مسیرِ لینک (اینستاگرام reel/stories، توییتر video). */
 export function guessKind(url: string): ContentKind {
+  if (detectPlatform(url) === "youtube") return "video";
   const u = url.toLowerCase();
   if (/\/reel(s)?\//.test(u)) return "reel";
   if (/\/stories\//.test(u)) return "story";
