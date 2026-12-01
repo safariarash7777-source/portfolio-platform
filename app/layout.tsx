@@ -21,10 +21,14 @@ import "./dossier.css";
  * کارِ `toPersianDigits` در `lib/format.ts` است و فونتی که خودش رقم را عوض کند
  * باعثِ تبدیلِ دوباره و ناهماهنگیِ hydration می‌شود.
  */
+// On slow connections the root font preloads can delay the render-blocking CSS
+// on the same connection. Start font requests when CSS uses the faces and keep
+// text visible with the existing swap behavior.
 const vazirmatn = localFont({
   src: [{ path: "../public/fonts/Vazirmatn-Variable.woff2", weight: "100 900", style: "normal" }],
   variable: "--font-vazirmatn",
   display: "swap",
+  preload: false,
 });
 
 const pelak = localFont({
@@ -35,6 +39,7 @@ const pelak = localFont({
   ],
   variable: "--font-pelak",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
