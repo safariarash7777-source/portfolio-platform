@@ -1,0 +1,25 @@
+2026-12-01T17:26:22Z
+NextElapseUSecRealtime=Tue 2026-12-01 18:26:00 UTC
+LastTriggerUSec=Tue 2026-12-01 17:26:00 UTC
+Triggers=portfolio-market-headlines.service
+ActiveState=active
+UnitFileState=enabled
+Result=success
+ExecMainStartTimestamp=Tue 2026-12-01 17:26:00 UTC
+ExecMainExitTimestamp=Tue 2026-12-01 17:26:05 UTC
+ExecMainStatus=0
+DynamicUser=yes
+TriggeredBy=portfolio-market-headlines.timer
+2026-12-01T17:21:20+00:00 ubuntu-arsadata-compact systemd[1]: Started portfolio-market-headlines.timer - Hourly read-only stored market API and HTML contract.
+2026-12-01T17:26:00+00:00 ubuntu-arsadata-compact systemd[1]: Starting portfolio-market-headlines.service - Read-only stored market API and HTML contract...
+2026-12-01T17:26:05+00:00 ubuntu-arsadata-compact sh[2737856]: {"stage":"probe","observedAt":"2026-12-01T17:26:04.483Z","endpoint":"https://arashsafari.org/api/market/headline","elapsedMs":2586,"edge":"fra1::iad1::hbtdv-1796145962872-e340e3273194","readAt":1796145963718,"receivedAt":1796145418326,"metrics":[{"key":"index-total","label":"شاخص کل","unit":"index","value":9172458.83,"note":null,"state":"stale","sourceAt":1796135399000,"sourceDate":"1405-09-10","sourceTime":"17:59:59","receivedAt":1796145418326,"coverage":null,"changePercent":-0.11,"absentReason":null},{"key":"index-equal","label":"شاخص هم‌وزن","unit":"index","value":2736135.05,"note":"وزن برابر برای همهٔ نمادها","state":"stale","sourceAt":1796135399000,"sourceDate":"1405-09-10","sourceTime":"17:59:59","receivedAt":1796145418326,"coverage":null,"changePercent":0.71,"absentReason":null},{"key":"usd","label":"دلار آزاد","unit":"toman","value":295021,"note":null,"state":"stale","sourceAt":1796116800000,"sourceDate":"1405/09/10","sourceTime":"12:50","receivedAt":1796145418326,"coverage":null,"changePercent":0.01,"absentReason":null},{"key":"gold18","label":"طلای ۱۸ عیار","unit":"toman","value":25809600,"note":"هر گرم","state":"stale","sourceAt":1796142540000,"sourceDate":"1405/09/10","sourceTime":"19:59","receivedAt":1796145418326,"coverage":null,"changePercent":0.09,"absentReason":null}]}
+2026-12-01T17:26:05+00:00 ubuntu-arsadata-compact sh[2737856]: {"stage":"stored-api-and-render","observedAt":"2026-12-01T17:26:05.008Z","rows":4,"renderElapsedMs":524}
+2026-12-01T17:26:05+00:00 ubuntu-arsadata-compact sh[2737856]: {"stage":"service-receipt","invocationId":"339213559d434787a422edf030ab255b","uid":64228,"startedAt":"2026-12-01T17:26:01Z","finishedAt":"2026-12-01T17:26:05Z","exitCode":0}
+2026-12-01T17:26:05+00:00 ubuntu-arsadata-compact systemd[1]: portfolio-market-headlines.service: Deactivated successfully.
+2026-12-01T17:26:05+00:00 ubuntu-arsadata-compact systemd[1]: Finished portfolio-market-headlines.service - Read-only stored market API and HTML contract.
+600 1648 /var/lib/portfolio-market-headlines/latest.jsonl
+{"stage":"probe","observedAt":"2026-12-01T17:26:04.483Z","endpoint":"https://arashsafari.org/api/market/headline","elapsedMs":2586,"edge":"fra1::iad1::hbtdv-1796145962872-e340e3273194","readAt":1796145963718,"receivedAt":1796145418326,"metrics":[{"key":"index-total","label":"شاخص کل","unit":"index","value":9172458.83,"note":null,"state":"stale","sourceAt":1796135399000,"sourceDate":"1405-09-10","sourceTime":"17:59:59","receivedAt":1796145418326,"coverage":null,"changePercent":-0.11,"absentReason":null},{"key":"index-equal","label":"شاخص هم‌وزن","unit":"index","value":2736135.05,"note":"وزن برابر برای همهٔ نمادها","state":"stale","sourceAt":1796135399000,"sourceDate":"1405-09-10","sourceTime":"17:59:59","receivedAt":1796145418326,"coverage":null,"changePercent":0.71,"absentReason":null},{"key":"usd","label":"دلار آزاد","unit":"toman","value":295021,"note":null,"state":"stale","sourceAt":1796116800000,"sourceDate":"1405/09/10","sourceTime":"12:50","receivedAt":1796145418326,"coverage":null,"changePercent":0.01,"absentReason":null},{"key":"gold18","label":"طلای ۱۸ عیار","unit":"toman","value":25809600,"note":"هر گرم","state":"stale","sourceAt":1796142540000,"sourceDate":"1405/09/10","sourceTime":"19:59","receivedAt":1796145418326,"coverage":null,"changePercent":0.09,"absentReason":null}]}
+{"stage":"stored-api-and-render","observedAt":"2026-12-01T17:26:05.008Z","rows":4,"renderElapsedMs":524}
+{"stage":"service-receipt","invocationId":"339213559d434787a422edf030ab255b","uid":64228,"startedAt":"2026-12-01T17:26:01Z","finishedAt":"2026-12-01T17:26:05Z","exitCode":0}
+18e5e2581b51dd4d0e0fa18b80b916b4ea0fee85c53adb087a3f7f42c1688623  /usr/local/lib/portfolio-market-headlines/verify-market-headlines.cjs
+9f430cf570e7ae0fd8a93ea1539bc93eeaeb7d78f0e9f12d56d9859c86997daf  /etc/systemd/system/portfolio-market-headlines.service

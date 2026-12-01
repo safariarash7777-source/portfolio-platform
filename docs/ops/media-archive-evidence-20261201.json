@@ -1,0 +1,74 @@
+{
+  "checked": "2026-12-01",
+  "productionReadOnly": {
+    "archive": "https://portfolio-platform-fawn.vercel.app/insights",
+    "existingLatestPage": {"telegram": 60, "instagram": 0, "youtube": 0},
+    "instagram": {
+      "rowId": "4ed2ed39-52cd-4dfe-ab5b-bf6af7437c65",
+      "source": "https://www.instagram.com/p/Ddj6ipYx3e_/",
+      "recordedPublication": "2026-09-21T19:30:49Z",
+      "capture": "2026-09-21T20:00:05.168877Z",
+      "independentlyVerifiedOriginalPublication": null,
+      "detailHttp": 200,
+      "candidateScopedPublicRowCount": 9
+    },
+    "telegramYoutubeShare": {
+      "rowId": "ad568b5d-dec1-4e17-a286-c6d20f0425f1",
+      "source": "https://t.me/arashsafariiiiiiii/3271",
+      "recordedPublication": "2026-11-13T13:29:22Z",
+      "capture": "2026-11-14T03:34:56.189746Z",
+      "detailHttp": 200,
+      "candidateScopedShareCount": 5
+    },
+    "latestTelegram": {
+      "rowId": "5cd8d781-9fa7-4817-b5ba-128665dd3108",
+      "source": "https://t.me/arashsafariiiiiiii/3325",
+      "recordedPublication": "2026-11-30T20:29:41Z",
+      "capture": "2026-12-01T03:34:56.373777Z",
+      "detailHttp": 200
+    },
+    "nativeYoutubePublishedRows": 0
+  },
+  "youtubeSource": {
+    "handle": "@arashsafarii",
+    "channelId": "UCDjcoEJbl3HzDdtmxcwTywg",
+    "identityLookup": "https://api.socialcounts.org/youtube-live-subscriber-count/search/arashsafarii",
+    "rss": "https://www.youtube.com/feeds/videos.xml?channel_id=UCDjcoEJbl3HzDdtmxcwTywg",
+    "sourceTransportForTest": "W3C Feed Validator source listing of the exact official RSS URL",
+    "validator": "https://validator.w3.org/feed/check.cgi?url=https%3A%2F%2Fwww.youtube.com%2Ffeeds%2Fvideos.xml%3Fchannel_id%3DUCDjcoEJbl3HzDdtmxcwTywg",
+    "decodedSourceListingSha256": "ae504081c182f7f4da26ef3c978f3d84e6a2f8143aeb41b8befc5108ed294496",
+    "parsedNativeEntries": 15,
+    "video": "https://www.youtube.com/watch?v=ehQH-glIqGM",
+    "sourcePublishedAt": "2026-11-13T13:26:18.000Z",
+    "directFetchFromWorkstation": "ECONNREFUSED",
+    "sourceUsedByApplication": "First-party YouTube RSS only"
+  },
+  "isolatedStorageAndBrowser": {
+    "runtime": "Disposable PostgreSQL 17 and PostgREST 14, Next.js bound to loopback, Chrome",
+    "firstNativeInsert": 15,
+    "repeatNativeInsert": 0,
+    "anonymousWrite": "denied",
+    "hiddenRowRestoredByReplay": false,
+    "repeatMigration": "passed",
+    "exampleNativeRow": "7db975ff-2133-49f6-a173-8035e6ad1e22",
+    "exampleIsolatedCapture": "2026-12-01T15:18:47.911666Z",
+    "nativeDetail": {"canonicalOriginalAnchor": true, "sourceTimestamp": true, "storageTimestamp": true},
+    "mobile": {"viewport":390,"scrollWidth":390,"nativeVideoCards":15},
+    "desktop": {"viewport":1440,"scrollWidth":1425,"nativeVideoCards":15},
+    "filters": {"topicGold":2,"resetTopic":15,"kindVideo":15,"kindVideoLast7Days":0,"kindVideoLast30Days":5,"kindVideoLast30DaysHormuz":1}
+  },
+  "hermes": {
+    "mode": "Existing subscription, safe mode, no tools, single turn, private local review",
+    "source": "https://t.me/arashsafariiiiiiii/3271",
+    "sourceDigest": "8bfb70c32bee69f6cd702d2d5be43007dced7ab0a16925edc0ca05796a7db0d8",
+    "firstStore": "stored",
+    "repeatBeforeModel": "unchanged",
+    "storedFiles": 1,
+    "published": false
+  },
+  "remaining": [
+    "Verify native RSS access from the intended protected Preview runtime and verify that runtime's isolated database binding before applying the migration or enabling the existing scheduler there.",
+    "Instagram refresh needs authorized professional-account media read for @arash_safariiiiiii. With Instagram Login the required scope is instagram_business_basic. No connected Instagram account was returned by vidIQ.",
+    "No production schema, schedule, credential, row or deployment changed in these checks."
+  ]
+}

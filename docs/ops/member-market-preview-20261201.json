@@ -1,0 +1,906 @@
+{
+  "subject": "Independent Chromium mobile viewport measurements on production",
+  "sessions": [
+    {
+      "network": "local",
+      "revision": "78bf912",
+      "at": "2026-12-01T14:53:02.396Z",
+      "viewport": 390,
+      "firstVisibleMs": 2376,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 1038,
+          "end": null,
+          "edge": "fra1::iad1::b7gws-1796136776220-e268bca31022"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/cf44ff69304ebf2d.css",
+          "headers": 1449,
+          "end": 1449,
+          "edge": "fra1::pt4ts-1796136776732-580e32833a56"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 1292,
+          "end": 1448,
+          "edge": "fra1::b979c-1796136776732-2a7d4305b7b5"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 1452,
+          "end": 1523,
+          "edge": "fra1::n4kb8-1796136776732-858224ba1b26"
+        }
+      ]
+    },
+    {
+      "network": "local",
+      "revision": "78bf912",
+      "at": "2026-12-01T14:53:04.459Z",
+      "viewport": 390,
+      "firstVisibleMs": 1227,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 739,
+          "end": 1858,
+          "edge": "fra1::iad1::lvt9s-1796136783904-95c264f441d1"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/cf44ff69304ebf2d.css",
+          "headers": 1069,
+          "end": 1067,
+          "edge": "fra1::6flng-1796136784193-bfa999e4e6f3"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 1182,
+          "end": 1181,
+          "edge": "fra1::ncv9t-1796136784193-0bd5899083eb"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 1065,
+          "end": 1066,
+          "edge": "fra1::6jfqd-1796136784193-190f086ef5ec"
+        }
+      ]
+    },
+    {
+      "network": "local",
+      "revision": "78bf912",
+      "at": "2026-12-01T14:53:12.075Z",
+      "viewport": 390,
+      "firstVisibleMs": 2160,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 713,
+          "end": null,
+          "edge": "fra1::iad1::plh8v-1796136785793-ba12c15c7bc7"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/cf44ff69304ebf2d.css",
+          "headers": 1306,
+          "end": 1306,
+          "edge": "fra1::7k7px-1796136786225-cf3fb23a5a46"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 1308,
+          "end": 1306,
+          "edge": "fra1::wmhdz-1796136786226-3911c2dc3491"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 1166,
+          "end": 1305,
+          "edge": "fra1::gktzv-1796136786226-10d4489a1e6c"
+        }
+      ]
+    },
+    {
+      "network": "local",
+      "revision": "78bf912",
+      "at": "2026-12-01T14:53:19.01Z",
+      "viewport": 390,
+      "firstVisibleMs": 1470,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 484,
+          "end": null,
+          "edge": "fra1::iad1::7px7q-1796136793324-fbe73e111b30"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/cf44ff69304ebf2d.css",
+          "headers": 999,
+          "end": 1071,
+          "edge": "fra1::69d62-1796136793635-72d86000f73e"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 979,
+          "end": 978,
+          "edge": "fra1::skwrk-1796136793620-d25f0ef6fb62"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 979,
+          "end": 997,
+          "edge": "fra1::xv9jb-1796136793620-85442c7636e9"
+        }
+      ]
+    },
+    {
+      "network": "local",
+      "revision": "78bf912",
+      "at": "2026-12-01T14:53:26.331Z",
+      "viewport": 390,
+      "firstVisibleMs": 1842,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 749,
+          "end": null,
+          "edge": "fra1::iad1::dc4zq-1796136800414-7b647df8c0c7"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/cf44ff69304ebf2d.css",
+          "headers": 1353,
+          "end": 1352,
+          "edge": "fra1::92fnz-1796136800813-306c4e6056f2"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 1357,
+          "end": 1366,
+          "edge": "fra1::zrng8-1796136800829-1d3a20eb14ee"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 1367,
+          "end": 1385,
+          "edge": "fra1::5kw6r-1796136800832-5b834aea3841"
+        }
+      ]
+    },
+    {
+      "network": "local",
+      "revision": "78bf912",
+      "at": "2026-12-01T14:53:33.441Z",
+      "viewport": 390,
+      "firstVisibleMs": 1620,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 762,
+          "end": null,
+          "edge": "fra1::iad1::rrmtf-1796136807773-bcfca55f073a"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/cf44ff69304ebf2d.css",
+          "headers": 1199,
+          "end": 1198,
+          "edge": "fra1::78cxd-1796136808182-66e53d469c4a"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 1196,
+          "end": 1197,
+          "edge": "fra1::ds7kw-1796136808182-47793dd8acb9"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 1195,
+          "end": 1196,
+          "edge": "fra1::7hdhw-1796136808182-ace15e9dde18"
+        }
+      ]
+    },
+    {
+      "network": "local",
+      "revision": "a67051b",
+      "at": "2026-12-01T15:12:56.409Z",
+      "viewport": 390,
+      "firstVisibleMs": 1425,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 869,
+          "end": null,
+          "edge": "fra1::iad1::q8dnd-1796137971026-f70ae2c6f29d"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/49f3281cdc6d014d.css",
+          "headers": 1280,
+          "end": 1291,
+          "edge": "fra1::r2xfg-1796137971445-301079c1f8ba"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 1352,
+          "end": 1355,
+          "edge": "fra1::hzcq8-1796137971445-882c1c61e4cb"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 1279,
+          "end": 1278,
+          "edge": "fra1::9ql2r-1796137971445-beb875843f5b"
+        }
+      ]
+    },
+    {
+      "network": "local",
+      "revision": "a67051b",
+      "at": "2026-12-01T15:13:02.996Z",
+      "viewport": 390,
+      "firstVisibleMs": 1101,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 588,
+          "end": null,
+          "edge": "fra1::iad1::926xm-1796137977764-a029dda21363"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/49f3281cdc6d014d.css",
+          "headers": 738,
+          "end": 757,
+          "edge": "fra1::qcz22-1796137978064-78a3f076cbbf"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 718,
+          "end": 719,
+          "edge": "fra1::b5rv8-1796137978064-379ea20eb187"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 718,
+          "end": 736,
+          "edge": "fra1::t5tb5-1796137978065-0f62f58af3b1"
+        }
+      ]
+    },
+    {
+      "network": "local",
+      "revision": "a67051b",
+      "at": "2026-12-01T15:13:05.758Z",
+      "viewport": 390,
+      "firstVisibleMs": 2054,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 1102,
+          "end": 1644,
+          "edge": "fra1::iad1::6nfx8-1796137984805-4a29367ed4f2"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/49f3281cdc6d014d.css",
+          "headers": 1527,
+          "end": 1542,
+          "edge": "fra1::xjbcd-1796137985237-0689fde4799f"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 1454,
+          "end": 1483,
+          "edge": "fra1::9llh5-1796137985236-eed309c62404"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 1397,
+          "end": 1451,
+          "edge": "fra1::77w64-1796137985236-58a1544731af"
+        }
+      ]
+    },
+    {
+      "network": "local",
+      "revision": "a67051b",
+      "at": "2026-12-01T15:13:12.956Z",
+      "viewport": 390,
+      "firstVisibleMs": 1650,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 584,
+          "end": null,
+          "edge": "fra1::iad1::pwz97-1796137987104-c734c5b00817"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/49f3281cdc6d014d.css",
+          "headers": 794,
+          "end": 806,
+          "edge": "fra1::l9chd-1796137987509-acf3d3b69610"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 789,
+          "end": 789,
+          "edge": "fra1::mh9nz-1796137987503-66afb056ae92"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 754,
+          "end": 786,
+          "edge": "fra1::h7qmw-1796137987503-cd00b07c6682"
+        }
+      ]
+    },
+    {
+      "network": "local",
+      "revision": "a67051b",
+      "at": "2026-12-01T15:13:14.797Z",
+      "viewport": 390,
+      "firstVisibleMs": 1383,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 781,
+          "end": 1072,
+          "edge": "fra1::iad1::qv5gv-1796137994367-d6bc9041c931"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/49f3281cdc6d014d.css",
+          "headers": 917,
+          "end": 936,
+          "edge": "fra1::dxmpz-1796137994785-60c4fa4603ab"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 911,
+          "end": 915,
+          "edge": "fra1::drvfv-1796137994785-38ba21604c0d"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 944,
+          "end": 954,
+          "edge": "fra1::q9xww-1796137994803-dbfdfa778d52"
+        }
+      ]
+    },
+    {
+      "network": "local",
+      "revision": "a67051b",
+      "at": "2026-12-01T15:13:16.378Z",
+      "viewport": 390,
+      "firstVisibleMs": 1004,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 473,
+          "end": 1153,
+          "edge": "fra1::iad1::z4crb-1796137996125-e6e63b230be4"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/49f3281cdc6d014d.css",
+          "headers": 634,
+          "end": 652,
+          "edge": "fra1::77w64-1796137996417-15fbaee3d5ff"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 626,
+          "end": 626,
+          "edge": "fra1::cqz7k-1796137996418-218ad4b32ec3"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 629,
+          "end": 632,
+          "edge": "fra1::pjkcb-1796137996417-eb8be91ba0e4"
+        }
+      ]
+    },
+    {
+      "network": "hosted",
+      "revision": "78bf912",
+      "at": "2026-12-01T14:53:13.086Z",
+      "viewport": 390,
+      "firstVisibleMs": 576,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 135,
+          "end": null,
+          "edge": "iad1::iad1::wcppl-1796136787244-b9afe49a7002"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/cf44ff69304ebf2d.css",
+          "headers": 238,
+          "end": 236,
+          "edge": "iad1::zjqkb-1796136787374-b833d493740a"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 232,
+          "end": 230,
+          "edge": "iad1::h55sk-1796136787383-b4efbc90fcd8"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 240,
+          "end": 238,
+          "edge": "iad1::49tcn-1796136787375-875d21ed737a"
+        }
+      ]
+    },
+    {
+      "network": "hosted",
+      "revision": "78bf912",
+      "at": "2026-12-01T14:53:19.022Z",
+      "viewport": 390,
+      "firstVisibleMs": 513,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 127,
+          "end": null,
+          "edge": "iad1::iad1::pkz47-1796136793233-a8452c908955"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/cf44ff69304ebf2d.css",
+          "headers": 177,
+          "end": 174,
+          "edge": "iad1::v5679-1796136793351-a87d43ab012e"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 178,
+          "end": 175,
+          "edge": "iad1::mrxsk-1796136793351-a31ad65e6c9d"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 176,
+          "end": 174,
+          "edge": "iad1::c5ksq-1796136793351-10545524d362"
+        }
+      ]
+    },
+    {
+      "network": "hosted",
+      "revision": "78bf912",
+      "at": "2026-12-01T14:53:19.719Z",
+      "viewport": 390,
+      "firstVisibleMs": 548,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 127,
+          "end": 530,
+          "edge": "iad1::iad1::nkvw4-1796136799161-75639a81d540"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/cf44ff69304ebf2d.css",
+          "headers": 173,
+          "end": 176,
+          "edge": "iad1::pq967-1796136799276-4971015ee523"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 185,
+          "end": 183,
+          "edge": "iad1::lz8hr-1796136799276-f45f086047fd"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 184,
+          "end": 182,
+          "edge": "iad1::jvz2x-1796136799276-cb5ed83f356a"
+        }
+      ]
+    },
+    {
+      "network": "hosted",
+      "revision": "78bf912",
+      "at": "2026-12-01T14:53:20.459Z",
+      "viewport": 390,
+      "firstVisibleMs": 456,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 59,
+          "end": 499,
+          "edge": "iad1::iad1::zxrkm-1796136799893-6f5c18f276a3"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/cf44ff69304ebf2d.css",
+          "headers": 101,
+          "end": 99,
+          "edge": "iad1::h9v2x-1796136799952-e1b3ca39195b"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 104,
+          "end": 100,
+          "edge": "iad1::hxtwn-1796136799953-f58e2b5a28e4"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 103,
+          "end": 100,
+          "edge": "iad1::vd9hw-1796136799953-ccc5f044ffd4"
+        }
+      ]
+    },
+    {
+      "network": "hosted",
+      "revision": "78bf912",
+      "at": "2026-12-01T14:53:21.589Z",
+      "viewport": 390,
+      "firstVisibleMs": 1010,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 79,
+          "end": 870,
+          "edge": "iad1::iad1::whbc5-1796136800595-061f3045c786"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/cf44ff69304ebf2d.css",
+          "headers": 151,
+          "end": 151,
+          "edge": "iad1::4gjs4-1796136800664-25524fe1873c"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 150,
+          "end": 150,
+          "edge": "iad1::wt59v-1796136800664-7a000ae01169"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 153,
+          "end": 152,
+          "edge": "iad1::z54p4-1796136800665-18e759424ad7"
+        }
+      ]
+    },
+    {
+      "network": "hosted",
+      "revision": "78bf912",
+      "at": "2026-12-01T14:53:27.851Z",
+      "viewport": 390,
+      "firstVisibleMs": 844,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 85,
+          "end": null,
+          "edge": "iad1::iad1::hdhv7-1796136801726-b7aa0df8165d"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/cf44ff69304ebf2d.css",
+          "headers": 119,
+          "end": 120,
+          "edge": "iad1::frslx-1796136801808-70ead1c40660"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 123,
+          "end": 121,
+          "edge": "iad1::76dtw-1796136801807-da757ef44a10"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 119,
+          "end": 116,
+          "edge": "iad1::26b98-1796136801807-79b36c29b904"
+        }
+      ]
+    },
+    {
+      "network": "hosted",
+      "revision": "a67051b",
+      "at": "2026-12-01T15:13:17.304Z",
+      "viewport": 390,
+      "firstVisibleMs": 802,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 368,
+          "end": 812,
+          "edge": "pdx1::iad1::zqjh8-1796137996053-b200d3f0bb97"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/49f3281cdc6d014d.css",
+          "headers": 735,
+          "end": 735,
+          "edge": "pdx1::rk97q-1796137996324-bdebe35154c6"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 617,
+          "end": 617,
+          "edge": "pdx1::bqfgj-1796137996324-8bb893e2caa1"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 619,
+          "end": 618,
+          "edge": "pdx1::d8hcj-1796137996324-7be6753b62e0"
+        }
+      ]
+    },
+    {
+      "network": "hosted",
+      "revision": "a67051b",
+      "at": "2026-12-01T15:13:24.251Z",
+      "viewport": 390,
+      "firstVisibleMs": 1534,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 253,
+          "end": null,
+          "edge": "pdx1::iad1::nn5zm-1796137997446-ae55cc7c6b73"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/49f3281cdc6d014d.css",
+          "headers": 286,
+          "end": 286,
+          "edge": "pdx1::qlznh-1796137997683-81ba2146c96a"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 287,
+          "end": 287,
+          "edge": "pdx1::h5tvj-1796137997683-f8af54e88e9f"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 298,
+          "end": 298,
+          "edge": "pdx1::5gd22-1796137997693-550d713a6546"
+        }
+      ]
+    },
+    {
+      "network": "hosted",
+      "revision": "a67051b",
+      "at": "2026-12-01T15:13:30.263Z",
+      "viewport": 390,
+      "firstVisibleMs": 623,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 236,
+          "end": null,
+          "edge": "pdx1::iad1::pqhpj-1796138004386-bd9c30804150"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/49f3281cdc6d014d.css",
+          "headers": 276,
+          "end": 277,
+          "edge": "pdx1::q6rrh-1796138004597-45f290ad7099"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 292,
+          "end": 292,
+          "edge": "pdx1::769h9-1796138004596-325d95bc56d7"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 271,
+          "end": 270,
+          "edge": "pdx1::q6s6j-1796138004595-7bfdcc3decf1"
+        }
+      ]
+    },
+    {
+      "network": "hosted",
+      "revision": "a67051b",
+      "at": "2026-12-01T15:13:30.935Z",
+      "viewport": 390,
+      "firstVisibleMs": 536,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 153,
+          "end": 540,
+          "edge": "pdx1::iad1::bqfgj-1796138010388-a45a7c79704e"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/49f3281cdc6d014d.css",
+          "headers": 187,
+          "end": 188,
+          "edge": "pdx1::jv49m-1796138010525-e07798befeca"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 190,
+          "end": 190,
+          "edge": "pdx1::ckh6g-1796138010526-d2e976b190e8"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 198,
+          "end": 198,
+          "edge": "pdx1::bs5zn-1796138010528-ee0595791650"
+        }
+      ]
+    },
+    {
+      "network": "hosted",
+      "revision": "a67051b",
+      "at": "2026-12-01T15:13:32.13Z",
+      "viewport": 390,
+      "firstVisibleMs": 1099,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 197,
+          "end": 852,
+          "edge": "pdx1::iad1::rj2v7-1796138011053-648a3739d6a7"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/49f3281cdc6d014d.css",
+          "headers": 231,
+          "end": 231,
+          "edge": "pdx1::nn5zm-1796138011238-5e69f4e48bee"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 230,
+          "end": 230,
+          "edge": "pdx1::dpvkh-1796138011238-cf44db95d2d8"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 232,
+          "end": 231,
+          "edge": "pdx1::769h9-1796138011238-d2338b180651"
+        }
+      ]
+    },
+    {
+      "network": "hosted",
+      "revision": "a67051b",
+      "at": "2026-12-01T15:13:32.789Z",
+      "viewport": 390,
+      "firstVisibleMs": 513,
+      "resources": [
+        {
+          "type": "Document",
+          "path": "/market",
+          "headers": 136,
+          "end": 515,
+          "edge": "pdx1::iad1::9tkq5-1796138012253-da2356604926"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/49f3281cdc6d014d.css",
+          "headers": 171,
+          "end": 171,
+          "edge": "pdx1::2mgz9-1796138012380-c265a8712a2d"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/a35c9418594d6e18.css",
+          "headers": 170,
+          "end": 170,
+          "edge": "pdx1::ckh6g-1796138012380-0522281ff974"
+        },
+        {
+          "type": "Stylesheet",
+          "path": "/_next/static/css/1fcaeef51bf7a314.css",
+          "headers": 170,
+          "end": 171,
+          "edge": "pdx1::b67mh-1796138012380-8a3fdd8b6267"
+        }
+      ]
+    }
+  ],
+  "memberQA": {
+    "goalPost": 201,
+    "memberAdminHealth": 403,
+    "assetToman": 1000000,
+    "adminOverview": "rendered in separate session",
+    "budgetRemainingToman": 60000,
+    "installmentPaidToman": 30000,
+    "debtToman": 200000,
+    "installmentRemainingToman": 70000,
+    "consultationConsentPost": 201,
+    "netAfterReloginToman": 800000,
+    "environment": "Disposable isolated GoTrue/Postgres; no customer accounts"
+  }
+}

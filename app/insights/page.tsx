@@ -11,7 +11,7 @@ export const revalidate = 0;
 export const metadata = pageMetadata({
   title: "تحلیل‌های اجتماعی",
   description:
-    "بازنشر محتوای کانال تلگرام آرش صفری — تحلیل‌ها و دیدگاه‌های منتشرشده، بدون ویرایش. توصیهٔ خرید یا فروش نیست.",
+    "آرشیو رسانه‌های عمومی آرش صفری — تحلیل‌ها و دیدگاه‌های منتشرشده، بدون ویرایش. توصیهٔ خرید یا فروش نیست.",
   path: "/insights",
 });
 
@@ -21,9 +21,10 @@ export default async function InsightsPage({
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const search = searchParams ? await searchParams : {};
+  const source = search.source === "youtube" || search.source === "telegram" || search.source === "instagram" || search.source === "twitter" || search.source === "shared-youtube" ? search.source : undefined;
   const supabase = await createClient();
   const [media, setting] = await Promise.all([
-    readPublicMedia(),
+    readPublicMedia(undefined, source),
     readSiteAppearance(supabase, search),
   ]);
   // Only the RPC defines the initial default. A failed read is not a guessed
@@ -37,6 +38,7 @@ export default async function InsightsPage({
       <Navbar />
       <MediaHub
         items={media.items}
+        archiveSource={source}
         globalLayout={layout}
         appearancePreview={setting.previewLayout !== null}
         appearanceReadFailed={setting.state === "unavailable"}

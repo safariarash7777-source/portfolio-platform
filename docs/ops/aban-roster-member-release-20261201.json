@@ -1,0 +1,155 @@
+{
+  "eligible": 478,
+  "baselineComparable": 96,
+  "siteAt1849": {
+    "universe": 766,
+    "eligible": 478,
+    "calculable": 97,
+    "passed": 81,
+    "excluded": {
+      "الگوی گزارش ناشر مبلغ فروش محصول نیست": 226,
+      "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست": 166,
+      "دورهٔ انتخابی: اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است": 90,
+      "شمول ناشر در گزارش فروش محصول مشخص نیست": 62,
+      "ماه هم‌دورهٔ سال قبل: گزارش ماه موجود نیست": 93,
+      "دورهٔ انتخابی: گزارش ماه موجود نیست": 30,
+      "دورهٔ انتخابی: دوره یا هویت گزارش همخوان نیست": 1,
+      "فروش ماه هم‌دورهٔ سال قبل صفر است": 1
+    },
+    "universeSource": "نمادهای سهام در آخرین تابلوی ذخیره‌شده؛ شمول فروش با سند فروش محصول یا صنعت تولیدی و معدنی تعیین می‌شود.",
+    "rosterUpdatedAt": "2026-12-01T15:16:58.254Z",
+    "outsideRoster": 250
+  },
+  "compactAt1910": {
+    "universe": 478,
+    "eligible": 478,
+    "calculable": 104,
+    "passed": 96,
+    "excluded": {
+      "ماه هم‌دورهٔ سال قبل: گزارش ماه موجود نیست": 93,
+      "دورهٔ انتخابی: اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است": 89,
+      "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست": 160,
+      "دورهٔ انتخابی: گزارش ماه موجود نیست": 30,
+      "فروش ماه هم‌دورهٔ سال قبل صفر است": 1,
+      "دورهٔ انتخابی: دوره یا هویت گزارش همخوان نیست": 1
+    },
+    "universeSource": "نمادهای سهام در آخرین تابلوی ذخیره‌شده؛ شمول فروش با سند فروش محصول یا صنعت تولیدی و معدنی تعیین می‌شود.",
+    "rosterUpdatedAt": "2026-12-01T13:12:01.16Z",
+    "outsideRoster": 501
+  },
+  "sampleRecoveredOnSite": [
+    {
+      "before": {
+        "symbol": "شبندر",
+        "industry": "فراورده‌های نفتی، کک و سوخت هسته‌ای",
+        "eligible": true,
+        "reason": "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست",
+        "current": {
+          "period": "1405-08",
+          "amount": 1296813204,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=uqmfpbY2RpOOObOOO1wCOOObOOOnoXfEnw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "1405/09/07",
+          "capturedAt": "2026-11-29T22:02:29.326469+03:30",
+          "amendment": false,
+          "reportId": 18207
+        },
+        "previous": null,
+        "growth": null,
+        "passed": null,
+        "unitReview": [
+          {
+            "reportId": 97,
+            "symbol": "شبندر",
+            "periodEnd": "1404-08-30",
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=eZhDqg5FF3Q34xj7sKK74A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "amendment": false
+          }
+        ]
+      },
+      "after": {
+        "symbol": "شبندر",
+        "industry": "فراورده‌های نفتی، کک و سوخت هسته‌ای",
+        "eligible": true,
+        "reason": null,
+        "current": {
+          "period": "1405-08",
+          "amount": 1296813204,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=uqmfpbY2RpOOObOOO1wCOOObOOOnoXfEnw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "1405/09/07",
+          "capturedAt": "2026-11-29T22:02:29.326469+03:30",
+          "amendment": false,
+          "reportId": 18207
+        },
+        "previous": {
+          "period": "1404-08",
+          "amount": 472844286,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=eZhDqg5FF3Q34xj7sKK74A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "1404/09/08 16:03:40",
+          "capturedAt": "2026-12-01T18:49:26.662387+03:30",
+          "amendment": false,
+          "reportId": 20569
+        },
+        "growth": 174.25798352568017,
+        "passed": true
+      }
+    }
+  ],
+  "sampleNewNoticeDatabase": [
+    {
+      "before": {
+        "symbol": "جم",
+        "industry": "محصولات شیمیایی",
+        "eligible": true,
+        "reason": "دورهٔ انتخابی: اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است",
+        "current": null,
+        "previous": {
+          "period": "1404-08",
+          "amount": 76257630,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=mMrwgj1ZF2yVGwfS7jLFsQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "۱۴۰۴/۱۰/۰۷",
+          "capturedAt": "2026-12-01T14:04:24.849034+03:30",
+          "amendment": true,
+          "reportId": 19976
+        },
+        "growth": null,
+        "passed": null
+      },
+      "after": {
+        "symbol": "جم",
+        "industry": "محصولات شیمیایی",
+        "eligible": true,
+        "reason": null,
+        "current": {
+          "period": "1405-08",
+          "amount": 217038618,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=xIbZbPn4I73gBWNZaUtGzg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "۱۴۰۵/۰۹/۰۷",
+          "capturedAt": "2026-12-01T19:09:50.198465+03:30",
+          "amendment": false,
+          "reportId": 20576
+        },
+        "previous": {
+          "period": "1404-08",
+          "amount": 76257630,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=mMrwgj1ZF2yVGwfS7jLFsQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "۱۴۰۴/۱۰/۰۷",
+          "capturedAt": "2026-12-01T14:04:24.849034+03:30",
+          "amendment": true,
+          "reportId": 19976
+        },
+        "growth": 184.61233059564006,
+        "passed": true
+      }
+    }
+  ],
+  "officialFinancialPeriod": [
+    "6 ماهه"
+  ],
+  "officialFinancialReport": "https://codal.ir/Reports/Decision.aspx?LetterSerial=aHKc2fnROOObOOOnwmwB79dZfQQQaQQQJQ%3d%3d&rt=0&let=6&ct=0&ft=-1"
+}
