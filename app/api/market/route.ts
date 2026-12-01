@@ -16,17 +16,22 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   const withTrends = params.get("quoteTrends") === "1";
-  const [global, iran, quoteTrends] = await Promise.all([readGlobalMarket(), readIranMarket(), withTrends ? getGoldUsdTrend(14, true).catch(() => []) : Promise.resolve(undefined)]);
-  const now = Date.now();
   const scope = params.get("quoteScope");
-  const ir = scope === "board" || scope === "domestic" ? iran.data : iran.data && { ...iran.data, funds: iran.data.funds.map(fund => withValidNav(fund, null, now)) };
-  const body: Record<string, unknown> = { ...global.data, ir, ...buildQuoteBubbleSnapshot(ir?.gold ?? [], ir?.currency ?? [], now, ir?.commodities), quoteTrends, partial: global.availability.state !== "ready" || iran.availability.state !== "ready", availability: { global: global.availability, iran: iran.availability } };
+  const iranRead = readIranMarket();
+  const trendRead = withTrends ? getGoldUsdTrend(14, true).catch(() => []) : Promise.resolve(undefined);
   if (scope === "domestic") {
+    const [iran, quoteTrends] = await Promise.all([iranRead, trendRead]);
+    const ir = iran.data;
+    const bubbles = buildQuoteBubbleSnapshot(ir?.gold ?? [], ir?.currency ?? [], Date.now(), ir?.commodities);
     return NextResponse.json({
       ir: ir ? { gold: ir.gold, currency: ir.currency } : null,
-      quoteBubbles: body.quoteBubbles, quoteBubbleAbsence: body.quoteBubbleAbsence, quoteTrends, availability: { iran: iran.availability },
+      ...bubbles, quoteTrends, availability: { iran: iran.availability },
     }, { headers: { "Cache-Control": "no-store" } });
   }
+  const [global, iran, quoteTrends] = await Promise.all([readGlobalMarket(), iranRead, trendRead]);
+  const now = Date.now();
+  const ir = scope === "board" ? iran.data : iran.data && { ...iran.data, funds: iran.data.funds.map(fund => withValidNav(fund, null, now)) };
+  const body: Record<string, unknown> = { ...global.data, ir, ...buildQuoteBubbleSnapshot(ir?.gold ?? [], ir?.currency ?? [], now, ir?.commodities), quoteTrends, partial: global.availability.state !== "ready" || iran.availability.state !== "ready", availability: { global: global.availability, iran: iran.availability } };
   if (params.has("headline")) body.headline = homeMarketSummary(iran.data, iran.availability);
   if (params.get("diag") === "1") {
     body.irDiag = getLastIrDiag();

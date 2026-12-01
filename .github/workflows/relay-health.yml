@@ -10,6 +10,8 @@ name: Relay health
 # این workflow هیچ‌وقت چیزی منتشر نمی‌کند و هیچ پرچمی را تغییر نمی‌دهد.
 
 on:
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       operation:
@@ -37,8 +39,22 @@ env:
   PHASE28_APPLIED: "true"
 
 jobs:
+  scheduled-market:
+    if: github.event_name == 'schedule'
+    name: Stored market API and cards
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Stored market headline contract
+        run: |
+          set -o pipefail
+          node scripts/ops/verify-market-headlines.cjs https://arashsafari.org monitor | tee -a "$GITHUB_STEP_SUMMARY"
+
   check:
-    if: ${{ (inputs.operation == 'health' || inputs.operation == '') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.operation == 'health' || inputs.operation == '') }}
     name: Relay health → arsadata
     runs-on: ubuntu-latest
     steps:
