@@ -53,6 +53,7 @@ export interface IrStockRow extends IrRow {
   navIssue?: number | null;
   navStatus?: string | null;
   navRetained?: boolean;
+  navReceivedAt?: number | null;
   navDate?: string | null;
   navTime?: string | null;
   /** حباب ٪ = (قیمت − NAV ابطال) ÷ NAV ابطال × ۱۰۰ — محاسبهٔ قطعیِ رله */
@@ -281,6 +282,7 @@ export function asStockRows(v: unknown): IrStockRow[] {
       ...(r.classEvidence ? { classEvidence: readFundClassEvidence(r.classEvidence) } : {}),
       ...(r.navClassEvidence ? { navClassEvidence: readFundClassEvidence(r.navClassEvidence) } : {}),
       navRetained: r.navRetained === true,
+      navReceivedAt: typeof r.navReceivedAt === 'number' ? r.navReceivedAt : null,
       navStatus: typeof r.navStatus === "string" ? r.navStatus : null,
       navDate: typeof r.navDate === "string" ? r.navDate : null,
       navTime: typeof r.navTime === "string" ? r.navTime : null,

@@ -176,7 +176,8 @@ export function withValidNav<T extends IrStockRow>(row: T, priceAt: number | nul
     const navReason = row.navStatus === "stale" ? "NAV منبع کهنه است" : row.navStatus === "invalid-time" ? "زمان NAV نامعتبر است" : row.navStatus === "invalid-unit" ? "واحد یا نسبت NAV منبع معتبر نیست" : row.navStatus === "unavailable" ? "NAV معتبر در منبع در دسترس نیست" : "وضعیت اعتبار NAV منبع نامشخص است";
     return { ...row, bubblePercent: null, navState, navReason };
   }
-  if (row.navRetained) return { ...row, bubblePercent: null, navState: "stale", navReason: "آخرین NAV نگه‌داری‌شده از دریافت قبلی" };
+  const navReceipt = validTimestamp(row.navReceivedAt);
+  if (row.navRetained && (navReceipt === null || navReceipt > now)) return { ...row, bubblePercent: null, navState: "stale", navReason: "آخرین NAV نگه‌داری‌شده از دریافت قبلی" };
   priceAt = sourceTime(row.sourceDate, row.sourceTime);
   const at = navAtIso(row.navDate, row.navTime, jalaliYmdToGregorian);
   const result = liveBubble({ priceToman: row.closingPrice ?? row.price, navToman: row.nav, navAt: at?.iso, navPrecision: at?.precision, priceAt: priceAt == null ? null : new Date(priceAt).toISOString(), now: new Date(now) });
