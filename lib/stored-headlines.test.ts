@@ -1,0 +1,58 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildStoredMarketHeadline, readStoredHeadlines } from "./stored-headlines";
+
+const readAt = Date.parse("2026-12-01T09:30:00Z");
+const receivedAt = Date.parse("2026-12-01T09:27:00Z");
+const indices = { total: 9172454.59, equalWeight: 2736336.82, totalChange: -9727.26, equalWeightChange: 19469.53, date: "1405-09-10", time: "12:56:39" };
+const usd = { id: "USD", price: 295021, unit: "toman", sourceDate: "1405/09/10", sourceTime: "12:50" };
+const gold18 = { id: "IR_GOLD_18K", price: 25825500, unit: "toman", sourceDate: "1405/09/10", sourceTime: "12:56" };
+const snapshot = {
+  receivedAt, indices, currency: [usd], gold: [gold18],
+  quality: { version: 1, state: "complete", families: Object.fromEntries(
+    ["indices", "currency", "gold"].map(family => [family, { state: "received", receivedAt }]),
+  ) },
+};
+
+test("four exact values preserve source clocks independently of when the batch arrived", () => {
+  const output = buildStoredMarketHeadline(snapshot, readAt);
+  assert.equal(output.receivedAt, receivedAt);
+  assert.deepEqual(output.metrics.map(row => [row.key, row.value, row.unit, row.state, new Date(row.sourceAt!).toISOString()]), [
+    ["index-total", 9172454.59, "index", "ready", "2026-12-01T09:26:39.000Z"],
+    ["index-equal", 2736336.82, "index", "ready", "2026-12-01T09:26:39.000Z"],
+    ["usd", 295021, "toman", "ready", "2026-12-01T09:20:00.000Z"],
+    ["gold18", 25825500, "toman", "ready", "2026-12-01T09:26:00.000Z"],
+  ]);
+});
+
+test("wrong units, invalid clocks, absent fields and old source quotes remain distinguishable", () => {
+  const output = buildStoredMarketHeadline({
+    ...snapshot, indices: { ...indices, equalWeight: 0, date: "invalid" },
+    currency: [{ ...usd, unit: "usd" }],
+    gold: [{ ...gold18, sourceDate: "1405/09/09" }],
+  }, readAt);
+  assert.deepEqual(output.metrics.map(row => [row.value, row.state]), [
+    [9172454.59, "unknown-time"], [null, "unavailable"], [null, "unavailable"], [25825500, "stale"],
+  ]);
+});
+
+test("one projected database GET and explicit failures with no provider fallback", async () => {
+  let calls = 0;
+  const environment = { url: "https://db.example.test/liara-preview", anon: "test-anon" };
+  const read: typeof fetch = async (input, init) => {
+    calls++;
+    const url = new URL(String(input));
+    assert.equal(url.pathname, "/liara-preview/rest/v1/ir_market_snapshots");
+    assert.equal(url.searchParams.get("key"), "eq.latest");
+    assert.match(url.searchParams.get("select") ?? "", /indices:payload->indices/);
+    assert.doesNotMatch(url.searchParams.get("select") ?? "", /stocks|funds|options/);
+    assert.equal(init?.method, "GET");
+    assert.equal(init?.redirect, "error");
+    assert.equal(new Headers(init?.headers).get("apikey"), "test-anon");
+    return Response.json([snapshot]);
+  };
+  assert.equal((await readStoredHeadlines({ environment, read })).metrics[0].value, 9172454.59);
+  assert.equal(calls, 1);
+  await assert.rejects(readStoredHeadlines({ environment, read: async () => Response.json([], { status: 401 }) }), /unavailable/);
+  await assert.rejects(readStoredHeadlines({ environment, read: async () => Response.json([]) }), /unavailable/);
+});

@@ -52,6 +52,8 @@ export interface IrStockRow extends IrRow {
   /** NAV صدور (تومان) */
   navIssue?: number | null;
   navStatus?: string | null;
+  navRetained?: boolean;
+  navReceivedAt?: number | null;
   navDate?: string | null;
   navTime?: string | null;
   /** حباب ٪ = (قیمت − NAV ابطال) ÷ NAV ابطال × ۱۰۰ — محاسبهٔ قطعیِ رله */
@@ -279,6 +281,8 @@ export function asStockRows(v: unknown): IrStockRow[] {
         typeof r.navIssue === "number" && isFinite(r.navIssue) && r.navIssue > 0 ? r.navIssue : null,
       ...(r.classEvidence ? { classEvidence: readFundClassEvidence(r.classEvidence) } : {}),
       ...(r.navClassEvidence ? { navClassEvidence: readFundClassEvidence(r.navClassEvidence) } : {}),
+      navRetained: r.navRetained === true,
+      navReceivedAt: typeof r.navReceivedAt === 'number' ? r.navReceivedAt : null,
       navStatus: typeof r.navStatus === "string" ? r.navStatus : null,
       navDate: typeof r.navDate === "string" ? r.navDate : null,
       navTime: typeof r.navTime === "string" ? r.navTime : null,
@@ -464,8 +468,13 @@ async function readSupabase(diag: IrDiag, signal: AbortSignal, explicit?: Stored
   const anon = explicit === undefined ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY : explicit.pair.anon;
   if (!url || !anon) return null;
   diag.supabaseConfigured = true;
+  // Funds uses stocks for search and indices for the session banner.
+  const fundsBoard = explicit?.view === "funds";
+  const projection = fundsBoard
+    ? "funds:payload->funds,stocks:payload->stocks,indices:payload->indices,fetchedAt:payload->fetchedAt,snapshotQuality:payload->snapshotQuality"
+    : "payload";
   const res = await fetchStoredMarketRows(
-    `${url.replace(/\/+$/, "")}/rest/v1/ir_market_snapshots?key=eq.latest&select=payload`,
+    `${url.replace(/\/+$/, "")}/rest/v1/ir_market_snapshots?key=eq.latest&select=${encodeURIComponent(projection)}`,
     {
       headers: { apikey: anon, Authorization: `Bearer ${anon}`, Accept: "application/json" },
       cache: "no-store",
@@ -478,10 +487,11 @@ async function readSupabase(diag: IrDiag, signal: AbortSignal, explicit?: Stored
   if (!res.ok) { diag.error = `http_${res.status}`; if (explicit) explicit.reason = "http"; return null; }
   if (explicit) explicit.reason = "body";
   const rows = (await res.json()) as Array<{ payload?: unknown }>;
-  if (explicit && (!Array.isArray(rows) || rows.length > 1 || (rows.length === 1 && (!rows[0] || typeof rows[0] !== "object" || Array.isArray(rows[0]) || !Object.hasOwn(rows[0], "payload"))))) {
+  if (explicit && (!Array.isArray(rows) || rows.length > 1 || (rows.length === 1 && (!rows[0] || typeof rows[0] !== "object" || Array.isArray(rows[0]) || !Object.hasOwn(rows[0], fundsBoard ? "funds" : "payload"))))) {
     diag.error = "empty_source"; return null;
   }
-  const payload = Array.isArray(rows) && rows[0] ? rows[0].payload : null;
+  const row = Array.isArray(rows) ? rows[0] : null;
+  const payload = row ? (fundsBoard ? row : row.payload) : null;
   if (!payload) { diag.error = "empty_source"; if (explicit) explicit.reason = payload == null ? "absent" : "body"; return null; }
   const data = toMarket(payload);
   if (!data.ok) diag.error = "empty_source";
@@ -510,6 +520,7 @@ export function getStoredIrMarket(options?: StoredMarketReadOverride): Promise<I
 
 /** Explicit transport input from a trusted server selector; no environment resolution here. */
 export interface StoredMarketReadOverride {
+  readonly view?: "funds";
   readonly pair: Readonly<{ url: string; anon: string; expiresAt: number }> | null;
 }
 export interface StoredMarketReadResult {
@@ -520,7 +531,7 @@ export interface StoredMarketReadResult {
   readonly readAt: number;
 }
 type StoredPair = NonNullable<StoredMarketReadOverride["pair"]>;
-interface StoredTransport { pair: StoredPair; reason: StoredMarketReadResult["reason"] }
+interface StoredTransport { view?: "funds"; pair: StoredPair; reason: StoredMarketReadResult["reason"] }
 // No result cache. Separate from all legacy cache, cooldown, diagnostics and inflight state.
 const explicitStoredInflight = new Map<string, Promise<StoredMarketReadResult>>();
 const storedResult = (state: StoredMarketReadResult["state"], reason: StoredMarketReadResult["reason"], status: number | null = null, data: IrMarket | null = null): StoredMarketReadResult => ({ data, state, reason, status, readAt: Date.now() });
@@ -538,11 +549,12 @@ function captureStoredPair(options: StoredMarketReadOverride): StoredPair | null
 async function readExplicitStoredMarket(options: StoredMarketReadOverride): Promise<StoredMarketReadResult> {
   // Capture before the first asynchronous boundary; never retain caller-owned options.
   const pair = captureStoredPair(options);
+  const view = options.view;
   if (!pair) return storedResult("error", "configuration");
   const started = performance.now();
   try {
     return await withDeadline(async signal => {
-      const material = new TextEncoder().encode(JSON.stringify(["explicit-stored", pair.url, pair.anon]));
+      const material = new TextEncoder().encode(JSON.stringify(["explicit-stored", view ?? "all", pair.url, pair.anon]));
       let digest: ArrayBuffer;
       try { digest = await globalThis.crypto.subtle.digest("SHA-256", material); }
       finally { material.fill(0); }
@@ -554,7 +566,7 @@ async function readExplicitStoredMarket(options: StoredMarketReadOverride): Prom
         const remaining = READ_TIMEOUT_MS - (performance.now() - started);
         if (remaining <= 0) return storedResult("timeout", "deadline");
         const diag: IrDiag = { at: Date.now(), source: null, supabaseConfigured: false, relayUrlConfigured: false, reached: false, status: null, ok: false, fromCache: false, ageSec: null, counts: null, error: null, ms: 0 };
-        const transport: StoredTransport = { pair, reason: "request" };
+        const transport: StoredTransport = { view, pair, reason: "request" };
         const owned = withDeadline(async taskSignal => {
           if (taskSignal.aborted) return storedResult("timeout", "deadline");
           if (!unexpired(pair)) return storedResult("error", "configuration");

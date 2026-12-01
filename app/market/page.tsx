@@ -29,6 +29,8 @@ import { buildQuoteBubbleSnapshot } from "@/lib/quote-board";
 import CommodityBoard from "@/components/market/CommodityBoard";
 import TodayMarket from "@/components/market/TodayMarket";
 import MarketDesk from "@/components/market/MarketDesk";
+import StoredMarketRibbon from "@/components/market/StoredMarketRibbon";
+import { readStoredHeadlines } from "@/lib/stored-headlines";
 import MarketKpiRow from "@/components/market/MarketKpiRow";
 import MarketPulsePanel from "@/components/market/MarketPulsePanel";
 import MarketDepthDetails from "@/components/market/MarketDepthDetails";
@@ -175,7 +177,33 @@ export default async function MarketPage({
     { href: "/market", label: "میز بازار" },
   ).href;
 
+  const headlineRead = readStoredHeadlines().catch(() => null);
+  const marketRead = readIranMarket();
   const client = createClient();
+  const appearance = await readSiteAppearance(await client, sp);
+
+  return (
+    <PublicDesignFrame appearance={appearance} page="market" navigation={<Suspense fallback={null}><Navbar /></Suspense>} footer={<Footer />}>
+      <Suspense fallback={<MarketSectionLoading />}>
+        <StoredSummary result={headlineRead} />
+      </Suspense>
+      <Suspense fallback={<MarketSectionLoading />}>
+        <MarketDetails client={client} marketRead={marketRead} selfHref={selfHref} />
+      </Suspense>
+    </PublicDesignFrame>
+  );
+}
+
+async function StoredSummary({ result }: { result: Promise<Awaited<ReturnType<typeof readStoredHeadlines>> | null> }) {
+  return <StoredMarketRibbon initial={await result} />;
+}
+
+async function MarketDetails({ client, marketRead, selfHref }: {
+  client: ReturnType<typeof createClient>;
+  marketRead: ReturnType<typeof readIranMarket>;
+  selfHref: string;
+}) {
+  const { data: ir, availability } = await marketRead;
   const access = getAccess();
   const reports = client.then(publicReports);
   const [flowTrend, goldUsdSeries, indexSeries, globalMarket] = [
@@ -184,10 +212,6 @@ export default async function MarketPage({
     getIndexTrend(180).catch(() => []),
     getMarketData(),
   ] as const;
-  const [{ data: ir, availability }, appearance] = await Promise.all([
-    readIranMarket(),
-    client.then((supabase) => readSiteAppearance(supabase, sp)),
-  ]);
   const stocks = ir?.stocks ?? [];
   const funds = ir?.funds ?? [];
 
@@ -211,12 +235,7 @@ export default async function MarketPage({
   ).size;
 
   return (
-    <PublicDesignFrame
-      appearance={appearance}
-      page="market"
-      navigation={<Navbar />}
-      footer={<Footer />}
-    >
+    <>
       <PublicMarketHeader
         index={searchIndex}
         from={selfHref}
@@ -231,7 +250,7 @@ export default async function MarketPage({
         {/* ── ردیف ۲: سنجه‌های اصلی ─────────────────────────────────── */}
         <div className={s.marketRibbon}>
           <MarketKpiRow
-            metrics={publicMetricLabels(headline.metrics, ir !== null)}
+            metrics={publicMetricLabels(headline.metrics.filter((metric) => metric.key === "trade-value" || metric.key === "real-flow"), ir !== null)}
           />
         </div>
 
@@ -362,6 +381,6 @@ export default async function MarketPage({
           </Suspense>
         </div>
       </div>
-    </PublicDesignFrame>
+    </>
   );
 }

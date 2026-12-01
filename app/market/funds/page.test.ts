@@ -75,6 +75,15 @@ test("actual funds page rejects raw bubbles with absent price clocks or rejected
   }
 });
 
+test("a retained NAV keeps its original value and timestamp without a current bubble", async () => {
+  const market = toMarket({ funds: [{ ...valid, navRetained: true }] });
+  const result = withValidNav(market.funds[0], null, now);
+  assert.equal(result.nav, 100);
+  assert.equal(result.navTime, valid.navTime);
+  assert.equal(result.navState, "stale");
+  assert.equal(result.bubblePercent, null);
+});
+
 test("actual funds page recomputes a synchronized fresh bubble and later removes it when NAV ages", async () => {
   const { funds: [fresh] } = await actualPage([valid], "ready");
   assert.equal(fresh.navState, "ready");
