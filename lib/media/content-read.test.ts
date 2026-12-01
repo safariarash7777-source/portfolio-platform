@@ -266,3 +266,23 @@ test("archive source selection is applied before the sixty-row bound", async () 
     assert.equal((await read(forbiddenLegacy, { environment: pair(), source })).error, null);
   }
 });
+
+test("a media-only Preview pair selects only the published content projection and does not mix partial pairs", async () => {
+  const dedicatedKey = jwt({ fixture: "media-only" });
+  const selected = { ...pair(), MEDIA_PUBLIC_READ_URL: "https://62.60.191.103/liara-preview", MEDIA_PUBLIC_READ_ANON_KEY: dedicatedKey };
+  let calls = 0;
+  const read = reader(async (input, init) => {
+    calls++;
+    const url = new URL(String(input));
+    assert.equal(url.origin + url.pathname, "https://62.60.191.103/liara-preview/rest/v1/content_hub");
+    assert.equal((init!.headers as Record<string,string>).apikey, dedicatedKey);
+    assert.equal(init!.method, "GET");
+    return Response.json([]);
+  });
+  assert.equal((await read(forbiddenLegacy, { environment: selected })).error, null);
+  assert.equal((await read(forbiddenLegacy, { environment: { ...selected, MEDIA_PUBLIC_READ_ANON_KEY: undefined } })).error, true);
+  assert.equal((await read(forbiddenLegacy, { environment: { ...selected, MEDIA_PUBLIC_READ_URL: undefined } })).error, true);
+  const production = await read(() => Promise.resolve({ data: [], error: null }), { environment: { ...selected, VERCEL_ENV: "production" } });
+  assert.equal(production.error, null);
+  assert.equal(calls, 1);
+});

@@ -38,13 +38,16 @@ export async function readMediaContent(legacyRead: LegacyRead, options?: Content
     // Direct field access is deliberate: build-time env replacement must see it.
     const environment = options?.environment ?? Object.freeze({
       VERCEL_ENV: process.env.VERCEL_ENV,
+      MEDIA_PUBLIC_READ_URL: process.env.MEDIA_PUBLIC_READ_URL,
+      MEDIA_PUBLIC_READ_ANON_KEY: process.env.MEDIA_PUBLIC_READ_ANON_KEY,
       FUNDAMENTAL_READ_URL: process.env.FUNDAMENTAL_READ_URL,
       FUNDAMENTAL_READ_ANON_KEY: process.env.FUNDAMENTAL_READ_ANON_KEY,
     });
+    const mediaOverride = environment.MEDIA_PUBLIC_READ_URL !== undefined || environment.MEDIA_PUBLIC_READ_ANON_KEY !== undefined;
     const captured = Object.freeze({
       VERCEL_ENV: environment.VERCEL_ENV,
-      FUNDAMENTAL_READ_URL: environment.FUNDAMENTAL_READ_URL,
-      FUNDAMENTAL_READ_ANON_KEY: environment.FUNDAMENTAL_READ_ANON_KEY,
+      FUNDAMENTAL_READ_URL: mediaOverride ? environment.MEDIA_PUBLIC_READ_URL : environment.FUNDAMENTAL_READ_URL,
+      FUNDAMENTAL_READ_ANON_KEY: mediaOverride ? environment.MEDIA_PUBLIC_READ_ANON_KEY : environment.FUNDAMENTAL_READ_ANON_KEY,
     });
     if (captured.VERCEL_ENV !== "preview" || (captured.FUNDAMENTAL_READ_URL === undefined && captured.FUNDAMENTAL_READ_ANON_KEY === undefined)) {
       return await withDeadline(signal => Promise.resolve(legacyRead(signal)), 4000).catch(() => failed);
