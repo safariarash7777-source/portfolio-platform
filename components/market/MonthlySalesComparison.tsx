@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useSalesRead } from "./useSalesRead";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { SalesReadNotice } from "./SalesReadNotice";
@@ -26,6 +26,7 @@ export function alignMonths(period: string, histories: History[]) {
 }
 
 export default function MonthlySalesComparison({ symbols, period }: { symbols: string[]; period: string }) {
+  const [picked, setPicked] = useState<{period: string; symbol: string} | null>(null);
   const load = useCallback(async (signal: AbortSignal) => {
     const data = await Promise.allSettled(symbols.map(async symbol => {
       const query = new URLSearchParams({ symbol, period });
@@ -46,6 +47,11 @@ export default function MonthlySalesComparison({ symbols, period }: { symbols: s
   if (!histories && warning) return warning;
   if (!histories) return <p role="status">در حال دریافت تاریخچهٔ فروش…</p>;
   const data = alignMonths(period, histories);
+  function pickPoint(index: number, series: number) {
+    const month = data[index];
+    if (month?.values[series]) setPicked({period: month.label, symbol: symbols[series]});
+  }
+  const point = picked ? data.find(month => month.label === picked.period)?.values[symbols.indexOf(picked.symbol)] : null;
   return <section aria-label="مقایسه فروش ماهانه" className="card space-y-3 p-4">
     {warning}
     <h2 className="text-lg font-bold">{symbols.join(" و ")} · فروش ماهانه</h2>
@@ -59,11 +65,15 @@ export default function MonthlySalesComparison({ symbols, period }: { symbols: s
           <YAxis tickFormatter={v => new Intl.NumberFormat("fa-IR",{notation:"compact"}).format(v)} tick={{fontSize: 10}}/>
           <Tooltip labelFormatter={v => toPersianDigits(String(v))} formatter={v => number.format(Number(v)) + " میلیون ریال"}/>
           <Legend />
-          <Bar dataKey="first" name={symbols[0]} fill="var(--navy-ink)" isAnimationActive={false}/>
-          {symbols.length === 2 && <Bar dataKey="second" name={symbols[1]} fill="var(--gold)" isAnimationActive={false}/>}
+          <Bar cursor="pointer" onClick={(_, index) => pickPoint(index, 0)} dataKey="first" name={symbols[0]} fill="var(--navy-ink)" isAnimationActive={false}/>
+          {symbols.length === 2 && <Bar cursor="pointer" onClick={(_, index) => pickPoint(index, 1)} dataKey="second" name={symbols[1]} fill="var(--gold)" isAnimationActive={false}/>}
         </BarChart>
       </ResponsiveContainer>
     </div>
+    {point && picked && <div role="status" className="rounded-lg border border-[var(--line)] p-3 text-sm">
+      <strong>{picked.symbol}</strong> · {toPersianDigits(point.period)} · {number.format(point.amount)} {point.unit}
+      {" · "}<a href={point.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">سند رسمی کدال{point.amendment ? " (اصلاحیه)" : ""}</a>
+    </div>}
     <details><summary className="cursor-pointer py-2 underline">مبلغ و سند هر ماه</summary>
       <table className="w-full text-start text-sm"><thead><tr><th scope="col">ماه</th>{symbols.map(s => <th scope="col" key={s}>{s}</th>)}</tr></thead>
         <tbody>{data.map(month => <tr key={month.label}><th scope="row">{toPersianDigits(month.label)}</th>
