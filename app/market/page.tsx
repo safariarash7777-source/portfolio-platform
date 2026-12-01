@@ -30,7 +30,7 @@ import CommodityBoard from "@/components/market/CommodityBoard";
 import TodayMarket from "@/components/market/TodayMarket";
 import MarketDesk from "@/components/market/MarketDesk";
 import StoredMarketRibbon from "@/components/market/StoredMarketRibbon";
-import { readStoredHeadlines } from "@/lib/stored-headlines";
+import { readPublicHeadlines } from "@/lib/public-headlines.server";
 import MarketKpiRow from "@/components/market/MarketKpiRow";
 import MarketPulsePanel from "@/components/market/MarketPulsePanel";
 import MarketDepthDetails from "@/components/market/MarketDepthDetails";
@@ -177,7 +177,9 @@ export default async function MarketPage({
     { href: "/market", label: "میز بازار" },
   ).href;
 
-  const headlineRead = readStoredHeadlines().catch(() => null);
+  const headlineRead = readPublicHeadlines().catch(() => null);
+  // The passive probe renders the same ribbon, without starting global feeds or member reads.
+  if (sp.view === "headlines") return <main dir="rtl"><StoredSummary result={headlineRead} /></main>;
   const marketRead = readIranMarket();
   const client = createClient();
   const appearance = await readSiteAppearance(await client, sp);
@@ -194,7 +196,7 @@ export default async function MarketPage({
   );
 }
 
-async function StoredSummary({ result }: { result: Promise<Awaited<ReturnType<typeof readStoredHeadlines>> | null> }) {
+async function StoredSummary({ result }: { result: Promise<Awaited<ReturnType<typeof readPublicHeadlines>> | null> }) {
   return <StoredMarketRibbon initial={await result} />;
 }
 

@@ -49,11 +49,27 @@ async function probe(stage) {
   const metrics = validate(payload, mode === "monitor");
   report(stage, { endpoint, elapsedMs: Date.now() - started, edge: response.headers.get("x-vercel-id"), readAt: payload.readAt, receivedAt: payload.receivedAt, metrics });
   if (mode === "monitor") {
+    const page = await fetch(origin + "/market?view=headlines", { signal: AbortSignal.timeout(20000), headers: { accept: "text/html" } });
+    assert.equal(page.status, 200);
+    const html = await page.text();
     const formatter = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 2 });
-    report("offline-render-summary", { metrics: metrics.map(({ key, value, unit, state, sourceAt, absentReason }) => ({
-      key, state, text: value === null ? "— " + absentReason : formatter.format(value) + (unit === "toman" ? " تومان" : ""),
-      sourceAt: sourceAt === null ? null : new Date(sourceAt).toISOString(),
-    })) });
+    for (const metric of metrics) {
+      const card = html.match(new RegExp('<article[^>]*data-headline-key="' + metric.key + '"[^>]*>[\\s\\S]*?<\\/article>'))?.[0];
+      assert.ok(card, "missing rendered card " + metric.key);
+      const displayed = card.match(/data-value="([^"]+)"/)?.[1];
+      if (displayed === undefined) {
+        assert.ok(metric.value === null && card.includes("مقدار معتبر در منبع موجود نیست"), "unexplained empty DOM " + metric.key);
+        continue;
+      }
+      const source = card.match(/data-source-at="(\d+)"/)?.[1];
+      assert.ok(Number.isFinite(Number(displayed)) && card.includes(formatter.format(Number(displayed))), "missing formatted number " + metric.key);
+      if (source) {
+        const iso = card.match(/<time[^>]+dateTime="([^"]+)"/i)?.[1];
+        assert.equal(Date.parse(iso), Number(source), "rendered time " + metric.key);
+        if (metric.sourceAt === Number(source)) assert.equal(Number(displayed), metric.value, "same record discrepancy " + metric.key);
+      } else assert.ok(card.includes("زمان منبع نامشخص است"), "missing time explanation " + metric.key);
+    }
+    report("stored-api-and-render", { rows: metrics.length });
   }
   return payload;
 }
