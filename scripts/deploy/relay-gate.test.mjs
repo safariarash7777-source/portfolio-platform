@@ -714,7 +714,7 @@ test("health credential scope rejects extra use and write commands", () => {
 
 test('discovery workflow is isolated, manual main attempt1, bounded and source-pinned',()=>{
   const w=HEALTH_WF.replace(/\r\n/g,'\n'), d=w.split('  discovery:\n')[1];
-  assert.match(w,/options: \[health, discovery\]\n        default: health/);
+  assert.match(w,/options: \[health, discovery, market\]\n        default: health/);
   const scheduledMarket = w.split("  scheduled-market:")[1].split("  check:")[0];
   assert.ok(w.includes("cron: '17 * * * *'"));
   assert.ok(scheduledMarket.includes("if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.operation == 'market')"));
