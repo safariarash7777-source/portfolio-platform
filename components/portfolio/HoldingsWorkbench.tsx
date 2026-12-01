@@ -199,7 +199,7 @@ export default function HoldingsWorkbench({
     importCurrent = nonblank.map(r => positionFromStored(normalisePosition(draftInput(r))));
   } catch { /* Incomplete unsaved rows must not disappear when a file is applied. */ }
 
-  const draft = editor.active && importCurrent?.length && importCurrent.length === rows.length ? valuePositions(importCurrent, priceRows, new Date()) : null;
+  const draft = !historical && editor.active && importCurrent?.length && importCurrent.length === rows.length ? valuePositions(importCurrent, priceRows, new Date()) : null;
   const submit = async () => {
     if (saveLock.current || completed.current || conflict || activeVersion !== null && activeVersion !== latestVersion || !editor.acquire()) return;
     setError("");
@@ -374,7 +374,7 @@ export default function HoldingsWorkbench({
         </button>
 
         {draft && <aside aria-label="پیش‌نمایش دارایی" className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-4">
-          <h4 className="font-bold">پس از ذخیرهٔ این نسخه</h4>
+          <h4 className="font-bold">پیش‌نمایش با قیمت‌های در دسترس</h4>
           <p>ارزش سهم شما از اقلام قیمت‌دار · {draft.subtotal === null ? "قابل محاسبه نیست" : formatToman(draft.subtotal)}</p>
           <p className="text-sm">{toPersianDigits(draft.positions.length - draft.gaps.length)} از {toPersianDigits(draft.positions.length)} قلم قیمت‌دار{draft.gaps.length > 0 && " · ارزش کل هنوز نامشخص است"}</p>
         </aside>}
