@@ -309,12 +309,13 @@ function TrendChart({ derived, usdRate }: { derived: N10Derived; usdRate: number
 function MarginsChart({ derived, fyLabel, priorLabel }: { derived: N10Derived; fyLabel: string; priorLabel: string }) {
   const m = derived.margins;
   const p = derived.priorMargins;
-  if (!p) return null;
+
   const rows = [
-    { name: "ناخالص", cur: m.gross, prior: p.gross },
-    { name: "عملیاتی", cur: m.operating, prior: p.operating },
-    { name: "خالص", cur: m.net, prior: p.net },
-  ].filter((r) => r.cur !== null && r.prior !== null);
+    { name: "ناخالص", cur: m.gross, prior: p?.gross ?? null },
+    { name: "عملیاتی", cur: m.operating, prior: p?.operating ?? null },
+    { name: "خالص", cur: m.net, prior: p?.net ?? null },
+  ].filter((r) => r.cur !== null || r.prior !== null);
+  if (!rows.length) return <p>برای این دوره حاشیهٔ سود قابل‌محاسبه در دسترس نیست.</p>;
   return (
     <div dir="ltr" className="h-64 w-full">
       <ResponsiveContainer>
@@ -327,9 +328,9 @@ function MarginsChart({ derived, fyLabel, priorLabel }: { derived: N10Derived; f
             contentStyle={{ direction: "rtl", fontSize: 12, borderColor: "var(--line)" }}
           />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="prior" name={priorLabel} fill="var(--line)" radius={[4, 4, 0, 0]}>
+          {rows.some(row => row.prior !== null) && <Bar dataKey="prior" name={priorLabel} fill="var(--line)" radius={[4, 4, 0, 0]}>
             <LabelList dataKey="prior" position="top" formatter={fmtLabelPct} style={{ fontSize: 11, fill: "var(--text-3)" }} />
-          </Bar>
+          </Bar>}
           <Bar dataKey="cur" name={fyLabel} fill="var(--navy)" radius={[4, 4, 0, 0]}>
             <LabelList dataKey="cur" position="top" formatter={fmtLabelPct} style={{ fontSize: 11, fill: "var(--navy)" }} />
           </Bar>
