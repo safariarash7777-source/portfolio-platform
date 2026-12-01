@@ -1,7 +1,7 @@
 import { approvedCodalUrl } from "../desk/workspace-model";
 import { jalaliYmdToGregorian, validJalali } from "../core/jalali";
 import { isMillionRialUnit } from "./units";
-import { isAmendmentTitle, publishKey } from "./supabase";
+import { isAmendmentTitle, publishKey } from "./filing-publication";
 
 export interface SalesPoint {
   period: string;

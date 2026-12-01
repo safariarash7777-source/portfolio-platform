@@ -1,6 +1,13 @@
 const { supabaseConnectSrc } = require("./lib/csp-supabase.js");
 const { liaraPublicEnv } = require("./lib/liara-public-env.js");
 const publicDatabaseEnv = liaraPublicEnv();
+// A branch may exercise the public filings reader independently of its login database.
+// This optional pair only authorizes the monthly reader and its HTTPS connect origin.
+const monthlyReader = liaraPublicEnv({
+  NEXT_PUBLIC_LIARA_API_URL: process.env.NEXT_PUBLIC_MONTHLY_READ_URL,
+  NEXT_PUBLIC_LIARA_ANON_KEY: process.env.NEXT_PUBLIC_MONTHLY_READ_ANON_KEY,
+});
+const monthlyOrigin = monthlyReader.NEXT_PUBLIC_SUPABASE_URL ? new URL(monthlyReader.NEXT_PUBLIC_SUPABASE_URL).origin : "";
 const fxDashboardOrigin = new URL(process.env.FX_DASHBOARD_URL?.trim() || "https://62.60.191.24/").origin;
 
 /** @type {import('next').NextConfig} */
@@ -52,7 +59,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob:",
               "font-src 'self' data:",
-              `connect-src 'self' ${supabaseConnectSrc(publicDatabaseEnv.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL)}`,
+              `connect-src 'self' ${supabaseConnectSrc(publicDatabaseEnv.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL)}${monthlyOrigin ? " " + monthlyOrigin : ""}`,
             ].join("; "),
           },
         ],
