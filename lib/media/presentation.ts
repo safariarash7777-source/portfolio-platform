@@ -21,8 +21,23 @@ export function sourceUrl(value: string): string | null {
     if (["twitter.com", "www.twitter.com", "www.x.com"].includes(u.hostname)) u.hostname = "x.com";
     if (!["t.me", "www.instagram.com", "instagram.com", "x.com", "www.youtube.com", "youtube.com", "youtu.be"].includes(u.hostname)) return null;
     if (u.hostname === "t.me" && (/^\/(?:c|joinchat)\//i.test(u.pathname) || u.pathname.startsWith("/+"))) return null;
+    if (["www.youtube.com", "youtube.com", "youtu.be"].includes(u.hostname)) {
+      const match = u.hostname === "youtu.be" ? /^\/([A-Za-z0-9_-]{11})\/?$/.exec(u.pathname)
+        : /^\/(?:shorts|live)\/([A-Za-z0-9_-]{11})\/?$/.exec(u.pathname);
+      const id = match?.[1] ?? (u.hostname !== "youtu.be" && u.pathname === "/watch" ? u.searchParams.get("v") : null);
+      return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? "https://www.youtube.com/watch?v=" + id : null;
+    }
     u.search = ""; u.hash = ""; return u.toString();
   } catch { return null; }
+}
+/** Resolve links explicitly shared in the stored text without changing its publisher. */
+export function sharedVideoLinks(text: string): string[] {
+  const links = new Set<string>();
+  for (const token of text.match(/https:\/\/[^\s<>"']+/g) ?? []) {
+    const url = sourceUrl(token);
+    if (url?.startsWith("https://www.youtube.com/watch?v=")) links.add(url);
+  }
+  return [...links];
 }
 export function uniqueMedia(items: MediaItem[]): MediaItem[] {
   const seen = new Set<string>();

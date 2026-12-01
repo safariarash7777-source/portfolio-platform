@@ -251,3 +251,18 @@ test("a deep article requests exactly one published undeleted public ID; malform
   const blocked = reader(async () => { throw new Error("invalid ID must not fetch"); });
   assert.equal((await blocked(forbiddenLegacy, { environment: pair(), contentId: "private-or-injected&id=other" })).error, true);
 });
+
+test("archive source selection is applied before the sixty-row bound", async () => {
+  for (const source of ["instagram", "telegram", "shared-youtube"] as const) {
+    const read = reader(async input => {
+      const q = new URL(String(input)).searchParams;
+      assert.equal(q.get("platform"), source === "shared-youtube" ? "eq.telegram" : "eq." + source);
+      assert.equal(q.has("or"), source === "shared-youtube");
+      assert.equal(q.get("limit"), "60");
+      assert.equal(q.get("deleted_at"), "is.null");
+      assert.equal(q.get("published_at"), "not.is.null");
+      return Response.json([]);
+    });
+    assert.equal((await read(forbiddenLegacy, { environment: pair(), source })).error, null);
+  }
+});
