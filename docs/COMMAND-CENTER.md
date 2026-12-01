@@ -2240,3 +2240,5 @@ The scheduled recovery had skipped existing v2 report URLs regardless of their u
 | ورود و پروندهٔ عضو، خدمت و میز مدیر | مسدود است. مهمان به فرم ورود رفت و API خصوصی ۴۰۱ داد. حسابِ مجازِ فعال با نقش عضو و مدیر و حق خدمت در دسترس نبود. مدیر دسترسی باید حساب‌های آزمایشی را تعیین کند؛ سپس QA ذخیره و بازخوانی و کنترل نقش را تکرار کند. |
 
 [تصویر موبایل](evidence/2026-12-01-public-reads/fresh-navigation-390.png) · [دسکتاپ](evidence/2026-12-01-public-reads/fresh-desktop.png) · [سند ماه فرآور](evidence/2026-12-01-public-reads/filing-faravar-post538.png) · [نمودار فرآور](evidence/2026-12-01-public-reads/filing-faravar-1404-02-tooltip.png) · [درپاد](evidence/2026-12-01-public-reads/filing-darpad-production.png)
+
+Production acceptance 10 Azar 1405. App c29763c6. Chrome mobile 5.11/1.40 seconds fresh/reload, desktop 5.71/4.28. Desktop receipt 1796121717765 automatically replaced 1796121417637. Gold 25814400 to 25808900 toman. Mobile cycle inconclusive. Aban YoY coverage 93/478. Media intermittent. Authenticated tests require active synthetic roles.  
