@@ -5,7 +5,10 @@ import { isKind, isPlatform, type ContentItem } from "../content-hub";
 
 interface ContentReadResult { data: ContentItem[] | null; error: unknown }
 type LegacyRead = (signal: AbortSignal) => PromiseLike<ContentReadResult>;
-interface ContentReadOptions { environment?: Readonly<Record<string, string | undefined>>; contentId?: string }
+export type ArchiveSource = "instagram" | "telegram" | "twitter" | "youtube" | "shared-youtube";
+// Fixed predicate; never interpolate caller input into a PostgREST expression.
+export const sharedYoutubeFilter = "title.ilike.*youtu.be/*,description.ilike.*youtu.be/*,title.ilike.*youtube.com/*,description.ilike.*youtube.com/*";
+interface ContentReadOptions { environment?: Readonly<Record<string, string | undefined>>; contentId?: string; source?: ArchiveSource }
 const projection = "id,platform,kind,content_url,title,description,published_at,created_at";
 
 function contentRows(value: unknown): ContentItem[] | null {
@@ -35,13 +38,16 @@ export async function readMediaContent(legacyRead: LegacyRead, options?: Content
     // Direct field access is deliberate: build-time env replacement must see it.
     const environment = options?.environment ?? Object.freeze({
       VERCEL_ENV: process.env.VERCEL_ENV,
+      MEDIA_PUBLIC_READ_URL: process.env.MEDIA_PUBLIC_READ_URL,
+      MEDIA_PUBLIC_READ_ANON_KEY: process.env.MEDIA_PUBLIC_READ_ANON_KEY,
       FUNDAMENTAL_READ_URL: process.env.FUNDAMENTAL_READ_URL,
       FUNDAMENTAL_READ_ANON_KEY: process.env.FUNDAMENTAL_READ_ANON_KEY,
     });
+    const mediaOverride = environment.MEDIA_PUBLIC_READ_URL !== undefined || environment.MEDIA_PUBLIC_READ_ANON_KEY !== undefined;
     const captured = Object.freeze({
       VERCEL_ENV: environment.VERCEL_ENV,
-      FUNDAMENTAL_READ_URL: environment.FUNDAMENTAL_READ_URL,
-      FUNDAMENTAL_READ_ANON_KEY: environment.FUNDAMENTAL_READ_ANON_KEY,
+      FUNDAMENTAL_READ_URL: mediaOverride ? environment.MEDIA_PUBLIC_READ_URL : environment.FUNDAMENTAL_READ_URL,
+      FUNDAMENTAL_READ_ANON_KEY: mediaOverride ? environment.MEDIA_PUBLIC_READ_ANON_KEY : environment.FUNDAMENTAL_READ_ANON_KEY,
     });
     if (captured.VERCEL_ENV !== "preview" || (captured.FUNDAMENTAL_READ_URL === undefined && captured.FUNDAMENTAL_READ_ANON_KEY === undefined)) {
       return await withDeadline(signal => Promise.resolve(legacyRead(signal)), 4000).catch(() => failed);
@@ -56,6 +62,10 @@ export async function readMediaContent(legacyRead: LegacyRead, options?: Content
       select: projection, deleted_at: "is.null", published_at: "not.is.null",
       order: "published_at.desc", limit: options?.contentId ? "1" : "60",
     });
+    if (options?.source === "shared-youtube") {
+      query.set("platform", "eq.telegram");
+      query.set("or", "(" + sharedYoutubeFilter + ")");
+    } else if (options?.source) query.set("platform", "eq." + options.source);
     if (options?.contentId) query.set("id", `eq.${options.contentId}`);
     const response = await fetch(`${selected.url}/rest/v1/content_hub?${query}`, {
       method: "GET", headers: { apikey: selected.anon, Authorization: `Bearer ${selected.anon}` },
