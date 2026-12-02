@@ -46,9 +46,9 @@ export default function PersonalFinance({ summary }: { summary?: MemberFinanceSu
   const known = p?.positions.filter(row => row.amount !== null) ?? [];
   const incomplete = p?.positions.find(row => row.amount === null);
   const next = failed ? ["بازخوانی پرونده", "دریافت دارایی‌ها تأیید نشده است.", "/dashboard", "بازخوانی اطلاعات"]
-    : empty || summary?.assetCount === 0 ? ["اولین دارایی را ثبت کنید", "عنوان، مقدار یا ارزش و سهم مالکیت کافی است.", asset, "ثبت دارایی"]
+    : empty || summary?.assetCount === 0 ? ["اولین دارایی را ثبت کنید", "عنوان، مقدار یا ارزش و سهم مالکیت کافی است.", asset, "ثبت اولین دارایی"]
     : p?.pricesFailed ? ["منبع قیمت را بررسی کنید", "دریافت قیمت از منبع فعلاً ممکن نیست؛ ثبت‌های شما محفوظ‌اند.", asset, "مشاهدهٔ دارایی‌ها"]
-    : incomplete ? [`ارزش «${incomplete.name}» را تکمیل کنید`, "مبلغ، تاریخ و منبع همین قلم را ثبت کنید.", `/dashboard/holdings#position-${encodeURIComponent(incomplete.id)}`, "ثبت ارزش این دارایی"]
+    : incomplete ? [`ارزش «${incomplete.name}» را تکمیل کنید`, "مبلغ، تاریخ و منبع همین قلم را ثبت کنید.", `/dashboard/holdings#position-${encodeURIComponent(incomplete.id)}`, "تکمیل ارزش"]
     : summary?.debtsState === "error" ? ["دفتر تعهدها را بررسی کنید", "مانده و موعد هنوز تأیید نشده است.", debt, "بازکردن دفتر بدهی"]
     : p?.due ? ["قسط ثبت‌شده را مرور کنید", "مبلغ و موعد را با دفتر بدهی مقایسه کنید.", debt, "مشاهدهٔ تعهد"]
     : summary?.scopeState === "unconfirmed" ? ["محدودهٔ سبدتان را مشخص کنید", "انتخاب کنید کدام دارایی‌ها جزو سبد سرمایه‌گذاری‌اند.", scope, "تعیین محدودهٔ سبد"]
@@ -75,7 +75,7 @@ export default function PersonalFinance({ summary }: { summary?: MemberFinanceSu
     </div>
     <nav className="dos-jump" aria-label="بخش‌های پرونده"><a href="#dos-monitor">پایش دارایی</a><a href="#dos-register">ثبت و اصلاح</a><a href="#dos-ledgers">دفترهای من</a></nav>
     <div className="dos-monitor" id="dos-monitor" tabIndex={-1}>
-      <div className="dos-panel"><header><h2><CalendarDays size={19} aria-hidden /> ارزش دارایی در زمان</h2><span>نسخه‌های ثبت‌شده</span></header>
+      <div id="asset-history" className="dos-panel scroll-mt-24"><header><h2><CalendarDays size={19} aria-hidden /> ارزش دارایی در زمان</h2><span>نسخه‌های ثبت‌شده</span></header>
         <RecordedTrend history={!failed ? p?.history : undefined} />
 
       </div>

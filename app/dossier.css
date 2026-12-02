@@ -841,3 +841,11 @@
   bottom: 0;
   pointer-events: none;
 }
+.asset-form { background:var(--surface); color:var(--navy-deep); border:1px solid var(--line); border-radius:20px; padding:clamp(16px,3vw,32px); }
+.asset-form fieldset { min-width:0; background:var(--surface-2); }
+.asset-form .input { width:100%; min-height:44px; font:inherit; }
+.asset-form .asset-valuation { padding-block:14px; border-block:1px solid var(--line); }
+.asset-form .asset-extra summary { cursor:pointer; padding-block:10px; }
+.asset-form aside { background:var(--navy-deep); color:var(--surface); }
+.asset-form aside p:first-of-type { font-size:1.15rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.asset-form .btn { min-height:44px; }

@@ -253,7 +253,7 @@ export default function HoldingsWorkbench({
       setToken(crypto.randomUUID());
       setReceiptUrl(`/dashboard/holdings?v=${json.version_id}`);
       if (editor.navigate()) {
-        router.push(`/dashboard/holdings?v=${json.version_id}`);
+        router.push("/dashboard#asset-history");
         router.refresh();
       }
     } finally {
@@ -283,7 +283,7 @@ export default function HoldingsWorkbench({
       }} />}
       {showImport && importCurrent === null && <p role="status">برای ورود فایل، ابتدا ردیف‌های نیمه‌کارهٔ فرم را تکمیل کنید؛ ورودی فعلی شما حفظ شده است.</p>}
       {/* ثبت */}
-      <div className="card-elevated p-6 space-y-4">
+      <div className="dos asset-form space-y-4">
         <h3 className="font-display font-bold text-lg" style={{ color: "var(--navy-deep)" }}>
           {historical ? "دارایی‌های ثبت‌شده در این نسخه" : "ثبت و اصلاح دارایی"}
         </h3>
@@ -348,10 +348,9 @@ export default function HoldingsWorkbench({
                 </button>
               </div>
             </div>
-            <details className="rounded-lg border p-3" open={r.valuationMode !== "market" || undefined}>
-              <summary className="cursor-pointer text-sm font-bold">مالکیت، تاریخ و ارزش‌گذاری</summary>
+            <div className="asset-valuation"><h4>ارزش و سهم من</h4>
               <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
-              <label className="space-y-1"><span className="text-xs">عنوان اختیاری دارایی</span><input className="input w-full" value={r.title} disabled={editingLocked} maxLength={300} onChange={e => patch(i, { title: e.target.value })} /></label>
+
               <label className="space-y-1"><span className="text-xs">سهم مالکیت شما (درصد)</span><input className="input w-full" inputMode="decimal" value={r.ownershipPct} disabled={editingLocked} onChange={e => patch(i, { ownershipPct: e.target.value })} /></label>
               <label className="space-y-1"><span className="text-xs">تاریخ ثبت مقدار (میلادی)</span><input type="date" className="input w-full" value={r.asOf} disabled={editingLocked} onChange={e => patch(i, { asOf: e.target.value })} /></label>
               <label className="space-y-1"><span className="text-xs">روش ارزش‌گذاری</span><select className="input w-full" value={r.valuationMode} disabled={editingLocked} onChange={e => patch(i, { valuationMode: e.target.value as Row["valuationMode"] })}><option value="market">قیمت بازار با منبع و تاریخ</option><option value="declared">ارزش اظهارشدهٔ کل قلم</option><option value="unpriced">قیمت ناموجود؛ قابل ثبت</option></select></label>
@@ -363,7 +362,7 @@ export default function HoldingsWorkbench({
                 <label className="space-y-1"><span className="text-xs">وضعیت ارزش اظهارشده</span><select className="input w-full" value={r.valuationStatus} disabled={editingLocked} onChange={e => patch(i, { valuationStatus: e.target.value as Row["valuationStatus"] })}><option value="estimated">تخمینی</option><option value="valid">معتبر طبق منبع ثبت‌شده</option></select></label>
               </>}
               </div>
-            </details>
+            </div><details className="asset-extra"><summary>جزئیات اختیاری دارایی</summary>              <label className="space-y-1"><span className="text-xs">عنوان اختیاری دارایی</span><input className="input w-full" value={r.title} disabled={editingLocked} maxLength={300} onChange={e => patch(i, { title: e.target.value })} /></label></details>
             </fieldset>
           ))}
         </div>
@@ -374,7 +373,7 @@ export default function HoldingsWorkbench({
         </button>
 
         {draft && <aside aria-label="پیش‌نمایش دارایی" className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-4">
-          <h4 className="font-bold">پیش‌نمایش با قیمت‌های در دسترس</h4>
+          <h4 className="font-bold">پیش‌نمایش سهم من</h4>
           <p>ارزش سهم شما از اقلام قیمت‌دار · {draft.subtotal === null ? "قابل محاسبه نیست" : formatToman(draft.subtotal)}</p>
           <p className="text-sm">{toPersianDigits(draft.positions.length - draft.gaps.length)} از {toPersianDigits(draft.positions.length)} قلم قیمت‌دار{draft.gaps.length > 0 && " · ارزش کل هنوز نامشخص است"}</p>
         </aside>}
