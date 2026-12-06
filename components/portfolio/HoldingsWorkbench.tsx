@@ -193,13 +193,20 @@ export default function HoldingsWorkbench({
     unit: r.unit.trim(), cost_basis: r.costBasis.trim() || null, as_of: r.asOf, title: r.title, ownership_pct: r.ownershipPct,
     valuation_mode: r.valuationMode, declared_value: r.declaredValue, currency: r.currency, valuation_source: r.valuationSource,
     valuation_as_of: r.valuationAsOf, valuation_status: r.valuationStatus });
-  let importCurrent: HoldingPosition[] | null = null;
-  try {
-    const nonblank = rows.filter(r => r.label || r.qty || r.costBasis || r.title || r.declaredValue);
-    importCurrent = nonblank.map(r => positionFromStored(normalisePosition(draftInput(r))));
-  } catch { /* Incomplete unsaved rows must not disappear when a file is applied. */ }
-
-  const draft = !historical && editor.active && importCurrent?.length && importCurrent.length === rows.length ? valuePositions(importCurrent, priceRows, new Date()) : null;
+  const enteredRows = rows.filter(r => r.label || r.qty || r.costBasis || r.title || r.declaredValue);
+  const validPositions = enteredRows.flatMap(row => {
+    try {
+      return [positionFromStored(normalisePosition(draftInput(row)))];
+    } catch {
+      return [];
+    }
+  });
+  // Applying an import must preserve unfinished entries in the form.
+  const importCurrent = validPositions.length === enteredRows.length ? validPositions : null;
+  const incompleteCount = rows.length - validPositions.length;
+  const draft = !historical && editor.active && enteredRows.length > 0
+    ? valuePositions(validPositions, priceRows, new Date())
+    : null;
   const submit = async () => {
     if (saveLock.current || completed.current || conflict || activeVersion !== null && activeVersion !== latestVersion || !editor.acquire()) return;
     setError("");
@@ -376,7 +383,8 @@ export default function HoldingsWorkbench({
         {draft && <aside aria-label="پیش‌نمایش دارایی" className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-4">
           <h4 className="font-bold">پیش‌نمایش با قیمت‌های در دسترس</h4>
           <p>ارزش سهم شما از اقلام قیمت‌دار · {draft.subtotal === null ? "قابل محاسبه نیست" : formatToman(draft.subtotal)}</p>
-          <p className="text-sm">{toPersianDigits(draft.positions.length - draft.gaps.length)} از {toPersianDigits(draft.positions.length)} قلم قیمت‌دار{draft.gaps.length > 0 && " · ارزش کل هنوز نامشخص است"}</p>
+          <p className="text-sm">{toPersianDigits(draft.positions.length - draft.gaps.length)} از {toPersianDigits(rows.length)} قلم قیمت‌دار{(incompleteCount > 0 || !draft.fullCoverage) && " · ارزش کل هنوز نامشخص است"}</p>
+          {incompleteCount > 0 && <p className="text-sm">{toPersianDigits(incompleteCount)} قلم تکمیل نشده است</p>}
         </aside>}
         {error && (
           <div role="alert" className="flex items-center gap-2 text-sm" style={{ color: "var(--danger)" }}>
