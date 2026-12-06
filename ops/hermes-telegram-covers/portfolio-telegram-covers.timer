@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh branded Telegram post covers
+
+[Timer]
+OnCalendar=*-*-* *:06,16,26,36,46,56:00 UTC
+Persistent=true
+Unit=portfolio-telegram-covers.service
+
+[Install]
+WantedBy=timers.target

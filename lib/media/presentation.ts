@@ -1,3 +1,4 @@
+import { telegramCover } from "./telegram-cover.mjs";
 import type { ContentItem } from "@/lib/content-hub";
 import type { SiteLayout } from "@/lib/appearance/site-layout";
 
@@ -46,6 +47,7 @@ export function uniqueMedia(items: MediaItem[]): MediaItem[] {
   });
 }
 export function editorialCover(item: MediaItem): string {
+  if (item.platform === "telegram") return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(telegramCover(item));
   const text = (item.title || "") + (item.description || "");
   return text.includes("بدهی") || text.includes("آمریکا") ? "/media-preview/debt.webp" : text.includes("پادکست") || text.includes("گوش") ? "/media-preview/podcast.webp" : "/media-preview/world.webp";
 }
