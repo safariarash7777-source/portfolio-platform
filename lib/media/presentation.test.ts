@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { appearanceFrom, sourceUrl, uniqueMedia } from "./presentation";
+import { appearanceFrom, sharedVideoLinks, sourceUrl, uniqueMedia } from "./presentation";
 test("appearance accepts only three layouts and bounded identifiers, without access fields", () => {
   assert.deepEqual(appearanceFrom({ layout: 900, covers: "https://evil.test", role: "admin", featured: ["a", "a", 12, "b".repeat(200)] }), { layout: 1, covers: "editorial", featured: ["a"] });
   assert.equal(appearanceFrom(null).layout, 1);
@@ -33,4 +33,11 @@ test("public Twitter aliases retain path case and deduplicate to X while rejecti
   const item = { id: "one", platform: "twitter" as const, kind: "post" as const, title: null, description: null, published_at: null, content_url: "https://twitter.com/Person/status/AbC" };
   assert.equal(uniqueMedia([item, { ...item, id: "two", content_url: "https://x.com/Person/status/AbC/" }]).length, 1);
   for (const url of ["https://twitter.com.evil.test/u/1", "https://twitter.com@evil.test/u/1", "https://t.me/C/123/456", "https://t.me/JoinChat/private", "https://t.me/+invite"]) assert.equal(sourceUrl(url), null);
+});
+
+test("stored shared YouTube links preserve the video identity and discard tracking", () => {
+  const video = "https://www.youtube.com/watch?v=ehQH-glIqGM";
+  assert.deepEqual(sharedVideoLinks("https://youtu.be/ehQH-glIqGM?si=tracked " + video), [video]);
+  assert.equal(sourceUrl("https://youtube.com/shorts/ehQH-glIqGM"), video);
+  assert.deepEqual(sharedVideoLinks("https://youtube.com.evil.test/watch?v=ehQH-glIqGM https://youtube.com/redirect?q=evil https://youtu.be/no"), []);
 });

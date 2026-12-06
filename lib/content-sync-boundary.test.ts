@@ -53,15 +53,17 @@ test("content sync cannot silently use the shared service-role key", () => {
 
 type JsonResult = { status: number; body: Record<string, unknown> };
 
-function cronRoute(options: { ledgerRecorded: boolean; runId: string | null; syncOk: boolean; unexpectedFailure?: boolean }) {
+function cronRoute(options: { ledgerRecorded: boolean; runId: string | null; syncOk: boolean; unexpectedFailure?: boolean; youtube?: boolean }) {
   const source = readFileSync(new URL("../app/api/cron/telegram-sync/route.ts", import.meta.url), "utf8");
   const dedicatedClient = { marker: "dedicated" };
   let clientCalls = 0;
+  let youtubeCalls = 0;
   let jobCalls = 0;
   let ledgerArgs: unknown[] | null = null;
   const exports = load(source, {
     "next/server": { NextResponse: { json: (body: Record<string, unknown>, init?: { status: number }): JsonResult =>
       ({ status: init?.status ?? 200, body }) } },
+    "@/lib/media/youtube-sync.server": { runYoutubeFeedSync: async () => { youtubeCalls++; return { ok: true, found: 2, inserted: 0 }; } },
     "@/lib/telegram-sync": { runTelegramFeedSync: async () => {
       jobCalls++;
       return { ok: options.syncOk, found: 2, inserted: options.syncOk ? 1 : 0,
@@ -84,11 +86,16 @@ function cronRoute(options: { ledgerRecorded: boolean; runId: string | null; syn
       const { value } = await args.job();
       return { result: value, ledgerRecorded: options.ledgerRecorded, runId: options.runId };
     } },
-  }, { CRON_SECRET: "example-cron-secret" });
+  }, {
+    CRON_SECRET: "example-cron-secret",
+    TELEGRAM_SYNC_RUNNER_SECRET: "example-telegram-secret",
+    ...(options.youtube ? { MEDIA_YOUTUBE_CHANNEL_ID: "UCDjcoEJbl3HzDdtmxcwTywg" } : {}),
+  });
   return {
     get: exports.GET as (request: { headers: { get: () => string | null } }) => Promise<JsonResult>,
     get clientCalls() { return clientCalls; },
     get jobCalls() { return jobCalls; },
+    get youtubeCalls() { return youtubeCalls; },
     get ledgerArgs() { return ledgerArgs; },
     dedicatedClient,
   };
@@ -137,4 +144,25 @@ test("an unexpected job exception stays a bounded failure with its ledger receip
   assert.equal(response.body.reason, "unhandled_exception");
   assert.equal(response.body.ledgerRecorded, true);
   assert.equal(response.body.runId, "synthetic-exception-run");
+});
+
+test("the existing authenticated schedule runs the optional YouTube adapter only after authorization", async () => {
+  const route = cronRoute({ ledgerRecorded: true, runId: "run", syncOk: true, youtube: true });
+  assert.equal((await route.get({ headers: { get: () => "wrong" } })).status, 401);
+  assert.equal(route.youtubeCalls, 0);
+  const result = await route.get({ headers: { get: () => "Bearer example-cron-secret" } });
+  assert.equal(result.status, 200);
+  assert.equal(route.youtubeCalls, 1);
+});
+
+test("the scoped Telegram scheduler can import Telegram but cannot start the YouTube job", async () => {
+  const route = cronRoute({ ledgerRecorded: true, runId: "telegram-run", syncOk: true, youtube: true });
+  const response = await route.get({ headers: { get: () => "Bearer example-telegram-secret" } });
+  assert.equal(response.status, 200);
+  assert.equal(response.body.ledgerRecorded, true);
+  assert.equal(response.body.runId, "telegram-run");
+  assert.equal(route.jobCalls, 1);
+  assert.equal(route.youtubeCalls, 0);
+  assert.equal(route.clientCalls, 1);
+  assert.equal(Object.hasOwn(response.body, "youtube"), false);
 });

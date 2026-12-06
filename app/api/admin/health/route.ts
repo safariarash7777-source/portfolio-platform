@@ -227,7 +227,8 @@ export async function GET() {
     // این جایگزینِ حدس‌زدن از روی ردیفِ محصول است. `audit_log` و `content_hub`
     // فقط می‌گویند «کاری انجام شد»؛ دفتر می‌گوید «job اجرا شد»، حتی اگر کاری
     // برای انجام نبوده باشد.
-    for (const jobKey of CRON_JOB_KEYS) {
+    const monitoredJobs = process.env.MEDIA_YOUTUBE_CHANNEL_ID ? [...CRON_JOB_KEYS, "youtube-sync"] : CRON_JOB_KEYS;
+    for (const jobKey of monitoredJobs) {
       const label = `آخرین اجرای cron: ${jobKey}`;
       try {
         const { data, error } = await admin

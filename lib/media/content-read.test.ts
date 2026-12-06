@@ -251,3 +251,58 @@ test("a deep article requests exactly one published undeleted public ID; malform
   const blocked = reader(async () => { throw new Error("invalid ID must not fetch"); });
   assert.equal((await blocked(forbiddenLegacy, { environment: pair(), contentId: "private-or-injected&id=other" })).error, true);
 });
+
+test("archive source selection is applied before the sixty-row bound", async () => {
+  for (const source of ["instagram", "telegram", "youtube", "shared-youtube"] as const) {
+    const read = reader(async input => {
+      const q = new URL(String(input)).searchParams;
+      assert.equal(q.get("platform"), source === "shared-youtube" ? "eq.telegram" : "eq." + source);
+      assert.equal(q.has("or"), source === "shared-youtube");
+      assert.equal(q.get("limit"), "60");
+      assert.equal(q.get("deleted_at"), "is.null");
+      assert.equal(q.get("published_at"), "not.is.null");
+      return Response.json([]);
+    });
+    assert.equal((await read(forbiddenLegacy, { environment: pair(), source })).error, null);
+  }
+});
+
+test("the standalone Instagram archive keeps using its scoped fallback when the official read is unavailable", async () => {
+  const permalink = "https://www.instagram.com/p/Synthetic123/";
+  const calls: unknown[][] = [];
+  const archive = evaluate(compile(readFileSync(new URL("../../app/insights/instagram/page.tsx", import.meta.url), "utf8")), {
+    "react/jsx-runtime": require("react/jsx-runtime"),
+    "next/link": { default: "internal-link" },
+    "./instagram.module.css": { default: {} },
+    "@/lib/media/public-read.server": { readPublicMedia: async (...args: unknown[]) => {
+      calls.push(args);
+      return { items: [{ platform: "instagram", content_url: permalink, title: "Synthetic post" }] };
+    } },
+    "@/lib/media/instagram-official.server": { readOfficialInstagram: async () => null, instagramPermalink: (value: string) => value },
+  }).default as () => Promise<unknown>;
+  const output = JSON.stringify(await archive());
+  assert.deepEqual(calls, [[undefined, "instagram"]]);
+  assert.match(output, /دریافت تازه از اینستاگرام در دسترس نیست/);
+  assert.ok(output.includes(permalink + "embed/"));
+  assert.ok(output.includes(`"href":"${permalink}"`));
+});
+
+test("a media-only Preview pair selects only the published content projection and does not mix partial pairs", async () => {
+  const dedicatedKey = jwt({ fixture: "media-only" });
+  const selected = { ...pair(), MEDIA_PUBLIC_READ_URL: "https://62.60.191.103/liara-preview", MEDIA_PUBLIC_READ_ANON_KEY: dedicatedKey };
+  let calls = 0;
+  const read = reader(async (input, init) => {
+    calls++;
+    const url = new URL(String(input));
+    assert.equal(url.origin + url.pathname, "https://62.60.191.103/liara-preview/rest/v1/content_hub");
+    assert.equal((init!.headers as Record<string,string>).apikey, dedicatedKey);
+    assert.equal(init!.method, "GET");
+    return Response.json([]);
+  });
+  assert.equal((await read(forbiddenLegacy, { environment: selected })).error, null);
+  assert.equal((await read(forbiddenLegacy, { environment: { ...selected, MEDIA_PUBLIC_READ_ANON_KEY: undefined } })).error, true);
+  assert.equal((await read(forbiddenLegacy, { environment: { ...selected, MEDIA_PUBLIC_READ_URL: undefined } })).error, true);
+  const production = await read(() => Promise.resolve({ data: [], error: null }), { environment: { ...selected, VERCEL_ENV: "production" } });
+  assert.equal(production.error, null);
+  assert.equal(calls, 1);
+});

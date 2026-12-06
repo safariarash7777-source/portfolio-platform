@@ -105,7 +105,7 @@ function pendingReadFixture(path: typeof publicReaders[number], pending: boolean
     if (name === '@/lib/deadline') return { withDeadline: boundedDeadline };
     if (name === '@/lib/media/content-read.server') return contentReader();
     if (name === '@/lib/media/public-read.server') return serverModule('lib/media/public-read.server.ts', {
-      'server-only': {}, '../market-ir': require('../../lib/market-ir'), './content-read.server': contentReader(), './public-media': require('../../lib/media/public-media'),
+      'server-only': {}, '../market-ir': require('../../lib/market-ir'), './content-read.server': contentReader(), './public-media': require('../../lib/media/public-media'), './presentation': require('../../lib/media/presentation'),
       '@supabase/supabase-js': { createClient: () => client },
     });
     if (name === '@/lib/appearance/site-layout-server') return { readSiteAppearance: async () => ({ state: 'ready', globalLayout: 2, previewLayout: null }) };

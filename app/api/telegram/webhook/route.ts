@@ -281,7 +281,7 @@ async function tryIngestContent(
   const url = firstUrl(text);
   if (!url) return false;
   const platform = detectPlatform(url);
-  if (!platform) return false; // لینک هست ولی شبکهٔ شناخته‌شده نیست → رسیدگی نشد
+  if (!platform || platform === "youtube") return false; // لینک هست ولی شبکهٔ شناخته‌شده نیست → رسیدگی نشد
 
   // نگهبانِ ادمین: تلگرامِ فرستنده باید به یک حسابِ admin وصل باشد.
   const { data: link } = await admin

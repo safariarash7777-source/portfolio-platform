@@ -44,6 +44,7 @@ export async function POST(req: NextRequest) {
 
   // پلتفرم: اگر معتبر نبود، از روی لینک تشخیص بده.
   const platform = isPlatform(body.platform) ? body.platform : detectPlatform(url);
+  if (platform === "youtube" || detectPlatform(url) === "youtube") return NextResponse.json({ error: "ویدیوهای یوتیوب از خوراک رسمی کانال دریافت می‌شوند." }, { status: 400 });
   if (!platform) {
     return NextResponse.json(
       { error: "شبکه مشخص نیست. لینکِ تلگرام، اینستاگرام یا توییتر بدهید یا شبکه را انتخاب کنید." },
