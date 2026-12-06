@@ -11,9 +11,9 @@ export const dynamic = "force-dynamic";
 // با CRON_SECRET محافظت می‌شود (اعتبارسنجی پیش از هر خواندن/نوشتن). منطقِ واقعی
 // در lib/telegram-sync است تا با دکمهٔ دستیِ ادمین مشترک باشد. append-only.
 export async function GET(req: NextRequest) {
-  const secret = process.env.CRON_SECRET;
+  const secrets = [process.env.CRON_SECRET, process.env.TELEGRAM_SYNC_RUNNER_SECRET];
   const auth = req.headers.get("authorization");
-  if (!secret || auth !== `Bearer ${secret}`) {
+  if (!secrets.some(secret => secret && auth === `Bearer ${secret}`)) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 
