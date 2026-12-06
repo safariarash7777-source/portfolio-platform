@@ -28,6 +28,38 @@ test("holdings preview keeps valid ownership amounts while another row is incomp
   assert.match(ui.text(), /۱ قلم تکمیل نشده است/);
   assert.equal(ui.navigation.length, 0);
 });
+test("holdings preview excludes duplicate keys and still values unrelated assets", async () => {
+  const ui = mountFinancialForm("components/portfolio/HoldingsWorkbench.tsx", {
+    ready: true, targetFailed: false, activeVersion: 1, latestVersion: 1,
+    history: [], activePositions: [asset, { ...asset, positionKey: "silver", manualLabel: "نقرهٔ ساختگی", ownershipPct: 100, declaredValue: 6500 }],
+    rows: [], gaps: [], definitive: false, notes: [], totalValue: null, showComparison: false, showImport: false,
+  });
+  const changeField = (tag: string, match: (props: Record<string, unknown>) => boolean, value: string) => {
+    const field = ui.find(tag, element => match(element.props));
+    (field.props.onChange as (event: { target: { value: string } }) => void)({ target: { value } });
+    ui.render();
+  };
+
+  await ui.submit("افزودن قلم");
+  changeField("select", props => props["aria-label"] === "نوع ثبت دارایی" && props.value === "symbol", "manual");
+  changeField("input", props => props["aria-label"] === "عنوان دارایی دستی" && props.value === "", "gold");
+  changeField("select", props => props.value === "unpriced", "declared");
+  changeField("input", props => props.inputMode === "numeric" && props.value === "", "3000");
+  const source = ui.elements().find(element => element.type === "label"
+    && Array.isArray(element.props.children) && element.props.children[0]?.props?.children === "منبع ارزش‌گذاری"
+    && element.props.children[1]?.props?.value === "");
+  assert.ok(Array.isArray(source?.props.children));
+  source.props.children[1].props.onChange({ target: { value: "منبع ساختگی" } });
+  ui.render();
+
+  assert.match(ui.text(), /ارزش سهم شما از اقلام قیمت‌دار · ۶٬۵۰۰ تومان/);
+  assert.match(ui.text(), /۱ از ۳ قلم قیمت‌دار/);
+  assert.match(ui.text(), /۲ قلم شناسهٔ تکراری دارند/);
+  assert.match(ui.text(), /ارزش کل هنوز نامشخص است/);
+  await ui.submit("ذخیرهٔ نسخهٔ تازه");
+  assert.match(ui.text(), /یک قلم دوبار وارد شده است/);
+  assert.equal(ui.navigation.length, 0);
+});
 for (const [instant, day] of [["2026-10-19T20:29:59Z", "2026-10-19"], ["2026-10-19T20:30:00Z", "2026-10-20"], ["2026-10-19T23:59:59Z", "2026-10-20"]]) {
  test(`new asset and debt dates use Tehran calendar at ${instant} without rewriting stored dates`, async t => {
   t.mock.timers.enable({ apis: ["Date"], now: new Date(instant) });
