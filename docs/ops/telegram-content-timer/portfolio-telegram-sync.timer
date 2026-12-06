@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule public Telegram content sync every ten minutes
+
+[Timer]
+OnCalendar=*-*-* *:05,15,25,35,45,55:00 UTC
+AccuracySec=1s
+Persistent=false
+Unit=portfolio-telegram-sync.service
+
+[Install]
+WantedBy=timers.target
