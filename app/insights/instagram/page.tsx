@@ -6,7 +6,7 @@ import styles from "./instagram.module.css";
 export const dynamic = "force-dynamic";
 export default async function InstagramArchive() {
   const official = await readOfficialInstagram();
-  const posts = official ?? (await readPublicMedia()).items.flatMap(item => {
+  const posts = official ?? (await readPublicMedia(undefined, "instagram")).items.flatMap(item => {
     const url = item.platform === "instagram" && instagramPermalink(item.content_url);
     return url ? [{url, title:item.title ?? ""}] : [];
   });
