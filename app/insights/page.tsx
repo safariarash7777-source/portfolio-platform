@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -36,7 +35,6 @@ export default async function InsightsPage({
   return (
     <>
       <Navbar />
-      <Link href="/insights/instagram">صفحهٔ اینستاگرام آرش</Link>
       <MediaHub
         items={media.items}
         globalLayout={layout}
