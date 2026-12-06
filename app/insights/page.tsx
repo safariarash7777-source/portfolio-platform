@@ -35,6 +35,7 @@ export default async function InsightsPage({
   return (
     <>
       <Navbar />
+      <a href="/insights/instagram">صفحهٔ اینستاگرام آرش</a>
       <MediaHub
         items={media.items}
         globalLayout={layout}
