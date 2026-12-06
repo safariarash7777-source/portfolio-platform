@@ -99,14 +99,10 @@ export default function PublicHomeMedia({ read }: { read: HomeMediaRead }) {
           <Send size={17} aria-hidden />
           تلگرام آرش
         </a>
-        <a
-          href={PLATFORM_META.instagram.followUrl!}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <Link href="/insights/instagram">
           <Instagram size={17} aria-hidden />
-          اینستاگرام آرش
-        </a>
+          پست‌های اینستاگرام آرش
+        </Link>
       </nav>
       {read.state === "ready" ? (
         <>

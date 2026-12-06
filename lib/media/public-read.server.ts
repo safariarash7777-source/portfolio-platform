@@ -9,7 +9,7 @@ import type { HomeMediaRead } from "../public-design/home-media";
  * The existing Preview public read pair is selected by readMediaContent. Without
  * an override use only a validated anonymous key, even when an admin opens home.
  */
-export async function readPublicMedia(contentId?: string): Promise<HomeMediaRead> {
+export async function readPublicMedia(contentId?: string, source?: "instagram"): Promise<HomeMediaRead> {
   const readAt = new Date().toISOString();
   if (contentId !== undefined && !publicContentId(contentId)) return { state: "empty", items: [], readAt };
   const result = await readMediaContent(async signal => {
@@ -23,11 +23,12 @@ export async function readPublicMedia(contentId?: string): Promise<HomeMediaRead
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
       let query = client.from("content_hub").select("id, platform, kind, content_url, title, description, published_at, created_at")
         .is("deleted_at", null).not("published_at", "is", null).order("published_at", { ascending: false });
+      if (source) query = query.eq("platform", source);
       if (contentId) query = query.eq("id", contentId);
       const result = await query.limit(contentId ? 1 : 60).abortSignal(signal);
       return { ...result, data: result.data?.map(row => ({ ...row, stored_at: row.created_at })) ?? null };
     } catch { return { data: null, error: true }; }
-  }, contentId ? { contentId } : undefined);
+  }, { contentId, source });
   if (result.error || !Array.isArray(result.data)) return { state: "unavailable", items: [], readAt };
   const items = publicMediaItems(result.data);
   const lastStoredAt = items.map(item => item.stored_at).filter((value): value is string => !!value && Number.isFinite(Date.parse(value)))

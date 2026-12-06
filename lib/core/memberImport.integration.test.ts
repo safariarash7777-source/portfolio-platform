@@ -85,7 +85,7 @@ for (const [profileName, profileFile] of Object.entries(PROFILES)) {
     test("پیش‌نمایش: ردیف وارد می‌شود ولی هیچ اعطایی ساخته نمی‌شود", () => {
       psql(db, `INSERT INTO public.member_import_rows
         (batch_id, contact_kind, contact_value, access_from, access_until)
-        VALUES (1,'email','synthetic-a@example.invalid', DATE '2026-09-01', DATE '2026-12-01')`);
+        VALUES (1,'email','synthetic-a@example.invalid', current_date - 30, current_date + 60)`);
       assert.equal(psql(db, `SELECT status FROM public.member_import_rows WHERE contact_value='synthetic-a@example.invalid'`), "pending");
       assert.equal(psql(db, `SELECT count(*) FROM public.member_grants`), "0",
         "ورودِ ردیف نباید به‌خودیِ‌خود دسترسی بدهد");
@@ -101,7 +101,7 @@ for (const [profileName, profileFile] of Object.entries(PROFILES)) {
     test("ثبتِ تکراری در یک دسته ممکن نیست", () => {
       const err = expectError(db, `INSERT INTO public.member_import_rows
         (batch_id, contact_kind, contact_value, access_from, access_until)
-        VALUES (1,'email','synthetic-a@example.invalid', DATE '2026-09-01', DATE '2026-12-01')`);
+        VALUES (1,'email','synthetic-a@example.invalid', current_date - 30, current_date + 60)`);
       assert.match(err, /duplicate key|uq_member_row_in_batch/i);
     });
 
@@ -117,7 +117,7 @@ for (const [profileName, profileFile] of Object.entries(PROFILES)) {
     test("موردِ تطبیق‌نیافته یک حالتِ معتبر است، ولی باید علت داشته باشد", () => {
       psql(db, `INSERT INTO public.member_import_rows
         (batch_id, contact_kind, contact_value, access_from, access_until)
-        VALUES (1,'phone','+9800000000001', DATE '2026-09-01', DATE '2026-12-01')`);
+        VALUES (1,'phone','+9800000000001', current_date - 30, current_date + 60)`);
       const err = expectError(db, `UPDATE public.member_import_rows SET status='unmatched'
         WHERE contact_value='+9800000000001'`);
       assert.match(err, /check constraint/i, "unmatched بدونِ علت پذیرفته نمی‌شود");
@@ -143,7 +143,7 @@ for (const [profileName, profileFile] of Object.entries(PROFILES)) {
       assert.equal(
         psql(db, `SELECT e.expires_at::date::text FROM public.member_grants g
                     JOIN public.entitlements e ON e.id = g.entitlement_id WHERE g.id=${gid}`),
-        "2026-12-01", "تاریخِ پایان از خودِ فهرست می‌آید، نه پیش‌فرضِ سیستم");
+        psql(db, `SELECT (current_date + 60)::text`), "تاریخِ پایان از خودِ فهرست می‌آید، نه پیش‌فرضِ سیستم");
     });
 
     test("اعطای دوباره روی همان ردیف ردیفِ تازه نمی‌سازد — همان را برمی‌گرداند", () => {
@@ -164,7 +164,7 @@ for (const [profileName, profileFile] of Object.entries(PROFILES)) {
       psql(db, `INSERT INTO public.member_import_rows
         (id, batch_id, contact_kind, contact_value, access_from, access_until, status, matched_user_id)
         VALUES (901, 1, 'email', 'synthetic-a-dup@example.invalid',
-                DATE '2026-09-01', DATE '2026-12-01', 'matched', '${MEMBER_A}')`);
+                current_date - 30, current_date + 60, 'matched', '${MEMBER_A}')`);
       const err = expectError(db, `${AS_ADMIN} SELECT public.grant_member_access(901)`);
       assert.match(err, /دسترسیِ باز|renew_member_access/);
     });
@@ -203,7 +203,7 @@ for (const [profileName, profileFile] of Object.entries(PROFILES)) {
       psql(db, `INSERT INTO public.member_import_rows
         (id, batch_id, contact_kind, contact_value, access_from, access_until, status, matched_user_id)
         VALUES (903, 1, 'email', 'synthetic-b-renewed@example.invalid',
-                DATE '2026-09-01', DATE '2026-12-01', 'matched', '${MEMBER_B}')`);
+                current_date - 30, current_date + 60, 'matched', '${MEMBER_B}')`);
       const gid = psql(db, `${AS_ADMIN} SELECT public.grant_member_access(903)`);
       assert.ok(Number(gid) > 0, "عضوِ منقضی باید بتواند دوباره دسترسی بگیرد");
       assert.equal(psql(db, `SELECT public.member_has_active_access('${MEMBER_B}','consulting')::text`), "true");
@@ -303,8 +303,8 @@ for (const [profileName, profileFile] of Object.entries(PROFILES)) {
       psql(db, `UPDATE public.entitlements SET revoked_at=now() WHERE user_id='${MEMBER_A}' AND revoked_at IS NULL`);
       psql(db, `INSERT INTO public.member_import_rows
         (id, batch_id, contact_kind, contact_value, access_from, access_until, status, matched_user_id)
-        VALUES (910,3,'email','synthetic-conc-1@example.invalid', DATE '2026-09-01', DATE '2026-12-01','matched','${MEMBER_A}'),
-               (911,3,'email','synthetic-conc-2@example.invalid', DATE '2026-09-01', DATE '2026-12-01','matched','${MEMBER_A}')`);
+        VALUES (910,3,'email','synthetic-conc-1@example.invalid', current_date - 30, current_date + 60,'matched','${MEMBER_A}'),
+               (911,3,'email','synthetic-conc-2@example.invalid', current_date - 30, current_date + 60,'matched','${MEMBER_A}')`);
       const before = Number(psql(db,
         `SELECT count(*) FROM public.entitlements WHERE user_id='${MEMBER_A}' AND revoked_at IS NULL`));
 

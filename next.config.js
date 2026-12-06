@@ -53,7 +53,7 @@ const nextConfig = {
               "base-uri 'self'",
               "form-action 'self'",
               "frame-ancestors 'self'",
-              `frame-src 'self' ${fxDashboardOrigin}`,
+              `frame-src 'self' https://www.instagram.com ${fxDashboardOrigin}`,
               "object-src 'none'",
               "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
               "style-src 'self' 'unsafe-inline'",

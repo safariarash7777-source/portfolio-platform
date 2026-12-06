@@ -1,0 +1,14 @@
+[Unit]
+Description=Render public Telegram post covers on the Hermes host
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /usr/local/lib/portfolio-telegram-covers/render.sh
+StateDirectory=portfolio-telegram-covers
+StateDirectoryMode=0750
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+TimeoutStartSec=60

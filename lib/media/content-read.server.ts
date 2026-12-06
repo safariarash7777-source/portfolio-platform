@@ -5,7 +5,7 @@ import { isKind, isPlatform, type ContentItem } from "../content-hub";
 
 interface ContentReadResult { data: ContentItem[] | null; error: unknown }
 type LegacyRead = (signal: AbortSignal) => PromiseLike<ContentReadResult>;
-interface ContentReadOptions { environment?: Readonly<Record<string, string | undefined>>; contentId?: string }
+interface ContentReadOptions { environment?: Readonly<Record<string, string | undefined>>; contentId?: string; source?: "instagram" }
 const projection = "id,platform,kind,content_url,title,description,published_at,created_at";
 
 function contentRows(value: unknown): ContentItem[] | null {
@@ -56,6 +56,7 @@ export async function readMediaContent(legacyRead: LegacyRead, options?: Content
       select: projection, deleted_at: "is.null", published_at: "not.is.null",
       order: "published_at.desc", limit: options?.contentId ? "1" : "60",
     });
+    if (options?.source === "instagram") query.set("platform", "eq.instagram");
     if (options?.contentId) query.set("id", `eq.${options.contentId}`);
     const response = await fetch(`${selected.url}/rest/v1/content_hub?${query}`, {
       method: "GET", headers: { apikey: selected.anon, Authorization: `Bearer ${selected.anon}` },
