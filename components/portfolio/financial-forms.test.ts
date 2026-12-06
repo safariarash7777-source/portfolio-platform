@@ -34,7 +34,7 @@ test("holdings preview excludes duplicate keys and still values unrelated assets
     history: [], activePositions: [asset, { ...asset, positionKey: "silver", manualLabel: "نقرهٔ ساختگی", ownershipPct: 100, declaredValue: 6500 }],
     rows: [], gaps: [], definitive: false, notes: [], totalValue: null, showComparison: false, showImport: false,
   });
-  const changeField = (tag: string, match: (props: Record<string, unknown>) => boolean, value: string) => {
+  const changeField = (tag: "input" | "select", match: (props: Record<string, unknown>) => boolean, value: string) => {
     const field = ui.find(tag, element => match(element.props));
     (field.props.onChange as (event: { target: { value: string } }) => void)({ target: { value } });
     ui.render();
