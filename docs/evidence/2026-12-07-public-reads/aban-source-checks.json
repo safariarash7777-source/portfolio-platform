@@ -1,0 +1,1341 @@
+{
+  "scope": {
+    "selectedMonth": "1405-08",
+    "priorMonth": "1404-08",
+    "minGrowthPct": 40,
+    "priorLedger": "docs/evidence/2026-12-06-public-reads/aban-fixed-cohort.json",
+    "priorFileSha256": "e18d9c049196d27bc1de33379eb1f7e2e7c63c8a85588d3a8c7fc658d65f1eb7",
+    "fixedRosterSha256": "a64b80f1096e1cb1618ab7bdc1c1fccd80095f1fbd53ee7edad284472b665842",
+    "fixedLedgerCsv": "aban-fixed-cohort.csv",
+    "csvSha256": "ed57fa2f5106e7be7544bf006843454fc5c90b1fa12559f15e153efd7ba6f18f"
+  },
+  "sources": {
+    "board": {
+      "url": "https://arashsafari.org/api/screener/monthly-sales?period=1405-08&minGrowth=40&universe=board",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-07T21:50:40.789Z",
+      "requestId": "fra1::iad1::2g96w-1796680236526-e1f3347cb74a",
+      "readState": "fresh",
+      "sha256": "08c9480ac4a4dbd5e5dc49bff4c812d90e3e94f713df29913eefbe0c70ed1a9f",
+      "coverage": {
+        "universe": 772,
+        "eligible": 480,
+        "calculable": 177,
+        "passed": 155,
+        "excluded": {
+          "الگوی گزارش ناشر مبلغ فروش محصول نیست": 231,
+          "دورهٔ انتخابی: اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است": 91,
+          "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست": 85,
+          "شمول ناشر در گزارش فروش محصول مشخص نیست": 61,
+          "ماه هم‌دورهٔ سال قبل: نسخهٔ معتبر گزارش قابل تشخیص نیست": 1,
+          "ماه هم‌دورهٔ سال قبل: گزارش ماه موجود نیست": 96,
+          "دورهٔ انتخابی: دوره یا هویت گزارش همخوان نیست": 1,
+          "دورهٔ انتخابی: گزارش ماه موجود نیست": 28,
+          "فروش ماه هم‌دورهٔ سال قبل صفر است": 1
+        },
+        "universeSource": "نمادهای سهام در آخرین تابلوی ذخیره‌شده؛ شمول فروش با سند فروش محصول یا صنعت تولیدی و معدنی تعیین می‌شود.",
+        "rosterUpdatedAt": "2026-12-07T21:47:08.882Z",
+        "outsideRoster": 260
+      }
+    },
+    "reported-outside": {
+      "url": "https://arashsafari.org/api/screener/monthly-sales?period=1405-08&minGrowth=40&universe=reported-outside",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-07T21:50:42.913Z",
+      "requestId": "fra1::iad1::9vfth-1796680241716-0b69cbb7c1ae",
+      "readState": "fresh",
+      "sha256": "732486a9b1b00e72801db329f2cc53b54efc1f32b23175ad9a1e8a035d0734e3",
+      "coverage": {
+        "universe": 260,
+        "eligible": 45,
+        "calculable": 14,
+        "passed": 9,
+        "excluded": {
+          "دورهٔ انتخابی: دوره یا هویت گزارش همخوان نیست": 1,
+          "الگوی گزارش ناشر مبلغ فروش محصول نیست": 21,
+          "ماه هم‌دورهٔ سال قبل: گزارش ماه موجود نیست": 22,
+          "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست": 3,
+          "شمول ناشر در گزارش فروش محصول مشخص نیست": 194,
+          "دورهٔ انتخابی: اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است": 5
+        },
+        "universeSource": "ناشران دارای گزارش یا اطلاعیهٔ ماهانهٔ ذخیره‌شده برای دورهٔ انتخابی که در آخرین تابلوی سهام دیده نشدند. وضعیت پذیرش این ناشران در بورس یا فرابورس نامشخص است.",
+        "rosterUpdatedAt": "2026-12-07T21:47:08.882Z",
+        "outsideRoster": 260
+      }
+    }
+  },
+  "fixedTransitions": {
+    "still_excluded": 298,
+    "passed": 155,
+    "still_calculable": 176,
+    "absent": 1,
+    "recovered": 3
+  },
+  "excludedByReason": {
+    "ماه هم‌دورهٔ سال قبل: گزارش ماه موجود نیست": 96,
+    "دورهٔ انتخابی: اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است": 88,
+    "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست": 83,
+    "غایب از هر دو جامعهٔ کنونی": 1,
+    "دورهٔ انتخابی: گزارش ماه موجود نیست": 28,
+    "ماه هم‌دورهٔ سال قبل: نسخهٔ معتبر گزارش قابل تشخیص نیست": 1,
+    "فروش ماه هم‌دورهٔ سال قبل صفر است": 1,
+    "دورهٔ انتخابی: دوره یا هویت گزارش همخوان نیست": 1
+  },
+  "membershipChanges": [
+    [
+      "ارفعح",
+      "board",
+      "absent"
+    ],
+    [
+      "بکهنوج",
+      "board",
+      "reported-outside"
+    ],
+    [
+      "خفنر",
+      "reported-outside",
+      "board"
+    ],
+    [
+      "خودرو",
+      "board",
+      "reported-outside"
+    ],
+    [
+      "غگرجی",
+      "board",
+      "reported-outside"
+    ],
+    [
+      "فاسمین",
+      "board",
+      "reported-outside"
+    ],
+    [
+      "وملی",
+      "reported-outside",
+      "board"
+    ]
+  ],
+  "materialRowChanges": [
+    {
+      "symbol": "ارفعح",
+      "transition": "absent",
+      "beforeReason": "دورهٔ انتخابی: گزارش ماه موجود نیست",
+      "afterReason": "غایب از هر دو جامعهٔ کنونی",
+      "beforeGrowth": null,
+      "afterGrowth": null,
+      "before": [
+        null,
+        null
+      ],
+      "after": [
+        null,
+        null
+      ]
+    },
+    {
+      "symbol": "خکار",
+      "transition": "recovered",
+      "beforeReason": "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست",
+      "afterReason": null,
+      "beforeGrowth": null,
+      "afterGrowth": 67.70028105251727,
+      "before": [
+        {
+          "period": "1405-08",
+          "amount": 1683253,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=HQQQaQQQbq7lVQQQaQQQWnPhYU1SPoevuw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "1405/09/03",
+          "capturedAt": "2026-11-24T12:42:39.729332+00:00",
+          "amendment": false,
+          "reportId": 16835
+        },
+        null
+      ],
+      "after": [
+        {
+          "period": "1405-08",
+          "amount": 1683253,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=HQQQaQQQbq7lVQQQaQQQWnPhYU1SPoevuw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "1405/09/03",
+          "capturedAt": "2026-11-24T12:42:39.729332+00:00",
+          "amendment": false,
+          "reportId": 16835
+        },
+        {
+          "period": "1404-08",
+          "amount": 1003727,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=EF4uuv4ZuzAWnSAXMHQQQaQQQqIw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "۱۴۰۴/۱۰/۰۶",
+          "capturedAt": "2026-12-07T07:53:03.500844+00:00",
+          "amendment": true,
+          "reportId": 22865
+        }
+      ]
+    },
+    {
+      "symbol": "غالبر",
+      "transition": "still_excluded",
+      "beforeReason": "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست",
+      "afterReason": "دورهٔ انتخابی: اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است",
+      "beforeGrowth": null,
+      "afterGrowth": null,
+      "before": [
+        {
+          "period": "1405-08",
+          "amount": 407398,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=FrHlLavLpPel6SAHPev9Zg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "۱۴۰۵/۰۹/۰۷",
+          "capturedAt": "2026-11-29T22:47:24.766936+00:00",
+          "amendment": false,
+          "reportId": 18272
+        },
+        null
+      ],
+      "after": [
+        null,
+        null
+      ]
+    },
+    {
+      "symbol": "نخریس",
+      "transition": "still_excluded",
+      "beforeReason": "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست",
+      "afterReason": "دورهٔ انتخابی: اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است",
+      "beforeGrowth": null,
+      "afterGrowth": null,
+      "before": [
+        {
+          "period": "1405-08",
+          "amount": 2557358,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=V1PrZoPXOOObOOOX94I3YBh7hjCA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "1405/09/05",
+          "capturedAt": "2026-11-26T18:08:41.108071+00:00",
+          "amendment": false,
+          "reportId": 17984
+        },
+        null
+      ],
+      "after": [
+        null,
+        null
+      ]
+    },
+    {
+      "symbol": "وملی",
+      "transition": "still_excluded",
+      "beforeReason": "شمول ناشر در گزارش فروش محصول مشخص نیست",
+      "afterReason": "دورهٔ انتخابی: اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است",
+      "beforeGrowth": null,
+      "afterGrowth": null,
+      "before": [
+        null,
+        null
+      ],
+      "after": [
+        null,
+        null
+      ]
+    },
+    {
+      "symbol": "چدن",
+      "transition": "still_excluded",
+      "beforeReason": "دورهٔ انتخابی: اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است",
+      "afterReason": "دورهٔ انتخابی: اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است",
+      "beforeGrowth": null,
+      "afterGrowth": null,
+      "before": [
+        null,
+        null
+      ],
+      "after": [
+        null,
+        {
+          "period": "1404-08",
+          "amount": 2428903,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=GwsVRCkUqmApmoplmkIBHA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "۱۴۰۴/۰۹/۰۸",
+          "capturedAt": "2026-12-07T08:22:25.454801+00:00",
+          "amendment": false,
+          "reportId": 22891
+        }
+      ]
+    },
+    {
+      "symbol": "کلوند",
+      "transition": "recovered",
+      "beforeReason": "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست",
+      "afterReason": null,
+      "beforeGrowth": null,
+      "afterGrowth": 83.14853026909269,
+      "before": [
+        {
+          "period": "1405-08",
+          "amount": 3820156,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=MCK3M5MtTyfrqjutWUQQQaQQQcoQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "1405/09/05 16:01:43",
+          "capturedAt": "2026-11-26T18:57:25.165639+00:00",
+          "amendment": false,
+          "reportId": 18031
+        },
+        null
+      ],
+      "after": [
+        {
+          "period": "1405-08",
+          "amount": 3820156,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=MCK3M5MtTyfrqjutWUQQQaQQQcoQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "1405/09/05 16:01:43",
+          "capturedAt": "2026-11-26T18:57:25.165639+00:00",
+          "amendment": false,
+          "reportId": 18031
+        },
+        {
+          "period": "1404-08",
+          "amount": 2085824,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=sb8fC0LSQAtPMWNYSc0hzQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "۱۴۰۴/۰۹/۰۵",
+          "capturedAt": "2026-12-07T06:28:25.834976+00:00",
+          "amendment": false,
+          "reportId": 22844
+        }
+      ]
+    },
+    {
+      "symbol": "کگهر",
+      "transition": "recovered",
+      "beforeReason": "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست",
+      "afterReason": null,
+      "beforeGrowth": null,
+      "afterGrowth": 151.77408968499702,
+      "before": [
+        {
+          "period": "1405-08",
+          "amount": 185767315,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=dAP0PXP7MXHZ4CLm93Rx8A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "۱۴۰۵/۰۹/۰۷",
+          "capturedAt": "2026-11-30T03:32:24.691473+00:00",
+          "amendment": false,
+          "reportId": 18341
+        },
+        null
+      ],
+      "after": [
+        {
+          "period": "1405-08",
+          "amount": 185767315,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=dAP0PXP7MXHZ4CLm93Rx8A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "۱۴۰۵/۰۹/۰۷",
+          "capturedAt": "2026-11-30T03:32:24.691473+00:00",
+          "amendment": false,
+          "reportId": 18341
+        },
+        {
+          "period": "1404-08",
+          "amount": 73783333,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=2SErsIvhwJuQQ0ZT52pTrA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "۱۴۰۴/۰۹/۰۸",
+          "capturedAt": "2026-12-07T07:23:27.09299+00:00",
+          "amendment": false,
+          "reportId": 22854
+        }
+      ]
+    }
+  ],
+  "publishedNotices": {
+    "نخریس": {
+      "read": {
+        "url": "https://arashsafari.org/api/codal-list?symbol=%D9%86%D8%AE%D8%B1%DB%8C%D8%B3",
+        "startedAt": "2026-12-07T21:52:40.900657+00:00",
+        "httpStatus": 200,
+        "sha256": "f48fa60da4e9c8a8f722a35da9485aee007969a787a9276bd18bc51d4e0ae413",
+        "type": "application/json",
+        "responseBytes": 5142,
+        "requestId": "fra1::iad1::qb9ts-1796680361213-b7ea3ea27fa9",
+        "finalUrl": "https://arashsafari.org/api/codal-list?symbol=%D9%86%D8%AE%D8%B1%DB%8C%D8%B3",
+        "elapsedSeconds": 1.202
+      },
+      "matchingMonthNotices": [
+        {
+          "title": "گزارش فعالیت ماهانه دوره 1 ماهه منتهی به  1405/08/30(اصلاحیه)",
+          "kind": "ن-30",
+          "date": "1405/09/16",
+          "time": "13:41:23",
+          "dateKind": "sent",
+          "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=qWNkBZNlfvDcQQQaQQQQsPjAfO2A%3d%3d&rt=0&let=58&ct=0&ft=-1"
+        },
+        {
+          "title": "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به  ۱۴۰۵/۰۸/۳۰",
+          "kind": "ن-۳۰",
+          "date": "1405/09/05",
+          "time": "07:53:45",
+          "dateKind": "sent",
+          "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=V1PrZoPXOOObOOOX94I3YBh7hjCA%3d%3d&rt=0&let=58&ct=0&ft=-1"
+        }
+      ]
+    },
+    "غالبر": {
+      "read": {
+        "url": "https://arashsafari.org/api/codal-list?symbol=%D8%BA%D8%A7%D9%84%D8%A8%D8%B1",
+        "startedAt": "2026-12-07T21:52:42.112246+00:00",
+        "httpStatus": 200,
+        "sha256": "408153191c919092f626ad5f07fde66698be9c9c9a0ee79c84c8eda6d89a6e6d",
+        "type": "application/json",
+        "responseBytes": 10433,
+        "requestId": "fra1::iad1::9htxr-1796680362516-c4533d9f959b",
+        "finalUrl": "https://arashsafari.org/api/codal-list?symbol=%D8%BA%D8%A7%D9%84%D8%A8%D8%B1",
+        "elapsedSeconds": 0.817
+      },
+      "matchingMonthNotices": [
+        {
+          "title": "گزارش فعالیت ماهانه دوره 1 ماهه منتهی به  1405/08/30(اصلاحیه)",
+          "kind": "ن-30",
+          "date": "1405/09/16",
+          "time": "14:46:47",
+          "dateKind": "sent",
+          "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=yUUbcLLCV5OOObOOOiZCw16sMKiQ%3d%3d&rt=0&let=58&ct=0&ft=-1"
+        },
+        {
+          "title": "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به  ۱۴۰۵/۰۸/۳۰",
+          "kind": "ن-۳۰",
+          "date": "۱۴۰۵/۰۹/۰۷",
+          "time": "۱۷:۵۷:۱۴",
+          "dateKind": "sent",
+          "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=FrHlLavLpPel6SAHPev9Zg%3d%3d&rt=0&let=58&ct=0&ft=-1"
+        }
+      ]
+    },
+    "وملی": {
+      "read": {
+        "url": "https://arashsafari.org/api/codal-list?symbol=%D9%88%D9%85%D9%84%DB%8C",
+        "startedAt": "2026-12-07T21:52:42.936074+00:00",
+        "httpStatus": 200,
+        "sha256": "67bb86264cb6bb2d7ea3138d16ee5eec607b09303e7090d5354ccb5fb7c25a9f",
+        "type": "application/json",
+        "responseBytes": 4315,
+        "requestId": "fra1::iad1::m5bqj-1796680363220-a1878731e475",
+        "finalUrl": "https://arashsafari.org/api/codal-list?symbol=%D9%88%D9%85%D9%84%DB%8C",
+        "elapsedSeconds": 0.702
+      },
+      "matchingMonthNotices": [
+        {
+          "title": "گزارش فعالیت ماهانه دوره 1 ماهه منتهی به  1405/08/30",
+          "kind": "ن-31",
+          "date": "1405/09/10",
+          "time": "12:27:42",
+          "dateKind": "sent",
+          "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=dMZL19eNFLdEIoFTNHxcBw%3d%3d&rt=2&let=8&ct=0&ft=-1"
+        }
+      ]
+    },
+    "فرود": {
+      "read": {
+        "url": "https://arashsafari.org/api/codal-list?symbol=%D9%81%D8%B1%D9%88%D8%AF",
+        "startedAt": "2026-12-07T21:52:44.385933+00:00",
+        "httpStatus": 200,
+        "sha256": "f0aa7a74c34a7b27b11ec8a2a2ca33edd2a7bc2c1d0794db059c1f52c65abfa9",
+        "type": "application/json",
+        "responseBytes": 4940,
+        "requestId": "fra1::iad1::dfjgv-1796680364699-d1ae7e279c0a",
+        "finalUrl": "https://arashsafari.org/api/codal-list?symbol=%D9%81%D8%B1%D9%88%D8%AF",
+        "elapsedSeconds": 0.726
+      },
+      "matchingMonthNotices": [
+        {
+          "title": "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به  ۱۴۰۵/۰۸/۳۰",
+          "kind": "ن-۳۰",
+          "date": "1405/09/04",
+          "time": "16:48:31",
+          "dateKind": "sent",
+          "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=ohBUeNAbKOOObOOOHManqXU6WJJA%3d%3d&rt=0&let=58&ct=0&ft=-1"
+        }
+      ]
+    },
+    "خکار": {
+      "read": {
+        "url": "https://arashsafari.org/api/codal-list?symbol=%D8%AE%DA%A9%D8%A7%D8%B1",
+        "startedAt": "2026-12-07T21:52:43.644618+00:00",
+        "httpStatus": 200,
+        "sha256": "8487f8aba590152f3ef4041cfbf214e626c5353bc4dd195026a5c8f244157650",
+        "type": "application/json",
+        "responseBytes": 5724,
+        "requestId": "fra1::iad1::bv8tg-1796680363952-8be57982c319",
+        "finalUrl": "https://arashsafari.org/api/codal-list?symbol=%D8%AE%DA%A9%D8%A7%D8%B1",
+        "elapsedSeconds": 0.728
+      },
+      "matchingMonthNotices": [
+        {
+          "title": "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به  ۱۴۰۵/۰۸/۳۰",
+          "kind": "ن-۳۰",
+          "date": "1405/09/03",
+          "time": "16:07:31",
+          "dateKind": "sent",
+          "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=HQQQaQQQbq7lVQQQaQQQWnPhYU1SPoevuw%3d%3d&rt=0&let=58&ct=0&ft=-1"
+        }
+      ]
+    }
+  },
+  "dossiers": {
+    "خکار": {
+      "response": {
+        "url": "https://arashsafari.org/symbol/%D8%AE%DA%A9%D8%A7%D8%B1?period=1405-08",
+        "startedAt": "2026-12-07T21:51:22.373457+00:00",
+        "httpStatus": 200,
+        "sha256": "f15f59053430de2b78d120db29d4c4ee730ed86a6b4ec895fdede668323a0953",
+        "type": "text/html; charset=utf-8",
+        "responseBytes": 364037,
+        "requestId": "fra1::iad1::8h9gc-1796680282823-1468d5ed6c63",
+        "finalUrl": "https://arashsafari.org/symbol/%D8%AE%DA%A9%D8%A7%D8%B1?period=1405-08",
+        "elapsedSeconds": 2.392
+      },
+      "visibleSales": "فروش · ۱۴۰۵-۰۸ ۱٬۶۸۳٬۲۵۳ میلیون ریال فروش تجمعی از ابتدای سال مالی ۹٬۳۸۶٬۸۵۳ میلیون ریال · طبق گزارش ۱۴۰۵-۰۸-۳۰ نسبت به ماه قبل ۰٫۱٪ افت ۱۴۰۵-۰۷ · ۱٬۶۸۴٬۱۳۱ میلیون ریال نسبت به شش ماه قبل ۹۰٫۹٪ رشد ۱۴۰۵-۰۲ · ۸۸۱٬۵۶۰ میلیون ریال نسبت به ماه مشابه پارسال ۶۷٫۷٪ رشد ۱۴۰۴-۰۸ · ۱٬۰۰۳٬۷۲۷ میلیون ریال",
+      "visibleMarginPeriod": "حاشیه‌های سود (ناخالص / عملیاتی / خالص) گزارش دورهٔ ۶ماههٔ منتهی به ۱۴۰۵/۰۶/۳۱ · دادهٔ مقایسه‌ای دورهٔ مشابه سال قبل موجود نیست",
+      "reportPairs": [
+        {
+          "screen": {
+            "period": "1405-08",
+            "amount": 1683253,
+            "unit": "میلیون ریال",
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=HQQQaQQQbq7lVQQQaQQQWnPhYU1SPoevuw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "publishedAt": "1405/09/03",
+            "capturedAt": "2026-11-24T12:42:39.729332+00:00",
+            "amendment": false,
+            "reportId": 16835
+          },
+          "dossierRecord": {
+            "id": 16835,
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=HQQQaQQQbq7lVQQQaQQQWnPhYU1SPoevuw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "storedPeriodEnd": "2026-11-21",
+            "financialPeriodEnd": "1405-08-30",
+            "publishedAt": null,
+            "publishedDateRaw": "1405/09/03",
+            "publishedTimeRaw": null,
+            "publishedAtUtc": null,
+            "publicationUtcConfidence": "unknown",
+            "capturedAtRaw": "2026-11-24T12:42:39.729332+00:00",
+            "capturedAt": "2026-11-24T12:42:39.729Z",
+            "parserVersion": 2,
+            "parserVersionSource": "raw",
+            "amendment": false
+          },
+          "declaredUnit": "میلیون ریال",
+          "unitBasis": "header+arithmetic",
+          "sourceWitness": {
+            "reportId": 16835,
+            "symbol": "خکار",
+            "periodEnd": "1405-08-30",
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=HQQQaQQQbq7lVQQQaQQQWnPhYU1SPoevuw%3d%3d&rt=0&let=58&ct=0&ft=-1#pv2",
+            "sourceRef": "https://excel.codal.ir/service/Excel/GetAll/HQQQaQQQbq7lVQQQaQQQWnPhYU1SPoevuw%3d%3d/0",
+            "parserVersion": 2,
+            "htmlSha256": "12a54d1ef1caf4e59fe21018ce4be458115045f83dbcd6294fc98941691c3738"
+          },
+          "amountInDossier": 1683253,
+          "cumulativeInDossier": 9386853,
+          "documentAnchorInPage": true
+        },
+        {
+          "screen": {
+            "period": "1404-08",
+            "amount": 1003727,
+            "unit": "میلیون ریال",
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=EF4uuv4ZuzAWnSAXMHQQQaQQQqIw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "publishedAt": "۱۴۰۴/۱۰/۰۶",
+            "capturedAt": "2026-12-07T07:53:03.500844+00:00",
+            "amendment": true,
+            "reportId": 22865
+          },
+          "dossierRecord": {
+            "id": 22865,
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=EF4uuv4ZuzAWnSAXMHQQQaQQQqIw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "storedPeriodEnd": "2025-11-21",
+            "financialPeriodEnd": "1404-08-30",
+            "publishedAt": null,
+            "publishedDateRaw": "۱۴۰۴/۱۰/۰۶",
+            "publishedTimeRaw": null,
+            "publishedAtUtc": null,
+            "publicationUtcConfidence": "unknown",
+            "capturedAtRaw": "2026-12-07T07:53:03.500844+00:00",
+            "capturedAt": "2026-12-07T07:53:03.500Z",
+            "parserVersion": 3,
+            "parserVersionSource": "raw",
+            "amendment": true
+          },
+          "declaredUnit": "میلیون ریال",
+          "unitBasis": "header+arithmetic",
+          "sourceWitness": {
+            "url": "https://codal.ir/Reports/MonthlyActivity.aspx?LetterSerial=EF4uuv4ZuzAWnSAXMHQQQaQQQqIw%3d%3d",
+            "sha256": "35c91ef051501cc05019d1a53e842f23718b3ba4e65e8eff24532f7242aac516",
+            "sheet_code": 1000000,
+            "table_code": 1197,
+            "tracing_no": 1464900
+          },
+          "amountInDossier": 1003727,
+          "cumulativeInDossier": 6852116,
+          "documentAnchorInPage": true
+        }
+      ],
+      "statement": {
+        "periodEnd": "1405-06-31",
+        "months": 6,
+        "unit": "میلیون ریال",
+        "audited": false,
+        "scope": "standalone",
+        "income": {
+          "cogs": 3640670,
+          "revenue": 5968522,
+          "net_profit": 3818651,
+          "gross_profit": 2327852,
+          "operating_profit": 4111090
+        },
+        "incomeSource": {
+          "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=9UhyfR0OOObOOOs485DytOOObOOOUhbZCA%3d%3d&rt=0&let=6&ct=0&ft=-1",
+          "sha256": "361b75a3ff9cc1bc764479c7f3c8352b0869e1d22c199b49000433a275adf504",
+          "sheetCode": 1,
+          "tableCode": 904
+        },
+        "calculatedMarginPercent": {
+          "gross_profit": 39.0022,
+          "operating_profit": 68.8795,
+          "net_profit": 63.9798
+        },
+        "method": "100 * profit / statement revenue. Figures recomputed from server-rendered dossier data, not a chart tooltip."
+      }
+    },
+    "کگهر": {
+      "response": {
+        "url": "https://arashsafari.org/symbol/%DA%A9%DA%AF%D9%87%D8%B1?period=1405-08",
+        "startedAt": "2026-12-07T21:51:22.376739+00:00",
+        "httpStatus": 200,
+        "sha256": "67da5052659f85c9822cfb2aa01f95441d27c46e79cabc17e80eb5e395821950",
+        "type": "text/html; charset=utf-8",
+        "responseBytes": 305994,
+        "requestId": "fra1::iad1::88st8-1796680282830-ce39678f9941",
+        "finalUrl": "https://arashsafari.org/symbol/%DA%A9%DA%AF%D9%87%D8%B1?period=1405-08",
+        "elapsedSeconds": 2.954
+      },
+      "visibleSales": "فروش · ۱۴۰۵-۰۸ ۱۸۵٬۷۶۷٬۳۱۵ میلیون ریال فروش تجمعی از ابتدای سال مالی ۱٬۱۶۹٬۵۸۵٬۹۹۲ میلیون ریال · طبق گزارش ۱۴۰۵-۰۸-۳۰ نسبت به ماه قبل ۴۳٫۹٪ رشد ۱۴۰۵-۰۷ · ۱۲۹٬۱۱۳٬۱۳۳ میلیون ریال نسبت به شش ماه قبل قابل محاسبه نیست ۱۴۰۵-۰۲ · مبلغ نامشخص نسبت به ماه مشابه پارسال ۱۵۱٫۸٪ رشد ۱۴۰۴-۰۸ · ۷۳٬۷۸۳٬۳۳۳ میلیون ریال",
+      "visibleMarginPeriod": "حاشیه‌های سود (ناخالص / عملیاتی / خالص) گزارش دورهٔ ۹ماههٔ منتهی به ۱۴۰۵/۰۶/۳۱ · دادهٔ مقایسه‌ای دورهٔ مشابه سال قبل موجود نیست",
+      "reportPairs": [
+        {
+          "screen": {
+            "period": "1405-08",
+            "amount": 185767315,
+            "unit": "میلیون ریال",
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=dAP0PXP7MXHZ4CLm93Rx8A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "publishedAt": "۱۴۰۵/۰۹/۰۷",
+            "capturedAt": "2026-11-30T03:32:24.691473+00:00",
+            "amendment": false,
+            "reportId": 18341
+          },
+          "dossierRecord": {
+            "id": 18341,
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=dAP0PXP7MXHZ4CLm93Rx8A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "storedPeriodEnd": "2026-11-21",
+            "financialPeriodEnd": "1405-08-30",
+            "publishedAt": null,
+            "publishedDateRaw": "۱۴۰۵/۰۹/۰۷",
+            "publishedTimeRaw": null,
+            "publishedAtUtc": null,
+            "publicationUtcConfidence": "unknown",
+            "capturedAtRaw": "2026-11-30T03:32:24.691473+00:00",
+            "capturedAt": "2026-11-30T03:32:24.691Z",
+            "parserVersion": 2,
+            "parserVersionSource": "raw",
+            "amendment": false
+          },
+          "declaredUnit": "میلیون ریال",
+          "unitBasis": "header+arithmetic",
+          "sourceWitness": {
+            "reportId": 18341,
+            "symbol": "کگهر",
+            "periodEnd": "1405-08-30",
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=dAP0PXP7MXHZ4CLm93Rx8A%3d%3d&rt=0&let=58&ct=0&ft=-1#pv2",
+            "sourceRef": "https://excel.codal.ir/service/Excel/GetAll/dAP0PXP7MXHZ4CLm93Rx8A%3d%3d/0",
+            "parserVersion": 2,
+            "htmlSha256": "5b224c85e488794d3e8991ac833b40d404f11e24b394a249aefc63d77be36977"
+          },
+          "amountInDossier": 185767315,
+          "cumulativeInDossier": 1169585992,
+          "documentAnchorInPage": true
+        },
+        {
+          "screen": {
+            "period": "1404-08",
+            "amount": 73783333,
+            "unit": "میلیون ریال",
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=2SErsIvhwJuQQ0ZT52pTrA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "publishedAt": "۱۴۰۴/۰۹/۰۸",
+            "capturedAt": "2026-12-07T07:23:27.09299+00:00",
+            "amendment": false,
+            "reportId": 22854
+          },
+          "dossierRecord": {
+            "id": 22854,
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=2SErsIvhwJuQQ0ZT52pTrA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "storedPeriodEnd": "2025-11-21",
+            "financialPeriodEnd": "1404-08-30",
+            "publishedAt": null,
+            "publishedDateRaw": "۱۴۰۴/۰۹/۰۸",
+            "publishedTimeRaw": null,
+            "publishedAtUtc": null,
+            "publicationUtcConfidence": "unknown",
+            "capturedAtRaw": "2026-12-07T07:23:27.09299+00:00",
+            "capturedAt": "2026-12-07T07:23:27.092Z",
+            "parserVersion": 3,
+            "parserVersionSource": "raw",
+            "amendment": false
+          },
+          "declaredUnit": "میلیون ریال",
+          "unitBasis": "header+arithmetic",
+          "sourceWitness": {
+            "url": "https://codal.ir/Reports/MonthlyActivity.aspx?LetterSerial=2SErsIvhwJuQQ0ZT52pTrA%3d%3d",
+            "sha256": "a107b67fcfd528f0c64dd80793272298dbfbe5736decd2b342604084b7866d60",
+            "sheet_code": 1000000,
+            "table_code": 1197,
+            "tracing_no": 1439855
+          },
+          "amountInDossier": 73783333,
+          "cumulativeInDossier": 678516149,
+          "documentAnchorInPage": true
+        }
+      ],
+      "statement": {
+        "periodEnd": "1405-06-31",
+        "months": 9,
+        "unit": "میلیون ریال",
+        "audited": false,
+        "scope": "standalone",
+        "income": {
+          "cogs": 622423132,
+          "revenue": 854705544,
+          "net_profit": 198314673,
+          "gross_profit": 232282412,
+          "operating_profit": 224897478
+        },
+        "incomeSource": {
+          "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=v3u5wOOObOOOS8uWzvtnnrBIgtDg%3d%3d&rt=0&let=6&ct=0&ft=-1",
+          "sha256": "4dd3c53b689e0691d19be2d00c77662d7d425cb73591de6a9cabf822172f0a94",
+          "sheetCode": 1,
+          "tableCode": 904
+        },
+        "calculatedMarginPercent": {
+          "gross_profit": 27.1769,
+          "operating_profit": 26.3129,
+          "net_profit": 23.2027
+        },
+        "method": "100 * profit / statement revenue. Figures recomputed from server-rendered dossier data, not a chart tooltip."
+      }
+    },
+    "کلوند": {
+      "response": {
+        "url": "https://arashsafari.org/symbol/%DA%A9%D9%84%D9%88%D9%86%D8%AF?period=1405-08",
+        "startedAt": "2026-12-07T21:51:22.382115+00:00",
+        "httpStatus": 200,
+        "sha256": "b43859a6af60433ba20fc88b08b7b1f5229d8743ca0f0696686f1bd34afc03eb",
+        "type": "text/html; charset=utf-8",
+        "responseBytes": 257591,
+        "requestId": "fra1::iad1::qmvmc-1796680282830-a2a56940705b",
+        "finalUrl": "https://arashsafari.org/symbol/%DA%A9%D9%84%D9%88%D9%86%D8%AF?period=1405-08",
+        "elapsedSeconds": 3.097
+      },
+      "visibleSales": "فروش · ۱۴۰۵-۰۸ ۳٬۸۲۰٬۱۵۶ میلیون ریال فروش تجمعی از ابتدای سال مالی ۲۷٬۷۵۶٬۶۶۱ میلیون ریال · طبق گزارش ۱۴۰۵-۰۸-۳۰ نسبت به ماه قبل ۹٪ افت ۱۴۰۵-۰۷ · ۴٬۱۹۹٬۰۴۳ میلیون ریال نسبت به شش ماه قبل ۱۰٪ رشد ۱۴۰۵-۰۲ · ۳٬۴۷۲٬۸۳۷ میلیون ریال نسبت به ماه مشابه پارسال ۸۳٫۱٪ رشد ۱۴۰۴-۰۸ · ۲٬۰۸۵٬۸۲۴ میلیون ریال",
+      "visibleMarginPeriod": "حاشیه‌های سود (ناخالص / عملیاتی / خالص) گزارش دورهٔ ۶ماههٔ منتهی به ۱۴۰۵/۰۶/۳۱ · دادهٔ مقایسه‌ای دورهٔ مشابه سال قبل موجود نیست",
+      "reportPairs": [
+        {
+          "screen": {
+            "period": "1405-08",
+            "amount": 3820156,
+            "unit": "میلیون ریال",
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=MCK3M5MtTyfrqjutWUQQQaQQQcoQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "publishedAt": "1405/09/05 16:01:43",
+            "capturedAt": "2026-11-26T18:57:25.165639+00:00",
+            "amendment": false,
+            "reportId": 18031
+          },
+          "dossierRecord": {
+            "id": 18031,
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=MCK3M5MtTyfrqjutWUQQQaQQQcoQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "storedPeriodEnd": "2026-11-21",
+            "financialPeriodEnd": "1405-08-30",
+            "publishedAt": "1405/09/05 16:01:43",
+            "publishedDateRaw": "۱۴۰۵/۰۹/۰۵",
+            "publishedTimeRaw": "۱۶:۰۱:۴۳",
+            "publishedAtUtc": null,
+            "publicationUtcConfidence": "unknown",
+            "capturedAtRaw": "2026-11-26T18:57:25.165639+00:00",
+            "capturedAt": "2026-11-26T18:57:25.165Z",
+            "parserVersion": 2,
+            "parserVersionSource": "raw",
+            "amendment": false
+          },
+          "declaredUnit": "میلیون ریال",
+          "unitBasis": "header+arithmetic",
+          "sourceWitness": {
+            "reportId": 18031,
+            "symbol": "کلوند",
+            "periodEnd": "1405-08-30",
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=MCK3M5MtTyfrqjutWUQQQaQQQcoQ%3d%3d&rt=0&let=58&ct=0&ft=-1#pv2",
+            "sourceRef": "https://excel.codal.ir/service/Excel/GetAll/MCK3M5MtTyfrqjutWUQQQaQQQcoQ%3d%3d/0",
+            "parserVersion": 2,
+            "htmlSha256": "76327f843b43890665792aa33efbd30e60b4d021f9b4eed1e3a0d62f9ce3a725"
+          },
+          "amountInDossier": 3820156,
+          "cumulativeInDossier": 27756661,
+          "documentAnchorInPage": true
+        },
+        {
+          "screen": {
+            "period": "1404-08",
+            "amount": 2085824,
+            "unit": "میلیون ریال",
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=sb8fC0LSQAtPMWNYSc0hzQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "publishedAt": "۱۴۰۴/۰۹/۰۵",
+            "capturedAt": "2026-12-07T06:28:25.834976+00:00",
+            "amendment": false,
+            "reportId": 22844
+          },
+          "dossierRecord": {
+            "id": 22844,
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=sb8fC0LSQAtPMWNYSc0hzQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "storedPeriodEnd": "2025-11-21",
+            "financialPeriodEnd": "1404-08-30",
+            "publishedAt": null,
+            "publishedDateRaw": "۱۴۰۴/۰۹/۰۵",
+            "publishedTimeRaw": null,
+            "publishedAtUtc": null,
+            "publicationUtcConfidence": "unknown",
+            "capturedAtRaw": "2026-12-07T06:28:25.834976+00:00",
+            "capturedAt": "2026-12-07T06:28:25.834Z",
+            "parserVersion": 3,
+            "parserVersionSource": "raw",
+            "amendment": false
+          },
+          "declaredUnit": "میلیون ریال",
+          "unitBasis": "header+arithmetic",
+          "sourceWitness": {
+            "url": "https://codal.ir/Reports/MonthlyActivity.aspx?LetterSerial=sb8fC0LSQAtPMWNYSc0hzQ%3d%3d",
+            "sha256": "8b88333e0ffde9111d644a988b3d3af54ea1bb3abdc30248e0ac8b0a504fa017",
+            "sheet_code": 1000000,
+            "table_code": 1197,
+            "tracing_no": 1443565
+          },
+          "amountInDossier": 2085824,
+          "cumulativeInDossier": 13382168,
+          "documentAnchorInPage": true
+        }
+      ],
+      "statement": {
+        "periodEnd": "1405-06-31",
+        "months": 6,
+        "unit": "میلیون ریال",
+        "audited": true,
+        "scope": "standalone",
+        "income": {
+          "cogs": 14183709,
+          "revenue": 20007957,
+          "net_profit": 4136660,
+          "gross_profit": 5824248,
+          "operating_profit": 5115496
+        },
+        "incomeSource": {
+          "url": "https://codal.ir/Reports/InterimStatement.aspx?LetterSerial=rjrBkQHrLHcvjX0NCqpVmA%3d%3d",
+          "sha256": "518e64a2a88a48e541548516b53abb5ccba0211d741d9517f06c624cebbf36df",
+          "sheetCode": 1,
+          "tableCode": 904
+        },
+        "calculatedMarginPercent": {
+          "gross_profit": 29.1097,
+          "operating_profit": 25.5673,
+          "net_profit": 20.6751
+        },
+        "method": "100 * profit / statement revenue. Figures recomputed from server-rendered dossier data, not a chart tooltip."
+      }
+    },
+    "نخریس": {
+      "response": {
+        "url": "https://arashsafari.org/symbol/%D9%86%D8%AE%D8%B1%DB%8C%D8%B3?period=1405-08",
+        "startedAt": "2026-12-07T21:51:24.767002+00:00",
+        "httpStatus": 200,
+        "sha256": "3d08ffd4d925c64254a968bdd03e00a7c784be7ddcc2d95a6a174da203047946",
+        "type": "text/html; charset=utf-8",
+        "responseBytes": 264388,
+        "requestId": "fra1::iad1::klx9g-1796680285078-118397fa5c81",
+        "finalUrl": "https://arashsafari.org/symbol/%D9%86%D8%AE%D8%B1%DB%8C%D8%B3?period=1405-08",
+        "elapsedSeconds": 1.866
+      },
+      "visibleSales": "فروش · ۱۴۰۵-۰۸ ۲٬۵۵۷٬۳۵۸ میلیون ریال فروش تجمعی از ابتدای سال مالی ۱۹٬۰۴۳٬۳۶۰ میلیون ریال · طبق گزارش ۱۴۰۵-۰۸-۳۰ نسبت به ماه قبل ۱۵٫۱٪ افت ۱۴۰۵-۰۷ · ۳٬۰۱۳٬۹۲۱ میلیون ریال نسبت به شش ماه قبل ۱۴٫۱٪ افت ۱۴۰۵-۰۲ · ۲٬۹۷۸٬۴۷۱ میلیون ریال نسبت به ماه مشابه پارسال قابل محاسبه نیست ۱۴۰۴-۰۸ · مبلغ نامشخص",
+      "visibleMarginPeriod": "حاشیه‌های سود (ناخالص / عملیاتی / خالص) گزارش دورهٔ ۶ماههٔ منتهی به ۱۴۰۵/۰۶/۳۱ · دادهٔ مقایسه‌ای دورهٔ مشابه سال قبل موجود نیست",
+      "reportPairs": [],
+      "statement": {
+        "periodEnd": "1405-06-31",
+        "months": 6,
+        "unit": "میلیون ریال",
+        "audited": true,
+        "scope": "standalone",
+        "income": {
+          "cogs": 8431322,
+          "revenue": 13381806,
+          "net_profit": 3002053,
+          "gross_profit": 4950484,
+          "operating_profit": 4532730
+        },
+        "incomeSource": {
+          "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=QQQaQQQY7kQQQaQQQCaAGOxyyxuDtrmFkQ%3D%3D&rt=0&let=6&ct=0&ft=-1&sheetId=1",
+          "sha256": "784e301569c214beafee322795f2bec5608a32519ea87b935537acaab44edb4e",
+          "sheetCode": 1,
+          "tableCode": 904
+        },
+        "calculatedMarginPercent": {
+          "gross_profit": 36.9941,
+          "operating_profit": 33.8723,
+          "net_profit": 22.4338
+        },
+        "method": "100 * profit / statement revenue. Figures recomputed from server-rendered dossier data, not a chart tooltip."
+      }
+    }
+  },
+  "sourceReadResults": {
+    "نخریس": {
+      "directSource": {
+        "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=VNZhYkK77DwnEaR70bjLuw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+        "startedAt": "2026-12-07T21:51:31.350606+00:00",
+        "error": "ConnectTimeout",
+        "elapsedSeconds": 6.018
+      },
+      "latestAmendment": {
+        "title": "گزارش فعالیت ماهانه دوره 1 ماهه منتهی به  1405/08/30(اصلاحیه)",
+        "kind": "ن-30",
+        "date": "1405/09/16",
+        "time": "13:41:23",
+        "dateKind": "sent",
+        "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=qWNkBZNlfvDcQQQaQQQQsPjAfO2A%3d%3d&rt=0&let=58&ct=0&ft=-1"
+      },
+      "latestAmendmentDirect": {
+        "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=qWNkBZNlfvDcQQQaQQQQsPjAfO2A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+        "startedAt": "2026-12-07T21:53:01.575341+00:00",
+        "error": "ConnectTimeout",
+        "elapsedSeconds": 6.029
+      },
+      "archiveLookup": {
+        "url": "https://archive.org/wayback/available?url=https%3A%2F%2Fcodal.ir%2FReports%2FDecision.aspx%3FLetterSerial%3DqWNkBZNlfvDcQQQaQQQQsPjAfO2A%253d%253d%26rt%3D0%26let%3D58%26ct%3D0%26ft%3D-1",
+        "startedAt": "2026-12-07T21:53:01.576711+00:00",
+        "httpStatus": 200,
+        "sha256": "03df9b52c853abbe083aa524db938b4883cfb464c8b9d42c244c09d01539f8d2",
+        "type": "application/json",
+        "responseBytes": 146,
+        "requestId": null,
+        "finalUrl": "https://archive.org/wayback/available?url=https%3A%2F%2Fcodal.ir%2FReports%2FDecision.aspx%3FLetterSerial%3DqWNkBZNlfvDcQQQaQQQQsPjAfO2A%253d%253d%26rt%3D0%26let%3D58%26ct%3D0%26ft%3D-1",
+        "elapsedSeconds": 1.294
+      },
+      "archiveIndex": {},
+      "screen": {
+        "symbol": "نخریس",
+        "industry": "منسوجات",
+        "eligible": true,
+        "reason": "دورهٔ انتخابی: اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است",
+        "current": null,
+        "previous": null,
+        "growth": null,
+        "passed": null,
+        "unitReview": [
+          {
+            "reportId": 6081,
+            "symbol": "نخریس",
+            "periodEnd": "1404-08-30",
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=VNZhYkK77DwnEaR70bjLuw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "amendment": true
+          }
+        ]
+      },
+      "historyResponse": {
+        "url": "https://arashsafari.org/api/screener/monthly-sales?period=1405-08&symbol=%D9%86%D8%AE%D8%B1%DB%8C%D8%B3",
+        "startedAt": "2026-12-07T21:53:03.942785+00:00",
+        "httpStatus": 200,
+        "sha256": "0c4db7acd7eb4c79f3b22ee3f5e18b4cc8af0010f3598d8df7851c2f766f616d",
+        "type": "application/json",
+        "responseBytes": 2860,
+        "requestId": "fra1::iad1::klx9g-1796680384249-65e8599722a4",
+        "finalUrl": "https://arashsafari.org/api/screener/monthly-sales?period=1405-08&symbol=%D9%86%D8%AE%D8%B1%DB%8C%D8%B3",
+        "elapsedSeconds": 1.413
+      },
+      "historyMonths": [
+        "1404-09",
+        "1404-10",
+        "1404-11",
+        "1404-12",
+        "1405-02",
+        "1405-03",
+        "1405-05",
+        "1405-06",
+        "1405-07"
+      ],
+      "dossierOriginal": {
+        "period": "1405-08",
+        "amount": 2557358,
+        "unit": "میلیون ریال",
+        "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=V1PrZoPXOOObOOOX94I3YBh7hjCA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+        "publishedAt": "1405/09/05",
+        "capturedAt": "2026-11-26T18:08:41.108071+00:00",
+        "amendment": false,
+        "reportId": 17984
+      }
+    },
+    "خکار": {
+      "directSource": {
+        "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=EF4uuv4ZuzAWnSAXMHQQQaQQQqIw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+        "startedAt": "2026-12-07T21:51:25.333453+00:00",
+        "error": "ConnectTimeout",
+        "elapsedSeconds": 6.016
+      }
+    },
+    "کلوند": {
+      "directSource": {
+        "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=sb8fC0LSQAtPMWNYSc0hzQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+        "startedAt": "2026-12-07T21:51:26.635638+00:00",
+        "error": "ConnectTimeout",
+        "elapsedSeconds": 6.009
+      }
+    },
+    "کگهر": {
+      "directSource": {
+        "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=2SErsIvhwJuQQ0ZT52pTrA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+        "startedAt": "2026-12-07T21:51:25.482709+00:00",
+        "error": "ConnectTimeout",
+        "elapsedSeconds": 6.012
+      }
+    },
+    "فرود": {
+      "directSource": {
+        "url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=4h4AICkEmTcCajKu5rA6pg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+        "startedAt": "2026-12-07T21:51:31.497082+00:00",
+        "error": "ConnectTimeout",
+        "elapsedSeconds": 6.014
+      },
+      "screen": {
+        "symbol": "فرود",
+        "industry": null,
+        "eligible": true,
+        "reason": "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست",
+        "current": {
+          "period": "1405-08",
+          "amount": 8073177,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=ohBUeNAbKOOObOOOHManqXU6WJJA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "1405/09/04",
+          "capturedAt": "2026-11-25T17:12:45.184139+00:00",
+          "amendment": false,
+          "reportId": 17587
+        },
+        "previous": null,
+        "growth": null,
+        "passed": null,
+        "unitReview": [
+          {
+            "reportId": 2840,
+            "symbol": "فرود",
+            "periodEnd": "1404-08-30",
+            "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=4h4AICkEmTcCajKu5rA6pg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+            "amendment": true
+          }
+        ]
+      },
+      "archiveLookup": {
+        "url": "https://archive.org/wayback/available?url=https%3A%2F%2Fcodal.ir%2FReports%2FDecision.aspx%3FLetterSerial%3D4h4AICkEmTcCajKu5rA6pg%253d%253d%26rt%3D0%26let%3D58%26ct%3D0%26ft%3D-1",
+        "startedAt": "2026-12-07T21:53:02.873952+00:00",
+        "httpStatus": 200,
+        "sha256": "394e0b7a422556c12aaaa44790aee29c7376abb1d53bc8539a1f272f91423f22",
+        "type": "application/json",
+        "responseBytes": 378,
+        "requestId": null,
+        "finalUrl": "https://archive.org/wayback/available?url=https%3A%2F%2Fcodal.ir%2FReports%2FDecision.aspx%3FLetterSerial%3D4h4AICkEmTcCajKu5rA6pg%253d%253d%26rt%3D0%26let%3D58%26ct%3D0%26ft%3D-1",
+        "elapsedSeconds": 1.065
+      },
+      "archiveIndex": {
+        "closest": {
+          "status": "200",
+          "available": true,
+          "url": "http://web.archive.org/web/20260225084736/https://www.codal.ir/Reports/Decision.aspx?LetterSerial=4h4AICkEmTcCajKu5rA6pg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "timestamp": "20260225084736"
+        }
+      },
+      "archivedBody": {
+        "url": "https://web.archive.org/web/20260225084736/https://www.codal.ir/Reports/Decision.aspx?LetterSerial=4h4AICkEmTcCajKu5rA6pg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+        "startedAt": "2026-12-07T21:53:30.254389+00:00",
+        "httpStatus": 200,
+        "sha256": "0dfcc8f50479977625f91234520003d5b743f970e16d1d32d7dd1b98e1bbb3a7",
+        "type": "text/html; charset=utf-8",
+        "responseBytes": 5081,
+        "requestId": null,
+        "finalUrl": "https://web.archive.org/web/20260225084736/https://www.codal.ir/Reports/Decision.aspx?LetterSerial=4h4AICkEmTcCajKu5rA6pg%3D%3D&rt=0&let=58&ct=0&ft=-1",
+        "elapsedSeconds": 11.507
+      },
+      "archivedTitle": "دسترسی مسدود شد",
+      "conclusion": "Archive HTTP 200 returned the publisher block page, with no report table, amount or unit."
+    }
+  },
+  "chartReadback": {
+    "1405-08": {
+      "response": {
+        "url": "https://arashsafari.org/api/screener/monthly-sales?period=1405-08&symbol=%D8%AE%DA%A9%D8%A7%D8%B1",
+        "startedAt": "2026-12-07T21:51:32.646061+00:00",
+        "httpStatus": 200,
+        "sha256": "93209da0858eea704907a9094fe56f515ef1127cf92f61f8a8309d8b504614d4",
+        "type": "application/json",
+        "responseBytes": 3477,
+        "requestId": "fra1::iad1::p5972-1796680292964-e01080192043",
+        "finalUrl": "https://arashsafari.org/api/screener/monthly-sales?period=1405-08&symbol=%D8%AE%DA%A9%D8%A7%D8%B1",
+        "elapsedSeconds": 1.465
+      },
+      "point": {
+        "period": "1405-08",
+        "amount": 1683253,
+        "unit": "میلیون ریال",
+        "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=HQQQaQQQbq7lVQQQaQQQWnPhYU1SPoevuw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+        "publishedAt": "1405/09/03",
+        "capturedAt": "2026-11-24T12:42:39.729332+00:00",
+        "amendment": false,
+        "reportId": 16835
+      }
+    },
+    "1404-08": {
+      "response": {
+        "url": "https://arashsafari.org/api/screener/monthly-sales?period=1404-08&symbol=%D8%AE%DA%A9%D8%A7%D8%B1",
+        "startedAt": "2026-12-07T21:52:38.587173+00:00",
+        "httpStatus": 200,
+        "sha256": "bc38553a856949671c42618d90340a300c3f837911169329f09235e51945f7cf",
+        "type": "application/json",
+        "responseBytes": 2569,
+        "requestId": "fra1::iad1::stj9s-1796680358911-29906e02ac25",
+        "finalUrl": "https://arashsafari.org/api/screener/monthly-sales?period=1404-08&symbol=%D8%AE%DA%A9%D8%A7%D8%B1",
+        "elapsedSeconds": 1.429
+      },
+      "point": {
+        "period": "1404-08",
+        "amount": 1003727,
+        "unit": "میلیون ریال",
+        "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=EF4uuv4ZuzAWnSAXMHQQQaQQQqIw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+        "publishedAt": "۱۴۰۴/۱۰/۰۶",
+        "capturedAt": "2026-12-07T07:53:03.500844+00:00",
+        "amendment": true,
+        "reportId": 22865
+      }
+    }
+  },
+  "market": {
+    "page": {
+      "url": "https://arashsafari.org/market",
+      "startedAt": "2026-12-07T21:52:38.585633+00:00",
+      "httpStatus": 200,
+      "sha256": "9800991423ce7606787a27eb1687728e6662f14bd1b097cdf97045d43930ed56",
+      "type": "text/html; charset=utf-8",
+      "responseBytes": 622395,
+      "requestId": "fra1::iad1::9cg22-1796680358903-2ca68e9fce0a",
+      "finalUrl": "https://arashsafari.org/market",
+      "elapsedSeconds": 9.834
+    },
+    "pluralPath": {
+      "url": "https://arashsafari.org/markets",
+      "startedAt": "2026-12-07T21:51:35.216706+00:00",
+      "httpStatus": 404,
+      "sha256": "e1f900a7263fa4a5d44751f7a671a16d289f6cfab8c15dcb72cb903b839ad50f",
+      "type": "text/html; charset=utf-8",
+      "responseBytes": 12540,
+      "requestId": "fra1::4ttq4-1796680295524-2e84dd34ce6b",
+      "finalUrl": "https://arashsafari.org/markets",
+      "elapsedSeconds": 0.59
+    },
+    "screenPage": {
+      "url": "https://arashsafari.org/market/screener?period=1405-08&minGrowth=40",
+      "startedAt": "2026-12-07T21:52:40.019982+00:00",
+      "httpStatus": 200,
+      "sha256": "a6393d5a0c6685ad70240c96f50b19a53000fb403a1f1aee53091dd329159f1f",
+      "type": "text/html; charset=utf-8",
+      "responseBytes": 43853,
+      "requestId": "fra1::iad1::9htxr-1796680360465-bcf3b8529e1b",
+      "finalUrl": "https://arashsafari.org/market/screener?period=1405-08&minGrowth=40",
+      "elapsedSeconds": 0.877
+    },
+    "rowTrends": {
+      "response": {
+        "url": "https://arashsafari.org/api/market/row-trends?symbol=%D8%AE%DA%A9%D8%A7%D8%B1&symbol=%DA%A9%DA%AF%D9%87%D8%B1",
+        "startedAt": "2026-12-07T21:51:34.113749+00:00",
+        "httpStatus": 200,
+        "sha256": "17c0e578427622959d6adbbd5c516ae9dbe026418385910e219fc157764a9911",
+        "type": "application/json",
+        "responseBytes": 938,
+        "requestId": "fra1::iad1::fgmsn-1796680294413-13813ca1f650",
+        "finalUrl": "https://arashsafari.org/api/market/row-trends?symbol=%D8%AE%DA%A9%D8%A7%D8%B1&symbol=%DA%A9%DA%AF%D9%87%D8%B1",
+        "elapsedSeconds": 1.101
+      },
+      "series": [
+        {
+          "id": "خکار",
+          "points": [
+            {
+              "date": "2026-11-22",
+              "price": 2920
+            },
+            {
+              "date": "2026-11-23",
+              "price": 2860
+            },
+            {
+              "date": "2026-11-24",
+              "price": 2890
+            },
+            {
+              "date": "2026-11-25",
+              "price": 2960
+            },
+            {
+              "date": "2026-11-28",
+              "price": 3050
+            },
+            {
+              "date": "2026-11-29",
+              "price": 3120
+            },
+            {
+              "date": "2026-11-30",
+              "price": 3060
+            },
+            {
+              "date": "2026-12-01",
+              "price": 2980
+            },
+            {
+              "date": "2026-12-02",
+              "price": 3070
+            },
+            {
+              "date": "2026-12-05",
+              "price": 3080
+            },
+            {
+              "date": "2026-12-06",
+              "price": 3100
+            },
+            {
+              "date": "2026-12-07",
+              "price": 3180
+            }
+          ]
+        },
+        {
+          "id": "کگهر",
+          "points": [
+            {
+              "date": "2026-11-22",
+              "price": 10200
+            },
+            {
+              "date": "2026-11-23",
+              "price": 10490
+            },
+            {
+              "date": "2026-11-24",
+              "price": 10800
+            },
+            {
+              "date": "2026-11-25",
+              "price": 11120
+            },
+            {
+              "date": "2026-11-28",
+              "price": 11450
+            },
+            {
+              "date": "2026-11-29",
+              "price": 11790
+            },
+            {
+              "date": "2026-11-30",
+              "price": 12100
+            },
+            {
+              "date": "2026-12-01",
+              "price": 12050
+            },
+            {
+              "date": "2026-12-02",
+              "price": 12400
+            },
+            {
+              "date": "2026-12-05",
+              "price": 12340
+            },
+            {
+              "date": "2026-12-06",
+              "price": 12430
+            },
+            {
+              "date": "2026-12-07",
+              "price": 12800
+            }
+          ]
+        }
+      ],
+      "state": "ready"
+    }
+  },
+  "queueReadback": {
+    "historicalUnitReviewFile": "aban-historical-unit-review.json",
+    "historicalCandidatesByEnd": {
+      "1404-08-30": 101
+    },
+    "method": "Document identities from unitReview of both current screen populations intersected with fixed roster. The screen expresses a single primary exclusion per symbol. Separate issuer-history candidates and observed selected-period notices may coexist. No claim about collector queue length or successful writes."
+  },
+  "selectedPointsCapturedOnDec07Utc": {
+    "board": {
+      "current": [],
+      "previous": [
+        {
+          "symbol": "کگهر",
+          "period": "1404-08",
+          "reportId": 22854,
+          "amendment": false,
+          "capturedAt": "2026-12-07T07:23:27.09299+00:00"
+        },
+        {
+          "symbol": "کلوند",
+          "period": "1404-08",
+          "reportId": 22844,
+          "amendment": false,
+          "capturedAt": "2026-12-07T06:28:25.834976+00:00"
+        },
+        {
+          "symbol": "خکار",
+          "period": "1404-08",
+          "reportId": 22865,
+          "amendment": true,
+          "capturedAt": "2026-12-07T07:53:03.500844+00:00"
+        },
+        {
+          "symbol": "چدن",
+          "period": "1404-08",
+          "reportId": 22891,
+          "amendment": false,
+          "capturedAt": "2026-12-07T08:22:25.454801+00:00"
+        }
+      ]
+    },
+    "reported-outside": {
+      "current": [],
+      "previous": []
+    }
+  }
+}

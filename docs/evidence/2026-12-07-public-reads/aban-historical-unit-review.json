@@ -1,0 +1,709 @@
+[
+  {
+    "reportId": 354,
+    "symbol": "دعبید",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=6QQQaQQQ22s1wDPNwUSdG3aKrhFg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 374,
+    "symbol": "دقاضی",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=bwDz1YNWNQQQaQQQS7fouXlyFRYw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 389,
+    "symbol": "غدانه",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=p9RxV5LXmlad2CuqDyACLA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 425,
+    "symbol": "نوری",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=dePkI60xc9BfykM6TYkLpA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 437,
+    "symbol": "دزاگرس",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=AcK6Lef0xOOObOOOMD934DUYDmVQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 451,
+    "symbol": "شسپا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=e8TKi7EDgIULxQuNitVHMw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 574,
+    "symbol": "بکابل",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=wV6HOIO141d3g79W4jTxXA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 637,
+    "symbol": "کاما",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=zW1yyw8VfxkuUvMGQvotiQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 661,
+    "symbol": "شلرد",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=AzFtYpKQQQaQQQ7aVYs8QQQaQQQtPdLMWg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 672,
+    "symbol": "بترانس",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=UJLMyzsymBIduzGmiwiJiA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 685,
+    "symbol": "تایرا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=0VwgzaSrvnitsijERWX9jQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 713,
+    "symbol": "پارس",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=fgbvDHS6u5vLexnQQQaQQQ1N9Z4w%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 825,
+    "symbol": "شنفت",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=UQ8yco67QgyEheToaM60eg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 851,
+    "symbol": "خیمن",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=ghPhQZAOOObOOOjQQQQaQQQ7slMIpVu1jA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 874,
+    "symbol": "ذرت",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=869zGmO9xIliS95ulWTlqQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 931,
+    "symbol": "کاوه",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=4Z8yWGCz3PRDPtILk6Xf0A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 959,
+    "symbol": "کچاد",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=k0HCLjB2JW7H0r9gebntnw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 985,
+    "symbol": "خراسان",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=B4aGHUHFVZMZXLFnVtDazw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 996,
+    "symbol": "غبهنوش",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=Md5aM9rxOQSgqumEuPXFog%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1016,
+    "symbol": "کساوه",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=l3OffbIZFpOOObOOOnOOObOOOP5hlHsFDw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1032,
+    "symbol": "دامین",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=ZojnIipY1RqfiMaVEpxesQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 1089,
+    "symbol": "شپاکسا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=dGPkffHOOObOOOhS9c6vlnhN4Tig%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1107,
+    "symbol": "قرن",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=BmyKHHg5pQwQzySMSQQQaQQQCpfg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1127,
+    "symbol": "خاور",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=dOMzcVHCChpevxKwqQQQaQQQuOOObOOOuQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 1150,
+    "symbol": "هرمز",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=g9r5ZLXj8Vszsmkha0fQQQaQQQiQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1182,
+    "symbol": "سخزر",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=98tsbQQQaQQQUbfxftbLNiLegdmg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1198,
+    "symbol": "شگویا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=GqcVCfgsLwTNWKArxk5MwA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1217,
+    "symbol": "شاروم",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=VOCHw3jOtgmaVWTKApSY8w%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1269,
+    "symbol": "فسبزوار",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=1LCxjN3p9TymCpaLOK9ajA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1283,
+    "symbol": "سقاین",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=9z3XpJJFVjOWRduZOOObOOOyxnUg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1308,
+    "symbol": "کسرا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=4VmvnVNZZ0kLTOITMycx4A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 1332,
+    "symbol": "کرماشا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=0cD7YBDQm4fQEvKfsLxjXQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1344,
+    "symbol": "کربن",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=hjWw00yyCKxHhbBddscRxg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1410,
+    "symbol": "دفرا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=xSJ6qawdYQxzBvDCSXh4JQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1433,
+    "symbol": "غصینو",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=1HeA5nCKGjQ4YpMb35RjQw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1455,
+    "symbol": "فباهنر",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=5J6CvpTZVCzxZQUbmVzGcA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1466,
+    "symbol": "کزغال",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=8dPeBrZIkQQQaQQQFdQQQaQQQ6pQcK4M0g%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1489,
+    "symbol": "شاوان",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=JW9zRQnexPzBDLgt7QaGdg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1502,
+    "symbol": "کگل",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=3JsY446abxPWZ1PVBsI7pQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 1618,
+    "symbol": "فولای",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=IlVKOJedcrNUz2RfpaJGCQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 1641,
+    "symbol": "عالیس",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=ROAzLFpccwwj0TwbyJOOObOOOc1A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1727,
+    "symbol": "دپارس",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=8qKXQXDaX0Lmkg1PIXFqOOObOOOA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1746,
+    "symbol": "سخوز",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=rkNE2pyf2pQQQaQQQDlIOJfxpYnA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1792,
+    "symbol": "شسینا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=5ZOQQQaQQQA8qpBNsDuLqcad4VAA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1815,
+    "symbol": "فخاس",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=VjgIKQQQaQQQNxYOOObOOO5at6o2stofvA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1893,
+    "symbol": "ناما",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=iuS9u08adyxvj63kQ8mJzA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 1942,
+    "symbol": "تکشا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=gEc6lb7tRhp4KQYp63zRng%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 2055,
+    "symbol": "غنوش",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=9bXGPB8FQQQaQQQRQiVts4nYQQQaQQQ2ow%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 2069,
+    "symbol": "پکرمان",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=UPWkVmdxHzdCDFtRcuhjTQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 2144,
+    "symbol": "کفرا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=EQ2bY2ClnExWi12YGUyQQQaQQQ6Q%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 2170,
+    "symbol": "شیراز",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=Jx9hayDlhnStXnGqDThwgw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 2183,
+    "symbol": "فروسیل",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=Ky6YVZTM1TuXMImN24m9gQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 2204,
+    "symbol": "آکو",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=RvKqRJcLVQQQaQQQqPbp37lO7Y4w%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 2235,
+    "symbol": "شکربن",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=UUpmk4kUnBC6J8fmZmDvgw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 2256,
+    "symbol": "دسینا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=otsHOOObOOO2Fx2BzeyFBxq8RlFw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 2294,
+    "symbol": "دزهراوی",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=vQ8eGa6EAxTnJEXXGBcktw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 2312,
+    "symbol": "خزر",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=DzlB7nHZNVQwSFBLEWPwkw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 2390,
+    "symbol": "بنیرو",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=gRj3F9IGABwfTAReZvHFHQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 2467,
+    "symbol": "ددانا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=OOObOOOQQQaQQQQQQaQQQ6DvmanTAmRjK3sbg99A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 2553,
+    "symbol": "غسالم",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=E2mmMMD2TdWG6tiq4wQQQaQQQcLA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 2604,
+    "symbol": "شرانل",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=CYQQQaQQQBcuYcSaNevvirixMFpQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 2646,
+    "symbol": "نان",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=SFABTvFNT0LNMWwOc19Tpg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 2692,
+    "symbol": "سنیر",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=u2wxgxHcDY8Oo5TznhlpMw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 2779,
+    "symbol": "فپنتا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=PK4LNGxt1WvQ3U4pgFfQQQaQQQsg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 2828,
+    "symbol": "دماوند",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=Yzq2xkyjSDzfzQQQaQQQ1pU7bctA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 2840,
+    "symbol": "فرود",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=4h4AICkEmTcCajKu5rA6pg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 2853,
+    "symbol": "سیلام",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=QQQaQQQw6AwrlKGiyCvmsCr4mEbg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 2910,
+    "symbol": "قتربت",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=XUy13EQQQaQQQRWeOC0EFYhjlGXw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 2948,
+    "symbol": "ددام",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=x55X5gw19CE7VofQAYgopQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 2970,
+    "symbol": "شگستر",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=YIgM85tP0HxuOGI301t4Ow%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 3020,
+    "symbol": "خدیزل",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=94RgoBSHU8LKinW5bOygKQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 3058,
+    "symbol": "شفارس",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=CRaSz7jQbi59ocQgkU8LwQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 3084,
+    "symbol": "دشیمی",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=zQYM3Vg1sJfoLyHqDsSs6w%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 3163,
+    "symbol": "فولاژ",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=Cz4CGHWGCPuWkAG9qzzLTw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 3196,
+    "symbol": "ساوه",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=bvca6yPsWwfU8yQIZNxriw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 3206,
+    "symbol": "خمحور",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=8WE8t3HCVOOObOOOqyb9lsb4KdXA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 3227,
+    "symbol": "شاملا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=86RlvvguhVWVNkx7YpV4sA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 3806,
+    "symbol": "بوعلی",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=JaXEpjgYrXnb7IbAzH5NGA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 4135,
+    "symbol": "قچار",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=hKElN7l83dPlRBviQQQaQQQPP72w%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 4148,
+    "symbol": "دابور",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=ph2CUoHXAfnDJ5fV9uyACg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 4218,
+    "symbol": "دسبحان",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=QQQaQQQ6QvN04PXuKX0BOOObOOO2k507Fg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 4672,
+    "symbol": "فنورد",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=3KzLEY1oA0WU1RzuwBidrg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 4721,
+    "symbol": "خپارس",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=MJLj9TdYP06VX6CLfztUFw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 4772,
+    "symbol": "غپینو",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=XPsJTQ9krHt5RTM9CWHmTQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 4975,
+    "symbol": "غشان",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=SygySBwhOUPQQQaQQQ1NNYrJG92w%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 5046,
+    "symbol": "شیران",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=O0fOFntcNYQa0JFdmWZliw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 5069,
+    "symbol": "کاذر",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=KAtGbDeZrSsURt5mKJmRcg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 5253,
+    "symbol": "قلرست",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=SrR3QQQaQQQXHwJVAzhEP0NobUbA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 5319,
+    "symbol": "بالبر",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=QQQaQQQHmTLsk6PmVcGkkBWBJEEA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 5418,
+    "symbol": "غشصفا",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=Ru8lH6DLJ2vfyNrwjK2oFg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 5734,
+    "symbol": "کرازی",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=OOObOOOCwj5siRdALJOILGo1cikg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 5749,
+    "symbol": "بهپاک",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=GFJEjQKh8ZtsP0gcbccfqg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 5776,
+    "symbol": "محتشم",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=7PqHZE3cGZcwE71HQlnI3A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 6042,
+    "symbol": "غالبر",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=yFajuw05u2xBbmLXklEWRQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 6064,
+    "symbol": "لبوتان",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=Yst4twr6YYoiuOOObOOOaeQQQaQQQY79YA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 6081,
+    "symbol": "نخریس",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=VNZhYkK77DwnEaR70bjLuw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 6366,
+    "symbol": "سغرب",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=qIeY8LLAgiw6OOObOOOTuFa7bT7A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 6493,
+    "symbol": "دلقما",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=WsNlROOObOOOz3i9L7eG8aOOObOOOzDD9A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 7561,
+    "symbol": "شصدف",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=4Pn3fAOx1oF8io9y0VRE2g%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  },
+  {
+    "reportId": 7926,
+    "symbol": "خنور",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=Gtx6hgbctWePua8g9ztZaA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": false
+  },
+  {
+    "reportId": 8183,
+    "symbol": "شکلر",
+    "periodEnd": "1404-08-30",
+    "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=TKxuOQyaSGsiyOg513Km7g%3d%3d&rt=0&let=58&ct=0&ft=-1",
+    "amendment": true
+  }
+]
