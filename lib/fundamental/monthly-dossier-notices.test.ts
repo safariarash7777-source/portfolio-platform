@@ -19,6 +19,7 @@ function filing(id: number, end: string, url: string, amount: number, amended = 
 }
 test("a newly announced Aban amendment withholds just the original month throughout the routed dossier, and returns after processing", async () => {
   const savedFetch = globalThis.fetch;
+  const savedClock = Date.now;
   try {
     const rows = [filing(1, period, original, 2557358), filing(2,"1405-07-30",original.replace("original","mehr"),3013921)];
     const notice = {id: 20,symbol,title:"گزارش فعالیت ماهانه دوره 1 ماهه منتهی به  1405/08/30(اصلاحیه)",link:amendment};
@@ -41,6 +42,14 @@ test("a newly announced Aban amendment withholds just the original month through
     assert.deepEqual(usable.map(r => r.period_end), ["1405-07-30"]);
     assert.equal(buildFundamentalCard(symbol,usable).latestMonth,"1405-07");
     assert.equal(buildMonthlySales(usable)?.currentMonths.filter(m => m.amount !== null).length, 1);
+    noticeUnavailable=true;
+    const later = Date.now()+61000;
+    Date.now=()=>later;
+    const interrupted=await read("test-a");
+    assert.equal(interrupted.data?.monthlyNoticeReview?.unavailable,true);
+    assert.deepEqual(interrupted.data?.n30?.data.map(r=>r.period_end), ["1405-07-30"]);
+    assert.deepEqual(interrupted.data?.monthlyNoticeReview?.periods, pending.data?.monthlyNoticeReview?.periods);
+    noticeUnavailable=false;
     rows.push(filing(3,period,amendment,2700000,true));
     const processed = await read("test-b");
     assert.equal(processed.data?.monthlyNoticeReview, undefined);
@@ -51,5 +60,5 @@ test("a newly announced Aban amendment withholds just the original month through
     assert.equal(partial.state,"partial");
     assert.equal(partial.data?.monthlyNoticeReview?.unavailable,true);
     assert.equal(partial.data?.n30?.data.length,2);
-  } finally { globalThis.fetch = savedFetch; }
+  } finally { globalThis.fetch = savedFetch; Date.now = savedClock; }
 });
