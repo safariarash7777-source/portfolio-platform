@@ -271,5 +271,34 @@
       "fundsWithTimeAndNoDate": 353,
       "optionsWithTimeAndNoDate": 1799
     }
+  },
+  "marketCrossCheck": {
+    "readAtUtc": "2026-12-07T22:14:00Z",
+    "requestId": "fra1::iad1::trzr4-1796681637545-8453f05c8b0b",
+    "source": "supabase",
+    "funds": 353,
+    "fundsWithNavDateAndTime": 268,
+    "fundsWithBubble": 0,
+    "stockSourceDates": 0,
+    "optionSourceDates": 0,
+    "sourceDateAndTime": {
+      "gold": 9,
+      "currency": 28,
+      "crypto": 19
+    },
+    "globalCommodityUnixTimes": 14,
+    "ime": {
+      "page": "https://arashsafari.org/market/ime",
+      "status": 200,
+      "requestId": "fra1::iad1::pphhs-1796681656360-87fffc4ff938",
+      "certificateTradingDay": "1405-09-12",
+      "certificateRows": 13,
+      "example": {
+        "symbol": "GoldBar",
+        "lastToman": 3516000
+      },
+      "physicalTradingDay": "1405-09-15",
+      "displayLimitReached": true
+    }
   }
 }
