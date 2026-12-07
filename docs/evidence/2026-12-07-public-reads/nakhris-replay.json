@@ -1,0 +1,196 @@
+{
+  "codeSha": "7db9a7edfde4cd4d032ac70f61a26c5b5566f40b",
+  "entry": "lib/fundamental/monthly-dossier-notices.ts#reconcileDossierMonthly",
+  "symbol": "نخریس",
+  "replayedAtUtc": "2026-12-07T22:02:52.555458+00:00",
+  "sourceResponses": {
+    "dossier": {
+      "url": "https://arashsafari.org/symbol/%D9%86%D8%AE%D8%B1%DB%8C%D8%B3?period=1405-08",
+      "startedAt": "2026-12-07T21:51:24.767002+00:00",
+      "httpStatus": 200,
+      "sha256": "3d08ffd4d925c64254a968bdd03e00a7c784be7ddcc2d95a6a174da203047946",
+      "type": "text/html; charset=utf-8",
+      "responseBytes": 264388,
+      "requestId": "fra1::iad1::klx9g-1796680285078-118397fa5c81",
+      "finalUrl": "https://arashsafari.org/symbol/%D9%86%D8%AE%D8%B1%DB%8C%D8%B3?period=1405-08",
+      "elapsedSeconds": 1.866
+    },
+    "feed": {
+      "url": "https://arashsafari.org/api/codal-list?symbol=%D9%86%D8%AE%D8%B1%DB%8C%D8%B3",
+      "startedAt": "2026-12-07T21:52:40.900657+00:00",
+      "httpStatus": 200,
+      "sha256": "f48fa60da4e9c8a8f722a35da9485aee007969a787a9276bd18bc51d4e0ae413",
+      "type": "application/json",
+      "responseBytes": 5142,
+      "requestId": "fra1::iad1::qb9ts-1796680361213-b7ea3ea27fa9",
+      "finalUrl": "https://arashsafari.org/api/codal-list?symbol=%D9%86%D8%AE%D8%B1%DB%8C%D8%B3",
+      "elapsedSeconds": 1.202
+    },
+    "productionChart": {
+      "url": "https://arashsafari.org/api/screener/monthly-sales?period=1405-08&symbol=%D9%86%D8%AE%D8%B1%DB%8C%D8%B3",
+      "startedAt": "2026-12-07T21:53:03.942785+00:00",
+      "httpStatus": 200,
+      "sha256": "0c4db7acd7eb4c79f3b22ee3f5e18b4cc8af0010f3598d8df7851c2f766f616d",
+      "type": "application/json",
+      "responseBytes": 2860,
+      "requestId": "fra1::iad1::klx9g-1796680384249-65e8599722a4",
+      "finalUrl": "https://arashsafari.org/api/screener/monthly-sales?period=1405-08&symbol=%D9%86%D8%AE%D8%B1%DB%8C%D8%B3",
+      "elapsedSeconds": 1.413
+    }
+  },
+  "method": "Reconstruct the original Aban and preceding Mehr filings from the public dossier record ID, URL, parser version, stored calendar period, monthly report and public announcement title matched by exact document URL. Replay the public feed through the proposed dossier selection. Product detail omitted as selection reads only report-level fields. This is a local replay of production inputs.",
+  "input": {
+    "rows": [
+      {
+        "id": 17415,
+        "symbol": "نخریس",
+        "source_url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=0Vbe2eE1WCcYzpyKoivTRg%3d%3d&rt=0&let=58&ct=0&ft=-1#pv2",
+        "report_kind": "ن-۳۰",
+        "period_end": "2026-10-22",
+        "title": "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به  ۱۴۰۵/۰۷/۳۰(اصلاحیه)",
+        "data": {
+          "symbol": "نخریس",
+          "unit": "میلیون ریال",
+          "fiscal_year": 1405,
+          "period_end": "1405-07-30",
+          "period_total_amount": 3013921,
+          "fy_cumulative_amount": 16395727,
+          "products": [],
+          "report_kind": "ن-۳۰"
+        },
+        "raw": {
+          "period_months": 1,
+          "parser_version": 2,
+          "date_publish": "۱۴۰۵/۰۹/۰۴",
+          "time_publish": "۱۲:۳۹:۳۸"
+        }
+      },
+      {
+        "id": 17984,
+        "symbol": "نخریس",
+        "source_url": "https://codal.ir/Reports/Decision.aspx?LetterSerial=V1PrZoPXOOObOOOX94I3YBh7hjCA%3d%3d&rt=0&let=58&ct=0&ft=-1#pv2",
+        "report_kind": "ن-۳۰",
+        "period_end": "2026-11-21",
+        "title": "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به  ۱۴۰۵/۰۸/۳۰",
+        "data": {
+          "symbol": "نخریس",
+          "unit": "میلیون ریال",
+          "fiscal_year": 1405,
+          "period_end": "1405-08-30",
+          "period_total_amount": 2557358,
+          "fy_cumulative_amount": 19043360,
+          "products": [],
+          "report_kind": "ن-۳۰"
+        },
+        "raw": {
+          "period_months": 1,
+          "parser_version": 2,
+          "date_publish": "1405/09/05",
+          "time_publish": null
+        }
+      }
+    ],
+    "notices": [
+      {
+        "symbol": "نخریس",
+        "title": "گزارش فعالیت ماهانه دوره 1 ماهه منتهی به  1405/08/30(اصلاحیه)",
+        "link": "https://codal.ir/Reports/Decision.aspx?LetterSerial=qWNkBZNlfvDcQQQaQQQQsPjAfO2A%3d%3d&rt=0&let=58&ct=0&ft=-1"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به  ۱۴۰۵/۰۸/۳۰",
+        "link": "https://codal.ir/Reports/Decision.aspx?LetterSerial=V1PrZoPXOOObOOOX94I3YBh7hjCA%3d%3d&rt=0&let=58&ct=0&ft=-1"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به  ۱۴۰۵/۰۷/۳۰(اصلاحیه)",
+        "link": "https://codal.ir/Reports/Decision.aspx?LetterSerial=0Vbe2eE1WCcYzpyKoivTRg%3d%3d&rt=0&let=58&ct=0&ft=-1"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "اطلاعات و صورت‌های مالی میاندوره‌ای  دوره ۶ ماهه منتهی به  ۱۴۰۵/۰۶/۳۱ (حسابرسی شده)",
+        "link": "https://codal.ir/Reports/Decision.aspx?LetterSerial=QQQaQQQY7kQQQaQQQCaAGOxyyxuDtrmFkQ%3d%3d&rt=0&let=6&ct=0&ft=-1"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به  ۱۴۰۵/۰۶/۳۱(اصلاحیه)",
+        "link": "https://codal.ir/Reports/Decision.aspx?LetterSerial=isk1U8UxhS9X6m7cARNN1A%3d%3d&rt=0&let=58&ct=0&ft=-1"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "درخواست تکمیل مشخصات سهامداران",
+        "link": "https://codal.ir/Reports/Attachment.aspx?LetterSerial=untIi1I3I3I4TkOw1tvPRQ%3d%3d"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به  ۱۴۰۵/۰۷/۳۰",
+        "link": "https://codal.ir/Reports/Decision.aspx?LetterSerial=yuHkzFZtDFhbSEYGUyo5uA%3d%3d&rt=0&let=58&ct=0&ft=-1"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "توضیحات در خصوص اطلاعات و صورت های مالی منتشر شده",
+        "link": "https://codal.ir/Reports/Decision.aspx?LetterSerial=QQQaQQQzrAZSoJi2aJQDNFKMvmKA%3d%3d&rt=0&let=174&ct=0&ft=-1"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "اطلاعات و صورت‌های مالی میاندوره‌ای  دوره ۶ ماهه منتهی به  ۱۴۰۵/۰۶/۳۱ (حسابرسی نشده)",
+        "link": "https://codal.ir/Reports/Decision.aspx?LetterSerial=sd0UfocWvinF8tpRaN4gEQ%3d%3d&rt=0&let=6&ct=0&ft=-1"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به  ۱۴۰۵/۰۵/۳۱",
+        "link": "https://codal.ir/Reports/Decision.aspx?LetterSerial=Y0Eg1KzZh1zgpa5KfSIQKQ%3d%3d&rt=0&let=58&ct=0&ft=-1"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "آگهی ثبت افزایش سرمایه",
+        "link": "https://codal.ir/Reports/Decision.aspx?LetterSerial=sKjbClWN9tk7QQQaQQQqflKFGbdQ%3d%3d&rt=0&let=28&ct=0&ft=-1"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "آگهی ثبت تصمیمات مجمع عادی سالیانه دوره ۱۲ ماهه منتهی به  ۱۴۰۴/۱۲/۲۹",
+        "link": "https://codal.ir/Reports/Attachment.aspx?LetterSerial=CXWmCIwpyZO302akTC09ag%3d%3d"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به  ۱۴۰۵/۰۴/۳۱",
+        "link": "https://codal.ir/Reports/Decision.aspx?LetterSerial=ZNm7F1lOOObOOO719fHDmuaxhgsQ%3d%3d&rt=0&let=58&ct=0&ft=-1"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "توضیحات در خصوص اطلاعات و صورت های مالی منتشر شده",
+        "link": "https://codal.ir/Reports/Decision.aspx?LetterSerial=GvI6EkQ1Yt5IMa8kGH3Tjg%3d%3d&rt=0&let=174&ct=0&ft=-1"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "اطلاعات و صورت‌های مالی میاندوره‌ای  دوره ۳ ماهه منتهی به  ۱۴۰۵/۰۳/۳۱ (حسابرسی نشده)",
+        "link": "https://codal.ir/Reports/Decision.aspx?LetterSerial=GNpubMhP6kS8LcMScvwyDg%3d%3d&rt=0&let=6&ct=0&ft=-1"
+      },
+      {
+        "symbol": "نخریس",
+        "title": "زمانبندی پرداخت سود دوره ۱۲ ماهه منتهی به  ۱۴۰۴/۱۲/۲۹(اصلاحیه)",
+        "link": "https://codal.ir/Reports/Attachment.aspx?LetterSerial=w0Pf5SF5pWf13nsJoFknAQ%3d%3d"
+      }
+    ]
+  },
+  "result": {
+    "retained": [
+      [
+        17415,
+        "1405-07-30",
+        3013921
+      ]
+    ],
+    "review": {
+      "periods": [
+        {
+          "period": "1405-08",
+          "reason": "اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است",
+          "sources": [
+            "https://codal.ir/Reports/Decision.aspx?LetterSerial=qWNkBZNlfvDcQQQaQQQQsPjAfO2A%3d%3d&rt=0&let=58&ct=0&ft=-1"
+          ]
+        }
+      ]
+    }
+  }
+}
