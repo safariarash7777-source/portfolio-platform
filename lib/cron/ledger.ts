@@ -162,7 +162,7 @@ export async function runWithLedger<T>(args: {
   jobKey: string;
   deploymentSha: string | null;
   now?: () => number;
-  job: () => Promise<{ outcome: RunOutcome; value: T }>;
+  job: (runId: string | null) => Promise<{ outcome: RunOutcome; value: T }>;
 }): Promise<RunWithLedgerResult<T>> {
   const clock = args.now ?? (() => Date.now());
   const startedMs = clock();
@@ -178,7 +178,7 @@ export async function runWithLedger<T>(args: {
   let outcome: RunOutcome;
   let value: T;
   try {
-    const r = await args.job();
+    const r = await args.job(runId);
     outcome = r.outcome;
     value = r.value;
   } catch (e) {

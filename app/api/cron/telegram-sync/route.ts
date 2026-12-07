@@ -29,8 +29,8 @@ export async function GET(req: NextRequest) {
     store: createCronLedgerStore(tryCreateContentSyncClient(), "CONTENT_SYNC_SERVICE_ROLE_KEY"),
     jobKey: "telegram-sync",
     deploymentSha: currentDeploymentSha(),
-    job: async () => {
-      const r = await runTelegramFeedSync();
+    job: async (runId) => {
+      const r = await runTelegramFeedSync({ runId, caller: scheduledRequest ? "cron" : "telegram-runner" });
       return {
         outcome: {
           ok: r.ok,
