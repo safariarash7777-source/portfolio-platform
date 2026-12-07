@@ -10,7 +10,10 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import * as contentHub from "../content-hub";
 import { withDeadline } from "../deadline";
+import { formatJalali } from "../format";
+import { sourcePublishedAt } from "../telegram-feed";
 import type { readMediaContent } from "./content-read.server";
+import type * as instagramOfficial from "./instagram-official.server";
 
 const require = createRequire(import.meta.url);
 const origin = "https://62.60.191.24/liara-preview";
@@ -267,24 +270,80 @@ test("archive source selection is applied before the sixty-row bound", async () 
   }
 });
 
-test("the standalone Instagram archive keeps using its scoped fallback when the official read is unavailable", async () => {
-  const permalink = "https://www.instagram.com/p/Synthetic123/";
-  const calls: unknown[][] = [];
-  const archive = evaluate(compile(readFileSync(new URL("../../app/insights/instagram/page.tsx", import.meta.url), "utf8")), {
+function officialInstagram(fetcher: typeof fetch, token?: string) {
+  const module = evaluate(compile(readFileSync(new URL("./instagram-official.server.ts", import.meta.url), "utf8")), {
+    "server-only": {},
+    "../telegram-feed": { sourcePublishedAt },
+  }, { process: { env: { INSTAGRAM_MEDIA_READ_TOKEN: token } }, fetch: fetcher, URL, AbortSignal });
+  return module as unknown as typeof instagramOfficial;
+}
+
+function instagramArchive(official: typeof instagramOfficial, readPublicMedia: (...args: unknown[]) => Promise<unknown>) {
+  return evaluate(compile(readFileSync(new URL("../../app/insights/instagram/page.tsx", import.meta.url), "utf8")), {
     "react/jsx-runtime": require("react/jsx-runtime"),
     "next/link": { default: "internal-link" },
     "./instagram.module.css": { default: {} },
-    "@/lib/media/public-read.server": { readPublicMedia: async (...args: unknown[]) => {
-      calls.push(args);
-      return { items: [{ platform: "instagram", content_url: permalink, title: "Synthetic post" }] };
-    } },
-    "@/lib/media/instagram-official.server": { readOfficialInstagram: async () => null, instagramPermalink: (value: string) => value },
+    "@/lib/format": { formatJalali },
+    "@/lib/media/public-read.server": { readPublicMedia },
+    "@/lib/media/instagram-official.server": official,
   }).default as () => Promise<unknown>;
+}
+
+test("the Instagram archive preserves the verified Graph ID, source time and original link", async () => {
+  const permalink = "https://www.instagram.com/reel/SyntheticOfficial/";
+  const requests: string[] = [];
+  const official = officialInstagram(async (input, init) => {
+    assert.equal(new Headers(init?.headers).get("Authorization"), "Bearer placeholder-token");
+    const url = new URL(String(input));
+    assert.equal(url.origin, "https://graph.instagram.com");
+    assert.equal(url.searchParams.has("access_token"), false);
+    requests.push(url.pathname + url.search);
+    if (url.pathname === "/v27.0/me") return Response.json({ user_id: "123", username: "arash_safariiiiiii" });
+    return Response.json({ data: [
+      { id: "9876543210123456789", permalink, caption: "Official post", timestamp: "2026-11-21T20:29:37+0000" },
+      { id: "56", permalink, timestamp: "2026-11-21" },
+      { id: Number("9876543210123456789"), permalink, timestamp: "2026-11-20T20:29:37Z" },
+      null,
+    ] });
+  }, "placeholder-token");
+  const archive = instagramArchive(official, async () => { throw new Error("stored read must stay idle"); });
   const output = JSON.stringify(await archive());
-  assert.deepEqual(calls, [[undefined, "instagram"]]);
-  assert.match(output, /دریافت تازه از اینستاگرام در دسترس نیست/);
+  assert.deepEqual(requests, ["/v27.0/me?fields=user_id,username", "/v27.0/123/media?fields=id,permalink,caption,timestamp&limit=24"]);
+  assert.match(output, /"data-source-id":"9876543210123456789"/);
+  assert.match(output, /"dateTime":"2026-11-21T20:29:37.000Z"/);
   assert.ok(output.includes(permalink + "embed/"));
   assert.ok(output.includes(`"href":"${permalink}"`));
+  assert.doesNotMatch(output, /دریافت تازه از اینستاگرام در دسترس نیست/);
+});
+
+test("missing or failed Instagram authorization only uses the scoped stored archive", async () => {
+  const permalink = "https://www.instagram.com/p/Synthetic123/";
+  const calls: unknown[][] = [];
+  let unexpectedRequests = 0;
+  const missing = officialInstagram(async () => {
+    unexpectedRequests++;
+    throw new Error("network must stay idle");
+  });
+  const rejected = officialInstagram(async input => {
+    if (new URL(String(input)).pathname === "/v27.0/me") return Response.json({ user_id: "123", username: "arash_safariiiiiii" });
+    return new Response(null, { status: 403 });
+  }, "placeholder-token");
+  for (const official of [missing, rejected]) {
+    const archive = instagramArchive(official, async (...args: unknown[]) => {
+      calls.push(args);
+      return { items: [{
+        platform: "instagram", content_url: permalink, title: "Synthetic post", published_at: "2026-11-18T19:00:00Z",
+      }] };
+    });
+    const output = JSON.stringify(await archive());
+    assert.match(output, /دریافت تازه از اینستاگرام در دسترس نیست/);
+    assert.match(output, /"dateTime":"2026-11-18T19:00:00Z"/);
+    assert.ok(output.includes(permalink + "embed/"));
+    assert.ok(output.includes(`"href":"${permalink}"`));
+    assert.doesNotMatch(output, /data-source-id/);
+  }
+  assert.equal(unexpectedRequests, 0);
+  assert.deepEqual(calls, [[undefined, "instagram"], [undefined, "instagram"]]);
 });
 
 test("a media-only Preview pair selects only the published content projection and does not mix partial pairs", async () => {
