@@ -61,7 +61,8 @@ let cacheEpoch = 0;
 
 /** Trusted server callers/tests may supply an isolated object; no global configuration is installed. */
 export interface FundamentalReadOptions {
-  environment: Readonly<Record<string, string | undefined>>;
+  reconcileMonthlyNotices?: boolean;
+  environment?: Readonly<Record<string, string | undefined>>;
 }
 
 export interface FundamentalRead {
@@ -69,7 +70,7 @@ export interface FundamentalRead {
   state: "ready" | "partial" | "stale" | "empty" | "error";
 }
 
-function env(environment: FundamentalReadOptions["environment"]): { url: string; anon: string } | null {
+function env(environment: NonNullable<FundamentalReadOptions["environment"]>): { url: string; anon: string } | null {
   const url = environment.NEXT_PUBLIC_SUPABASE_URL;
   const anon = environment.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anon) return null;
@@ -520,25 +521,37 @@ export async function readFundamentalsFromSupabase(symbol: string, options?: Fun
     return { data: null, state: "error" };
   }
   const requestEpoch = activeBinding === binding ? cacheEpoch : null;
-  const hit = activeBinding === binding ? cache.get(symbol) : undefined;
+  const cacheKey = JSON.stringify([symbol, !!options?.reconcileMonthlyNotices]);
+  const hit = activeBinding === binding ? cache.get(cacheKey) : undefined;
   const age = hit ? Date.now() - hit.at : -1;
   if (hit && age >= 0 && age < REVALIDATE_MS) return { data: hit.value, state: hit.value ? "ready" : "empty" };
   const result = await fetchRows(symbol, selected);
   if (result.rows === null) {
     // A timeout can leave a verified monthly chart available from this binding.
     const now = Date.now();
-    const previous = activeBinding === binding && requestEpoch === cacheEpoch ? cache.get(symbol) : undefined;
+    const previous = activeBinding === binding && requestEpoch === cacheEpoch ? cache.get(cacheKey) : undefined;
     if (result.temporary && previous?.value?.n30 && now >= previous.at && now - previous.at < MONTHLY_STALE_LIMIT_MS &&
         (selected.expiresAt === undefined || selected.expiresAt > now / 1000)) {
       return { data: previous.value, state: "stale" };
     }
     return { data: null, state: "error" };
   }
-  const value = result.rows.length > 0 ? buildFundamentals(symbol, result.rows) : null;
+  let rows = result.rows;
+  let review: SymbolFundamentals["monthlyNoticeReview"];
+  if (options?.reconcileMonthlyNotices && rows.some(row => row.report_kind === "ن-۳۰")) {
+    const { readDossierMonthlyNotices } = await import("./monthly-dossier-notices");
+    const checked = await readDossierMonthlyNotices(symbol, rows, selected);
+    rows = checked.rows;
+    review = checked.review;
+  }
+  let value = rows.length > 0 ? buildFundamentals(symbol, rows) : null;
+  if (review) {
+    value = { ...(value ?? {symbol, n30:null, n10:null}), monthlyNoticeReview: review };
+  }
   // A failed historical statement read must not hide genuine monthly charts.
   // Do not cache the partial result or infer an empty historical statement set.
-  if (result.partial) return value ? { data: value, state: "partial" } : { data: null, state: "error" };
+  if (result.partial || review?.unavailable) return value ? { data: value, state: "partial" } : { data: null, state: "error" };
   // خطای شبکه (rows=null) کش نمی‌شود تا درخواست بعدی دوباره تلاش کند.
-  if (activeBinding === binding && requestEpoch !== null && requestEpoch === cacheEpoch && (selected.expiresAt === undefined || selected.expiresAt > Date.now() / 1000)) cache.set(symbol, { at: Date.now(), value });
+  if (activeBinding === binding && requestEpoch !== null && requestEpoch === cacheEpoch && (selected.expiresAt === undefined || selected.expiresAt > Date.now() / 1000)) cache.set(cacheKey, { at: Date.now(), value });
   return { data: value, state: value ? "ready" : "empty" };
 }

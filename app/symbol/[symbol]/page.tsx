@@ -108,7 +108,7 @@ export default async function SymbolPage({ params, searchParams }: PageProps) {
   const [ir, historyRead, fundamentalRead, fxRates, navHistory, access] = await Promise.all([
     getStoredIrMarket(),
     readSymbolHistory(sym, 400),
-    readFundamentals(sym),
+    readFundamentals(sym, { reconcileMonthlyNotices: true }),
     getFxRates(),
     getNavHistory(sym, 400),
     getAccess(),
@@ -302,6 +302,12 @@ export default async function SymbolPage({ params, searchParams }: PageProps) {
         <Link prefetch={false} href="/market/screener" className="text-sm underline">غربال و مقایسهٔ شرکت‌ها</Link>
       </header>
       <FundamentalReadNotice readFailed={fundamentalRead.state === "error"} stale={fundamentalRead.state === "stale"} unitUnknown={fundamentals?.n30Unavailable?.unitUnknown} />
+      {fundamentals?.monthlyNoticeReview?.unavailable && <p role="status">بررسی اطلاعیه‌های تازهٔ کدال ممکن نشد. مبالغ از آخرین گزارش‌های پردازش‌شده‌اند و وضعیت اصلاحیه‌ها نامعلوم است.</p>}
+      {fundamentals?.monthlyNoticeReview?.periods.map(({period, reason, sources}) => (
+        <p role="status" key={period}>فروش {toPersianDigits(period)} · {reason}. {sources.map((url, i) => (
+          <a key={url} className="ms-2 underline" href={url}>اطلاعیهٔ کدال {toPersianDigits(i+1)}</a>
+        ))}</p>
+      ))}
       {fundamentals?.n30 && fundamentals.n30.data.length > 0 ? (
         <section>
           <MonthlySalesCharts
