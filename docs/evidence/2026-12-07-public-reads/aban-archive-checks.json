@@ -1,0 +1,84 @@
+{
+  "amendmentIndex": {
+    "نخریس": {
+      "indexRead": {
+        "url": "https://english.shakhesban.com/markets/stock/%D9%86%D8%AE%D8%B1%DB%8C%D8%B3",
+        "startedAt": "2026-12-07T22:05:20.709226+00:00",
+        "httpStatus": 200,
+        "sha256": "3a5b5335b38258aa12e538ec9fc544d424d37123edfe435471970835dc7ca1e5",
+        "type": "text/html; charset=utf-8",
+        "responseBytes": 225333,
+        "requestId": null,
+        "finalUrl": "https://english.shakhesban.com/markets/stock/%D9%86%D8%AE%D8%B1%DB%8C%D8%B3",
+        "elapsedSeconds": 0.273
+      },
+      "exactDocumentLink": "https://codal.ir/Reports/Decision.aspx?LetterSerial=qWNkBZNlfvDcQQQaQQQQsPjAfO2A%3d%3d&rt=0&let=58&ct=0&ft=-1",
+      "anchorTitles": [
+        "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به ۱۴۰۵/۰۸/۳۰(اصلاحیه)"
+      ],
+      "independentConfirmation": "Matches the public announcement serial and amendment title. The bulletin links back to Codal and does not provide the source table."
+    },
+    "غالبر": {
+      "indexRead": {
+        "url": "https://english.shakhesban.com/markets/stock/%D8%BA%D8%A7%D9%84%D8%A8%D8%B1",
+        "startedAt": "2026-12-07T22:05:20.985349+00:00",
+        "httpStatus": 200,
+        "sha256": "e9390deff48b9c8777b756ea4c6583e3fe672ad6002d301fa301af301023cfe7",
+        "type": "text/html; charset=utf-8",
+        "responseBytes": 230459,
+        "requestId": null,
+        "finalUrl": "https://english.shakhesban.com/markets/stock/%D8%BA%D8%A7%D9%84%D8%A8%D8%B1",
+        "elapsedSeconds": 0.535
+      },
+      "exactDocumentLink": "https://codal.ir/Reports/Decision.aspx?LetterSerial=yUUbcLLCV5OOObOOOiZCw16sMKiQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+      "anchorTitles": [
+        "گزارش فعالیت ماهانه دوره ۱ ماهه منتهی به ۱۴۰۵/۰۸/۳۰(اصلاحیه)"
+      ],
+      "independentConfirmation": "Matches the public announcement serial and amendment title. The bulletin links back to Codal and does not provide the source table."
+    }
+  },
+  "publicArchiveChecksForHistoricalSourceTables": {
+    "خکار": {
+      "availabilityResponse": {
+        "url": "https://archive.org/wayback/available?url=https%3A%2F%2Fcodal.ir%2FReports%2FMonthlyActivity.aspx%3FLetterSerial%3DEF4uuv4ZuzAWnSAXMHQQQaQQQqIw%253d%253d",
+        "startedAt": "2026-12-07T22:03:27.350911+00:00",
+        "httpStatus": 200,
+        "sha256": "2aade4953fbb06a05f4c90b523cffe8362d42190d01d981289dde08432aa499c",
+        "type": "application/json",
+        "responseBytes": 130,
+        "requestId": null,
+        "finalUrl": "https://archive.org/wayback/available?url=https%3A%2F%2Fcodal.ir%2FReports%2FMonthlyActivity.aspx%3FLetterSerial%3DEF4uuv4ZuzAWnSAXMHQQQaQQQqIw%253d%253d",
+        "elapsedSeconds": 16.238
+      },
+      "indexedSnapshots": {}
+    },
+    "کگهر": {
+      "availabilityResponse": {
+        "url": "https://archive.org/wayback/available?url=https%3A%2F%2Fcodal.ir%2FReports%2FMonthlyActivity.aspx%3FLetterSerial%3D2SErsIvhwJuQQ0ZT52pTrA%253d%253d",
+        "startedAt": "2026-12-07T22:03:43.593463+00:00",
+        "httpStatus": 200,
+        "sha256": "78d71e78fc04623a6da13ad637752f9e69bf385d639ce56eb1901b6bdf5956eb",
+        "type": "application/json",
+        "responseBytes": 124,
+        "requestId": null,
+        "finalUrl": "https://archive.org/wayback/available?url=https%3A%2F%2Fcodal.ir%2FReports%2FMonthlyActivity.aspx%3FLetterSerial%3D2SErsIvhwJuQQ0ZT52pTrA%253d%253d",
+        "elapsedSeconds": 4.128
+      },
+      "indexedSnapshots": {}
+    },
+    "کلوند": {
+      "availabilityResponse": {
+        "url": "https://archive.org/wayback/available?url=https%3A%2F%2Fcodal.ir%2FReports%2FMonthlyActivity.aspx%3FLetterSerial%3Dsb8fC0LSQAtPMWNYSc0hzQ%253d%253d",
+        "startedAt": "2026-12-07T22:03:47.724617+00:00",
+        "httpStatus": 200,
+        "sha256": "844e3a9790e0861abc2fb3195c3d6cfd31ecb1d0d8094ab1e46cb15cd71d1a43",
+        "type": "application/json",
+        "responseBytes": 124,
+        "requestId": null,
+        "finalUrl": "https://archive.org/wayback/available?url=https%3A%2F%2Fcodal.ir%2FReports%2FMonthlyActivity.aspx%3FLetterSerial%3Dsb8fC0LSQAtPMWNYSc0hzQ%253d%253d",
+        "elapsedSeconds": 1.029
+      },
+      "indexedSnapshots": {}
+    }
+  }
+}
