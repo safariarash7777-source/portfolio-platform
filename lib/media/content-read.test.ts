@@ -284,11 +284,11 @@ test("the Preview source ID projection is limited to the scoped Instagram archiv
 });
 
 function officialInstagram(fetcher: typeof fetch, token?: string) {
-  const module = evaluate(compile(readFileSync(new URL("./instagram-official.server.ts", import.meta.url), "utf8")), {
+  const readerExports = evaluate(compile(readFileSync(new URL("./instagram-official.server.ts", import.meta.url), "utf8")), {
     "server-only": {},
     "../telegram-feed": { sourcePublishedAt },
   }, { process: { env: { INSTAGRAM_MEDIA_READ_TOKEN: token } }, fetch: fetcher, URL, AbortSignal });
-  return module as unknown as typeof instagramOfficial;
+  return readerExports as unknown as typeof instagramOfficial;
 }
 
 function instagramArchive(official: typeof instagramOfficial, readPublicMedia: (...args: unknown[]) => Promise<unknown>, environment = "production") {
