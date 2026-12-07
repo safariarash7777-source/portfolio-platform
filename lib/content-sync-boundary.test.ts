@@ -169,7 +169,7 @@ test("the scoped Telegram scheduler can import Telegram but cannot start the You
 });
 
 function instagramPreviewRoute(environment: Record<string, string>, graphAvailable = true) {
-  const source = readFileSync(new URL("../app/api/cron/instagram-sync/route.ts", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../app/api/preview/instagram-sync/route.ts", import.meta.url), "utf8");
   const origin = "https://62.60.191.24/liara-preview";
   const findings = { configured: 0, graphReads: 0, writes: [] as unknown[], jobs: [] as string[], outcomes: [] as string[] };
   const post = { sourceId: "9876543210123456789", publishedAt: "2025-01-02T03:04:05.000Z",
