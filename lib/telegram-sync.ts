@@ -23,7 +23,9 @@ export interface SyncResult {
   channel: string;
 }
 
-export async function runTelegramFeedSync(): Promise<SyncResult> {
+export async function runTelegramFeedSync(
+  scheduled?: { runId: string | null; caller: "cron" | "telegram-runner" },
+): Promise<SyncResult> {
   const channel = PUBLIC_CHANNEL_USERNAME;
   const feedUrl = `https://t.me/s/${channel}`;
 
@@ -108,7 +110,7 @@ export async function runTelegramFeedSync(): Promise<SyncResult> {
   const { data: inserted, error } = await admin
     .from("content_hub")
     .insert(rows)
-    .select("id");
+    .select("id,content_url,published_at,created_at");
 
   if (error) {
     console.error("telegram-sync insert error:", error.message);
@@ -120,7 +122,14 @@ export async function runTelegramFeedSync(): Promise<SyncResult> {
     actor_id: null,
     action: "content.sync",
     entity: "content_hub",
-    after: { source: "telegram_feed", channel, found: posts.length, inserted: count, skippedUndated },
+    after: {
+      source: "telegram_feed", channel, found: posts.length, inserted: count, skippedUndated,
+      caller: scheduled?.caller ?? "admin",
+      cron_run_id: scheduled?.runId ?? null,
+      // Use the rows returned by the insert, so an older post seen again is never
+      // attributed to this run. Keep post text out of the operational receipt.
+      items: inserted ?? [],
+    },
   });
   if (auditError) {
     return { ok: false, found: posts.length, inserted: count, skippedUndated, reason: "audit_failed", channel };

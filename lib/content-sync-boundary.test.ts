@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 
-function load(source: string, imports: Record<string, unknown>, env: Record<string, string>) {
+function load(source: string, imports: Record<string, unknown>, env: Record<string, string>, globals: Record<string, unknown> = {}) {
   const taskModule = { exports: {} as Record<string, (...args: never[]) => unknown> };
   runInNewContext(ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -14,7 +14,7 @@ function load(source: string, imports: Record<string, unknown>, env: Record<stri
       if (!(name in imports)) throw new Error(`Unexpected dependency: ${name}`);
       return imports[name];
     },
-    process: { env },
+    process: { env }, ...globals,
   });
   return taskModule.exports;
 }
@@ -60,11 +60,13 @@ function cronRoute(options: { ledgerRecorded: boolean; runId: string | null; syn
   let youtubeCalls = 0;
   let jobCalls = 0;
   let ledgerArgs: unknown[] | null = null;
+  let syncContext: unknown;
   const exports = load(source, {
     "next/server": { NextResponse: { json: (body: Record<string, unknown>, init?: { status: number }): JsonResult =>
       ({ status: init?.status ?? 200, body }) } },
     "@/lib/media/youtube-sync.server": { runYoutubeFeedSync: async () => { youtubeCalls++; return { ok: true, found: 2, inserted: 0 }; } },
-    "@/lib/telegram-sync": { runTelegramFeedSync: async () => {
+    "@/lib/telegram-sync": { runTelegramFeedSync: async (context: unknown) => {
+      syncContext = context;
       jobCalls++;
       return { ok: options.syncOk, found: 2, inserted: options.syncOk ? 1 : 0,
         ...(!options.syncOk ? { reason: "feed_unreachable" } : {}) };
@@ -78,12 +80,12 @@ function cronRoute(options: { ledgerRecorded: boolean; runId: string | null; syn
       return dedicatedClient;
     } },
     "@/lib/cron/ledger": { runWithLedger: async (args: {
-      job: () => Promise<{ value: unknown }>;
+      job: (id: string | null) => Promise<{ value: unknown }>;
     }) => {
       if (options.unexpectedFailure) {
         return { result: undefined, ledgerRecorded: options.ledgerRecorded, runId: options.runId };
       }
-      const { value } = await args.job();
+      const { value } = await args.job(options.runId);
       return { result: value, ledgerRecorded: options.ledgerRecorded, runId: options.runId };
     } },
   }, {
@@ -97,6 +99,7 @@ function cronRoute(options: { ledgerRecorded: boolean; runId: string | null; syn
     get jobCalls() { return jobCalls; },
     get youtubeCalls() { return youtubeCalls; },
     get ledgerArgs() { return ledgerArgs; },
+    get syncContext() { return syncContext; },
     dedicatedClient,
   };
 }
@@ -114,6 +117,7 @@ test("cron authenticates before client creation and reports whether its ledger w
   assert.equal(success.body.runId, "synthetic-run");
   assert.equal(route.clientCalls, 1);
   assert.equal(route.jobCalls, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(route.syncContext)), { runId: "synthetic-run", caller: "cron" });
   assert.equal(route.ledgerArgs?.[0], route.dedicatedClient);
   assert.equal(route.ledgerArgs?.[1], "CONTENT_SYNC_SERVICE_ROLE_KEY");
 });
@@ -161,8 +165,41 @@ test("the scoped Telegram scheduler can import Telegram but cannot start the You
   assert.equal(response.status, 200);
   assert.equal(response.body.ledgerRecorded, true);
   assert.equal(response.body.runId, "telegram-run");
+  assert.deepEqual(JSON.parse(JSON.stringify(route.syncContext)), { runId: "telegram-run", caller: "telegram-runner" });
   assert.equal(route.jobCalls, 1);
   assert.equal(route.youtubeCalls, 0);
   assert.equal(route.clientCalls, 1);
   assert.equal(Object.hasOwn(response.body, "youtube"), false);
+});
+
+
+test("Telegram audit links an inserted row and its two timestamps to its own cron run", async () => {
+  const url = "https://t.me/arashsafariiiiiiii/34";
+  const row = { id: "stored-id", content_url: url, published_at: "2026-12-01T10:00:00Z", created_at: "2026-12-01T10:15:00Z" };
+  let audit: unknown;
+  const client = {
+    from(table: string) {
+      if (table === "audit_log") return { insert: async (record: { after: unknown }) => { audit = record.after; return {}; } };
+      assert.equal(table, "content_hub");
+      return {
+        select: () => ({ in: async () => ({ data: [], error: null }) }),
+        insert: () => ({ select: async (columns: string) => {
+          assert.equal(columns, "id,content_url,published_at,created_at");
+          return { data: [row], error: null };
+        } }),
+      };
+    },
+  };
+  const entry = { messageId: 34, url, kind: "post", text: "Public title", publishedAt: row.published_at };
+  const exports = load(readFileSync(new URL("./telegram-sync.ts", import.meta.url), "utf8"), {
+    "server-only": {},
+    "@/lib/supabase/content-sync": { tryCreateContentSyncClient: () => client },
+    "@/lib/telegram-feed": { parseChannelFeed: () => [entry], datedFeedPosts: () => ({ eligible: [entry], skippedUndated: 0 }), freshFeedPosts: () => [entry] },
+  }, {}, { fetch: async () => ({ ok: true, text: async () => "" }) });
+  const sync = exports.runTelegramFeedSync as (context: { runId: string; caller: string }) => Promise<{ inserted: number }>;
+  assert.equal((await sync({ runId: "run-34", caller: "telegram-runner" })).inserted, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(audit)), {
+    source: "telegram_feed", channel: "arashsafariiiiiiii", found: 1, inserted: 1, skippedUndated: 0,
+    caller: "telegram-runner", cron_run_id: "run-34", items: [row],
+  });
 });
