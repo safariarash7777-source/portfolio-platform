@@ -16,6 +16,7 @@ export interface ContentItem {
   title: string | null;
   description: string | null;
   published_at: string | null;
+  instagram_source_id?: string;
   /** Row creation/receipt time, when supplied by the public reader. Not last-sync time. */
   stored_at?: string | null;
 }

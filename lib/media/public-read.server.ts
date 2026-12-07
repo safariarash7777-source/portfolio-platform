@@ -10,7 +10,7 @@ import type { HomeMediaRead } from "../public-design/home-media";
  * The existing Preview public read pair is selected by readMediaContent. Without
  * an override use only a validated anonymous key, even when an admin opens home.
  */
-export async function readPublicMedia(contentId?: string, source?: ArchiveSource): Promise<HomeMediaRead> {
+export async function readPublicMedia(contentId?: string, source?: ArchiveSource, options?: { instagramSourceIds?: boolean }): Promise<HomeMediaRead> {
   const readAt = new Date().toISOString();
   if (contentId !== undefined && !publicContentId(contentId)) return { state: "empty", items: [], readAt };
   const result = await readMediaContent(async signal => {
@@ -30,9 +30,12 @@ export async function readPublicMedia(contentId?: string, source?: ArchiveSource
       const result = await query.limit(contentId ? 1 : 60).abortSignal(signal);
       return { ...result, data: result.data?.map(row => ({ ...row, stored_at: row.created_at })) ?? null };
     } catch { return { data: null, error: true }; }
-  }, { contentId, source });
+  }, { contentId, source, instagramSourceIds: options?.instagramSourceIds });
   if (result.error || !Array.isArray(result.data)) return { state: "unavailable", items: [], readAt };
-  const accepted = publicMediaItems(result.data);
+  // When the legacy archive already has a permalink, keep the copy with verified source identity.
+  const rows = options?.instagramSourceIds && source === "instagram"
+    ? [...result.data].sort((a, b) => Number(Boolean(b.instagram_source_id)) - Number(Boolean(a.instagram_source_id))) : result.data;
+  const accepted = publicMediaItems(rows);
   const items = source === "shared-youtube"
     ? accepted.filter(item => sharedVideoLinks([item.title, item.description].join("\n")).length > 0) : accepted;
   const lastStoredAt = items.map(item => item.stored_at).filter((value): value is string => !!value && Number.isFinite(Date.parse(value)))

@@ -8,7 +8,12 @@ type LegacyRead = (signal: AbortSignal) => PromiseLike<ContentReadResult>;
 export type ArchiveSource = "instagram" | "telegram" | "twitter" | "youtube" | "shared-youtube";
 // Fixed predicate; never interpolate caller input into a PostgREST expression.
 export const sharedYoutubeFilter = "title.ilike.*youtu.be/*,description.ilike.*youtu.be/*,title.ilike.*youtube.com/*,description.ilike.*youtube.com/*";
-interface ContentReadOptions { environment?: Readonly<Record<string, string | undefined>>; contentId?: string; source?: ArchiveSource }
+interface ContentReadOptions {
+  environment?: Readonly<Record<string, string | undefined>>;
+  contentId?: string;
+  source?: ArchiveSource;
+  instagramSourceIds?: boolean;
+}
 const projection = "id,platform,kind,content_url,title,description,published_at,created_at";
 
 function contentRows(value: unknown): ContentItem[] | null {
@@ -22,6 +27,8 @@ function contentRows(value: unknown): ContentItem[] | null {
   return value.flatMap(row => isPlatform(row.platform) && isKind(row.kind) ? [{
     id: row.id, platform: row.platform, kind: row.kind, content_url: row.content_url,
     title: row.title, description: row.description, published_at: row.published_at,
+    ...(row.platform === "instagram" && typeof row.instagram_source_id === "string" && /^\d{1,32}$/.test(row.instagram_source_id)
+      ? { instagram_source_id: row.instagram_source_id } : {}),
     ...(typeof row.created_at === "string" && Number.isFinite(Date.parse(row.created_at)) ? { stored_at: row.created_at } : {}),
   }] : []);
 }
@@ -58,8 +65,9 @@ export async function readMediaContent(legacyRead: LegacyRead, options?: Content
   const selected = Object.freeze({ ...pair });
   return withDeadline(async signal => {
     if (selected.expiresAt <= Date.now() / 1000) return failed;
+    const select = options?.source === "instagram" && options.instagramSourceIds ? projection + ",instagram_source_id" : projection;
     const query = new URLSearchParams({
-      select: projection, deleted_at: "is.null", published_at: "not.is.null",
+      select, deleted_at: "is.null", published_at: "not.is.null",
       order: "published_at.desc", limit: options?.contentId ? "1" : "60",
     });
     if (options?.source === "shared-youtube") {
