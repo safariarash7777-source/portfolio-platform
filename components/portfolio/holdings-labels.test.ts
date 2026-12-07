@@ -77,3 +77,17 @@ test("historical route binds the saved version, distinguishes latest quotes, and
   const invalid = await holdingsHistoryMarkup("not-mine");
   assert.match(invalid.html, /در دسترس حساب شما نیست/); assert.doesNotMatch(invalid.html, /نسخهٔ بایگانی‌شدهٔ|قلم آزمایشی/);
 });
+
+test("manual asset valuation is accessible while optional ownership and dates stay collapsed", () => {
+  const ui = mount();
+  const fieldset = ui.find("fieldset", () => true);
+  const items = descendants(fieldset.props.children);
+  const details = items.find(node => node.type === "details");
+  assert.ok(details);
+  assert.equal(details.props.open, undefined);
+  const optional = descendants(details.props.children);
+  assert.ok(optional.some(node => node.type === "input" && node.props.value === "100"));
+  const valuation = items.find(node => node.type === "select" && node.props.value === "unpriced");
+  assert.ok(valuation);
+  assert.ok(!optional.includes(valuation));
+});
