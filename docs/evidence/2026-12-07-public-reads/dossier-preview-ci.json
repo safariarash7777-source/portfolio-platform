@@ -1,0 +1,78 @@
+{
+  "verifiedAtUtc": "2026-12-07T22:10:33.006702+00:00",
+  "pullRequest": "https://github.com/safariarash7777-source/portfolio-platform/pull/551",
+  "head": "7db9a7edfde4cd4d032ac70f61a26c5b5566f40b",
+  "ci": {
+    "url": "https://github.com/safariarash7777-source/portfolio-platform/actions/runs/47929613186",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "Dependencies",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/safariarash7777-source/portfolio-platform/actions/runs/47929613186/job/147014426072"
+      },
+      {
+        "name": "Secret scan · SQL validation",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/safariarash7777-source/portfolio-platform/actions/runs/47929613186/job/147014426648"
+      },
+      {
+        "name": "Database RLS · Integrity (Postgres)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/safariarash7777-source/portfolio-platform/actions/runs/47929613186/job/147014426679"
+      },
+      {
+        "name": "Typecheck · Lint · Tests · Build",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/safariarash7777-source/portfolio-platform/actions/runs/47929613186/job/147014426837"
+      },
+      {
+        "name": "CI Gate",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/safariarash7777-source/portfolio-platform/actions/runs/47929613186/job/147019279470"
+      },
+      {
+        "name": "Assembled native · explicit allocation only",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/safariarash7777-source/portfolio-platform/actions/runs/47929613186/job/147019328982"
+      }
+    ]
+  },
+  "protectedPreviewRead": {
+    "page": {
+      "status": 200,
+      "requestId": "iad1::iad1::t5mhs-1796681215887-2901fc6f3c9b",
+      "matchedSha": true,
+      "dossierFailure": true,
+      "hasOriginal": false,
+      "pendingEvidence": false,
+      "preview": "https://portfolio-platform-owgn5nad8-safariarash7777-4463s-projects.vercel.app/symbol/%D9%86%D8%AE%D8%B1%DB%8C%D8%B3?period=1405-08",
+      "sample": "شناسنامهٔ بنیادی نخریس غربال و مقایسهٔ شرکت‌ها خواندن گزارش‌های بنیادی در این لحظه موفق نشد. نبود نمودار در این وضعیت به معنی نبود گزارش در بانک داده نیست. گزارش‌های پردازش‌شده گزارش‌هایی که موتور دادهٔ ما از ک"
+    },
+    "history": {
+      "status": 503,
+      "requestId": "iad1::iad1::gq7sx-1796681213456-c3e1ce59cbb4",
+      "matchedSha": false,
+      "dossierFailure": false,
+      "hasOriginal": false,
+      "pendingEvidence": false,
+      "preview": "https://portfolio-platform-owgn5nad8-safariarash7777-4463s-projects.vercel.app/api/screener/monthly-sales?period=1405-08&symbol=%D9%86%D8%AE%D8%B1%DB%8C%D8%B3",
+      "sample": "{\"error\":\"خواندن کامل گزارش‌ها یا جامعهٔ بازار ممکن نشد.\"}"
+    }
+  },
+  "previewInterpretation": "The protected preview rendered the expected commit but its fundamental read failed and its history API returned 503. It does not confirm the amendment against live data. The separate replay uses production public snapshots.",
+  "localRegression": {
+    "passed": 11,
+    "suites": [
+      "lib/fundamental/monthly-dossier-notices.test.ts",
+      "lib/fundamental/monthly-sales-screen.test.ts",
+      "lib/desk/registry.test.ts"
+    ]
+  }
+}
