@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
+import { runWithLedger, type CronLedgerStore } from "./cron/ledger";
 
 function load(source: string, imports: Record<string, unknown>, env: Record<string, string>) {
   const taskModule = { exports: {} as Record<string, (...args: never[]) => unknown> };
@@ -165,4 +166,72 @@ test("the scoped Telegram scheduler can import Telegram but cannot start the You
   assert.equal(route.youtubeCalls, 0);
   assert.equal(route.clientCalls, 1);
   assert.equal(Object.hasOwn(response.body, "youtube"), false);
+});
+
+function instagramPreviewRoute(environment: Record<string, string>, graphAvailable = true) {
+  const source = readFileSync(new URL("../app/api/cron/instagram-sync/route.ts", import.meta.url), "utf8");
+  const origin = "https://62.60.191.24/liara-preview";
+  const findings = { configured: 0, graphReads: 0, writes: [] as unknown[], jobs: [] as string[], outcomes: [] as string[] };
+  const post = { sourceId: "9876543210123456789", publishedAt: "2025-01-02T03:04:05.000Z",
+    url: "https://www.instagram.com/reel/SyntheticReceipt/", title: "Synthetic caption" };
+  const store: CronLedgerStore = {
+    async startRun(input) { findings.jobs.push(input.jobKey); return { id: "synthetic-ig-run" }; },
+    async finishRun(_, input) { findings.outcomes.push(input.status); return {}; },
+    async countStaleRunning() { return { count: 0 }; },
+  };
+  const route = load(source, {
+    "next/server": { NextResponse: { json: (body: JsonResult["body"], init?: { status: number }) => ({ status: init?.status ?? 200, body }) } },
+    "@/lib/cron/ledger": { runWithLedger },
+    "@/lib/cron/store": { createCronLedgerStore: () => store, currentDeploymentSha: () => "synthetic-sha" },
+    "@/lib/fundamental/read-config.server": { fundamentalReadPair: () => ({ url: origin }) },
+    "@/lib/media/instagram-official.server": { readOfficialInstagram: async () => {
+      findings.graphReads++;
+      return graphAvailable ? [post] : null;
+    } },
+    "@/lib/supabase/content-sync": { tryCreateContentSyncClient: () => {
+      findings.configured++;
+      return { rpc: async (method: string, input: unknown) => {
+        findings.writes.push(JSON.parse(JSON.stringify({ method, input })));
+        return { data: findings.writes.length === 1 ? 1 : 0 };
+      } };
+    } },
+  }, { NEXT_PUBLIC_SUPABASE_URL: origin, CRON_SECRET: "example-cron-secret", ...environment });
+  const run = route.POST as (request: { headers: Headers }) => Promise<JsonResult>;
+  return { findings, post, run: (auth = "Bearer example-cron-secret") => run({ headers: new Headers({ authorization: auth }) }) };
+}
+
+test("the Instagram writer gates runtime, full scheduler credential and matching Preview destination", async () => {
+  const production = instagramPreviewRoute({ VERCEL_ENV: "production" });
+  const preview = instagramPreviewRoute({ VERCEL_ENV: "preview" });
+  const wrongDestination = instagramPreviewRoute({ VERCEL_ENV: "preview", NEXT_PUBLIC_SUPABASE_URL: "https://example.test/other" });
+  assert.equal((await production.run()).status, 404);
+  assert.equal((await preview.run("Bearer example-telegram-secret")).status, 401);
+  assert.equal((await wrongDestination.run()).status, 503);
+  for (const route of [production, preview, wrongDestination]) {
+    assert.equal(route.findings.configured, 0);
+    assert.equal(route.findings.graphReads, 0);
+    assert.equal(route.findings.writes.length, 0);
+  }
+});
+
+test("the Preview Instagram writer passes source ID and publication time to its own recorded job", async () => {
+  const preview = instagramPreviewRoute({ VERCEL_ENV: "preview" });
+  const first = await preview.run();
+  const repeat = await preview.run();
+  assert.equal(first.status, 200);
+  assert.equal(first.body.inserted, 1);
+  assert.equal(first.body.runId, "synthetic-ig-run");
+  assert.equal(first.body.ledgerRecorded, true);
+  assert.equal(repeat.body.inserted, 0);
+  assert.deepEqual(preview.findings.jobs, ["instagram-sync", "instagram-sync"]);
+  assert.deepEqual(preview.findings.outcomes, ["succeeded", "succeeded"]);
+  assert.deepEqual(preview.findings.writes, Array.from({ length: 2 },
+    () => ({ method: "append_instagram_feed", input: { p_entries: [preview.post] } })));
+
+  const unavailable = instagramPreviewRoute({ VERCEL_ENV: "preview" }, false);
+  const failed = await unavailable.run();
+  assert.equal(failed.status, 502);
+  assert.equal(failed.body.reason, "instagram_source_unavailable");
+  assert.deepEqual(unavailable.findings.outcomes, ["failed"]);
+  assert.equal(unavailable.findings.writes.length, 0);
 });

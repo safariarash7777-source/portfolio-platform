@@ -270,6 +270,19 @@ test("archive source selection is applied before the sixty-row bound", async () 
   }
 });
 
+test("the Preview source ID projection is limited to the scoped Instagram archive", async () => {
+  const instagram = { ...row(), platform: "instagram", instagram_source_id: "9876543210123456789" };
+  for (const source of ["instagram", "telegram", "youtube"] as const) {
+    const read = reader(async input => {
+      const selected = new URL(String(input)).searchParams.get("select")?.split(",");
+      assert.equal(selected?.includes("instagram_source_id"), source === "instagram");
+      return Response.json(source === "instagram" ? [instagram] : [{ ...row(), instagram_source_id: "123" }]);
+    });
+    const result = await read(forbiddenLegacy, { environment: pair(), source, instagramSourceIds: true });
+    assert.equal(result.data?.[0].instagram_source_id, source === "instagram" ? instagram.instagram_source_id : undefined);
+  }
+});
+
 function officialInstagram(fetcher: typeof fetch, token?: string) {
   const module = evaluate(compile(readFileSync(new URL("./instagram-official.server.ts", import.meta.url), "utf8")), {
     "server-only": {},
@@ -278,7 +291,7 @@ function officialInstagram(fetcher: typeof fetch, token?: string) {
   return module as unknown as typeof instagramOfficial;
 }
 
-function instagramArchive(official: typeof instagramOfficial, readPublicMedia: (...args: unknown[]) => Promise<unknown>) {
+function instagramArchive(official: typeof instagramOfficial, readPublicMedia: (...args: unknown[]) => Promise<unknown>, environment = "production") {
   return evaluate(compile(readFileSync(new URL("../../app/insights/instagram/page.tsx", import.meta.url), "utf8")), {
     "react/jsx-runtime": require("react/jsx-runtime"),
     "next/link": { default: "internal-link" },
@@ -286,7 +299,7 @@ function instagramArchive(official: typeof instagramOfficial, readPublicMedia: (
     "@/lib/format": { formatJalali },
     "@/lib/media/public-read.server": { readPublicMedia },
     "@/lib/media/instagram-official.server": official,
-  }).default as () => Promise<unknown>;
+  }, { process: { env: { VERCEL_ENV: environment } } }).default as () => Promise<unknown>;
 }
 
 test("the Instagram archive preserves the verified Graph ID, source time and original link", async () => {
@@ -344,6 +357,31 @@ test("missing or failed Instagram authorization only uses the scoped stored arch
   }
   assert.equal(unexpectedRequests, 0);
   assert.deepEqual(calls, [[undefined, "instagram"], [undefined, "instagram"]]);
+});
+
+test("a Preview Instagram outage displays the stored source ID and supports the pre-migration archive", async () => {
+  const official = officialInstagram(async () => { throw new Error("network must stay idle"); });
+  const publishedAt = "2026-11-18T19:00:00Z";
+  const permalink = "https://www.instagram.com/reel/StoredReceipt/";
+  for (const migrationInstalled of [true, false]) {
+    const calls: unknown[][] = [];
+    const archive = instagramArchive(official, async (...args) => {
+      calls.push(args);
+      if (args[2] && !migrationInstalled) return { state: "unavailable", items: [] };
+      return { state: "ready", items: [{
+        platform: "instagram", content_url: permalink, published_at: publishedAt,
+        ...(migrationInstalled ? { instagram_source_id: "9876543210123456789" } : {}),
+      }] };
+    }, "preview");
+    const output = JSON.stringify(await archive());
+    assert.match(output, /دریافت تازه از اینستاگرام در دسترس نیست/);
+    assert.ok(output.includes(permalink + "embed/"));
+    assert.ok(output.includes(publishedAt));
+    assert.equal(output.includes('"data-source-id":"9876543210123456789"'), migrationInstalled);
+    assert.deepEqual(JSON.parse(JSON.stringify(calls)), migrationInstalled
+      ? [[null, "instagram", { instagramSourceIds: true }]]
+      : [[null, "instagram", { instagramSourceIds: true }], [null, "instagram"]]);
+  }
 });
 
 test("a media-only Preview pair selects only the published content projection and does not mix partial pairs", async () => {

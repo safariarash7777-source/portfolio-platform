@@ -40,7 +40,7 @@ export async function readOfficialInstagram(): Promise<OfficialInstagramPost[] |
       // Meta can return a UTC offset without the colon used in the public archive.
       const timestamp = typeof row?.timestamp === "string" ? row.timestamp.replace(/([+-]\d{2})(\d{2})$/, "$1:$2") : null;
       const publishedAt = sourcePublishedAt(timestamp);
-      if (typeof sourceId !== "string" || !/^\d+$/.test(sourceId) || !url || !publishedAt || Date.parse(publishedAt) > Date.now()) return [];
+      if (typeof sourceId !== "string" || !/^\d{1,32}$/.test(sourceId) || !url || !publishedAt || Date.parse(publishedAt) > Date.now()) return [];
       return [{ url, title: typeof row?.caption === "string" ? row.caption : "", sourceId, publishedAt }];
     });
     return posts.length || !result.data.length ? posts : null;
