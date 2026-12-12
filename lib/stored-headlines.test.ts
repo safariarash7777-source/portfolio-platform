@@ -56,3 +56,46 @@ test("one projected database GET and explicit failures with no provider fallback
   await assert.rejects(readStoredHeadlines({ environment, read: async () => Response.json([], { status: 401 }) }), /unavailable/);
   await assert.rejects(readStoredHeadlines({ environment, read: async () => Response.json([]) }), /unavailable/);
 });
+
+import { createHeadlineReader } from "./headline-cache";
+
+test("first caller after inactivity waits for the new batch, concurrent readers share it", async () => {
+  let clock = readAt;
+  const read = createHeadlineReader(() => clock);
+  let calls = 0;
+  const load = async () => {
+    calls++;
+    return buildStoredMarketHeadline({ ...snapshot, receivedAt: clock }, clock);
+  };
+  await read("a", load);
+  clock += 29999;
+  assert.equal((await read("a", load)).cacheAgeMs, 29999);
+  clock += 1800000;
+  const results = await Promise.all(Array.from({ length: 10 }, () => read("a", load)));
+  assert.equal(calls, 2);
+  assert.ok(results.every(x => x.receivedAt === clock && x.cacheAgeMs === 0));
+  assert.equal(results[0].metrics[0].state, "stale");
+});
+
+test("failed refresh cannot mark retained data fresh or leak across bindings", async () => {
+  let clock = readAt;
+  const read = createHeadlineReader(() => clock);
+  const load = async () => buildStoredMarketHeadline(snapshot, clock);
+  const fail = async () => { throw Error("offline"); };
+  await read("a", load);
+  clock += 30000;
+  const fallback = await read("a", fail);
+  assert.ok(fallback.refreshFailed && fallback.metrics.every(row => row.state === "stale"));
+  clock += 5000;
+  assert.equal((await read("a", load)).metrics[0].state, "ready");
+  await assert.rejects(read("b", fail), /unavailable/);
+});
+
+test("freshness expires on a cache hit even if the source is unchanged", async () => {
+  let clock = readAt + 1199999;
+  const read = createHeadlineReader(() => clock);
+  const load = async () => buildStoredMarketHeadline(snapshot, clock);
+  assert.equal((await read("a", load)).metrics[2].state, "ready");
+  clock += 1;
+  assert.equal((await read("a", load)).metrics[2].state, "stale");
+});

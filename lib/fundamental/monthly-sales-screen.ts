@@ -48,11 +48,11 @@ function latin(value: string): string {
 export function issuerKey(value: string): string {
   return value.trim().normalize("NFC").replace(/[يى]/g, "ی").replace(/ك/g, "ک");
 }
-function titleDate(title: string): string | null {
+export function titleDate(title: string): string | null {
   const match = latin(title).match(/منتهی\s+به\s*(1[34]\d{2})[/-](\d{1,2})[/-](\d{1,2})/);
   return match ? [match[1], match[2].padStart(2, "0"), match[3].padStart(2, "0")].join("-") : null;
 }
-function documentRef(value: string) {
+export function documentRef(value: string) {
   const safe = approvedCodalUrl(value);
   if (!safe) return null;
   const url = new URL(safe);
@@ -81,7 +81,7 @@ function pub(row: SalesFiling) {
   return publishKey({ raw: { date_publish: row.publicationDate || undefined, time_publish: row.publicationTime || undefined } });
 }
 
-function selectPoint(period: string, filings: SalesFiling[], notices: SalesNotice[]): { point: SalesPoint | null; reason: string | null; unitReview?: UnitReview } {
+export function selectPoint(period: string, filings: SalesFiling[], notices: SalesNotice[]): { point: SalesPoint | null; reason: string | null; unitReview?: UnitReview } {
   const fail = (reason: string) => ({ point: null, reason });
   const docs = new Map<string, SalesFiling>();
   for (const row of [...filings].sort((a,b) => Number(b.parser || 1) - Number(a.parser || 1))) {
