@@ -67,7 +67,7 @@ const nextConfig = {
       ...(process.env.VERCEL_ENV === "preview" ? [{
         source: "/review-559/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; frame-src 'self'; img-src blob:; media-src blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" },
+          { key: "Content-Security-Policy", value: "default-src 'none'; script-src 'self' 'sha256-0TUJ17MjwcX1HPDvGOih6ey2k+dmjnb5I+VrO5wOFsE='; style-src 'unsafe-inline'; frame-src 'self'; img-src blob: data:; font-src data:; media-src blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" },
           { key: "Cache-Control", value: "private, no-store" },
           { key: "Referrer-Policy", value: "no-referrer" },
         ],
