@@ -47,7 +47,7 @@ async function probe(stage) {
   assert.match(response.headers.get("cache-control") ?? "", /no-store/i);
   const payload = await response.json();
   const metrics = validate(payload, mode === "monitor");
-  report(stage, { endpoint, elapsedMs: Date.now() - started, edge: response.headers.get("x-vercel-id"), readAt: payload.readAt, receivedAt: payload.receivedAt, metrics });
+  report(stage, { endpoint, elapsedMs: Date.now() - started, edge: response.headers.get("x-vercel-id"), readAt: payload.readAt, receivedAt: payload.receivedAt, cacheAgeMs: payload.cacheAgeMs, refreshFailed: payload.refreshFailed, metrics });
   if (mode === "monitor") {
     const renderStarted = Date.now();
     const page = await fetch(origin + "/market?view=headlines", { signal: AbortSignal.timeout(20000), headers: { accept: "text/html" } });
@@ -67,9 +67,15 @@ async function probe(stage) {
       if (source) {
         const iso = card.match(/<time[^>]+dateTime="([^"]+)"/i)?.[1];
         assert.equal(Date.parse(iso), Number(source), "rendered time " + metric.key);
+        if (metric.sourceAt != null) assert.ok(Number(source) >= metric.sourceAt, "render is older than API " + metric.key);
         if (metric.sourceAt === Number(source)) assert.equal(Number(displayed), metric.value, "same record discrepancy " + metric.key);
-      } else assert.ok(card.includes("زمان منبع نامشخص است"), "missing time explanation " + metric.key);
+      } else {
+        assert.equal(metric.sourceAt, null, "render lost known time " + metric.key);
+        assert.ok(card.includes("زمان منبع نامشخص است"), "missing time explanation " + metric.key);
+      }
     }
+    assert.equal(payload.refreshFailed, false, "refresh failed despite a cached response");
+    assert.ok(Number.isFinite(payload.cacheAgeMs) && payload.cacheAgeMs >= 0 && payload.cacheAgeMs <= 30000, "expired or unobservable cache");
     report("stored-api-and-render", { rows: metrics.length, renderElapsedMs: Date.now() - renderStarted });
   }
   return payload;
