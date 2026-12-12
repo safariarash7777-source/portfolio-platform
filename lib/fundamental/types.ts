@@ -159,6 +159,7 @@ export interface SymbolFundamentals {
   n10: { data: CodalN10Data; source: ReportSource } | null;
   n30: { data: CodalN30Data[]; source: ReportSource } | null;
   /** Stored monthly reports omitted from calculations because the amount unit is unknown. */
+  monthlyNoticeReview?: { unavailable?: boolean; periods: { period: string; reason: string; sources: string[] }[] };
   n30Unavailable?: { unitUnknown: number; latestPeriod: string | null };
   /** Selected stored N10 rows excluded from calculations; never rewritten. */
   n10Unavailable?: { unitUnknown: number; scopeUnknown: number; scopeAmbiguous: number; latestPeriod: string | null };
