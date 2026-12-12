@@ -1,5 +1,6 @@
 /** Fixed, deterministic server monitor. No model, user messages, repairs or arbitrary SQL. */
 import { statfsSync } from 'node:fs';
+import { checkGrowth, historySql } from './disk-growth';
 import { checkDiskSpace } from './disk-space';
 import { spawnSync } from 'node:child_process';
 import { buildDataQualityReport, buildCoordinatorReport, type AgentRun, type AgentCheck } from '../../lib/intelligence/operational-agents';
@@ -72,10 +73,11 @@ async function main() {
   const now = Date.now();
   const data = buildDataQualityReport(source ?? { snapshot: null, snapshotUpdatedAt: null, codalStateAt: null }, now);
   const checks: AgentCheck[] = [
+    checkGrowth(() => statfsSync('/'), () => sql(historySql, 'site_monitor_writer'), now),
     { key: 'stored_data_read', label: 'خواندن دادهٔ ذخیره‌شده', state: source ? 'ok' : 'failed', detail: source ? 'خواندن محدود با نقش فقط‌خواندنی موفق بود.' : 'خواندن دادهٔ ذخیره‌شده تأیید نشد.' },
     checkDiskSpace(() => statfsSync('/')), ...containerChecks(), await probeAbout(),
   ];
-  const status = checks.some(c => c.state === 'failed') ? 'failed' : checks.some(c => c.state === 'unknown') ? 'unknown' : 'ok';
+  const status = checks.some(c => c.state === 'failed') ? 'failed' : checks.some(c => c.state === 'stale') ? 'stale' : checks.some(c => c.state === 'unknown') ? 'unknown' : 'ok';
   const technical: AgentRun = { role: 'site_monitor', status, report: {
     summary: 'پایش قطعی سرویس‌ها و صفحهٔ عمومی؛ بدون تغییر داده، ارسال پیام یا اقدام اصلاحی خودکار.', checks,
     actions: status === 'ok' ? [] : ['مسیرهای ناموفق از همان سرور بررسی شوند؛ تغییر تنظیمات پس از تشخیص علت انجام شود.'],
