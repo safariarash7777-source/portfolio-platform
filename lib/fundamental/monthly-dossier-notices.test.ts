@@ -66,3 +66,14 @@ test("a newly announced Aban amendment withholds just the original month through
     assert.equal(partial.data?.n30,null);
   } finally { globalThis.fetch = savedFetch; Date.now = savedClock; }
 });
+import { reconcileDossierMonthly } from "./monthly-dossier-notices";
+
+test("historical amendments still select the screen document after the feed ages out", () => {
+  const prior = filing(5, "1404-08-30", original, 100);
+  const revised = filing(6, "1404-08-30", amendment, 125, true);
+  const result = reconcileDossierMonthly(symbol, [prior, revised], []);
+  assert.deepEqual(result.rows.map(r => r.id), [6]);
+  const unknown = reconcileDossierMonthly(symbol, [prior, {...revised, data:{...revised.data, unit:undefined}}], []);
+  assert.deepEqual(unknown.rows, []);
+  assert.deepEqual(unknown.review?.periods[0].sources, [original, amendment]);
+});

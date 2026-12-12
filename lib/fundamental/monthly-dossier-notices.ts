@@ -34,7 +34,7 @@ export function reconcileDossierMonthly(symbol: string, rows: CodalRow[], feed: 
     if (!period) continue;
     const reports = monthly.filter(row => periodOf(row) === period);
     const relevant = notices.filter(n => titleDate(n.title)?.slice(0, 7) === period);
-    if (!relevant.length || !reports.some(productSales)) continue;
+    if (!reports.some(productSales)) continue;
     // Keep unit-review diagnostics and legacy period selection for undisputed filings.
     const serials = new Set(reports.map(row => documentRef(row.source_url ?? "")?.serial));
     const outstanding = relevant.filter(n => {
@@ -46,6 +46,12 @@ export function reconcileDossierMonthly(symbol: string, rows: CodalRow[], feed: 
     for (const row of reports) if (row.id !== choice.point?.reportId) omit.add(row.id);
     if (!choice.point) {
       const sources = [...new Set((outstanding.length ? outstanding : relevant).map(n => documentRef(n.link)?.url).filter((u): u is string => !!u))];
+      if (!sources.length) {
+        for (const row of reports) {
+          const url = documentRef(row.source_url ?? "")?.url;
+          if (url && !sources.includes(url)) sources.push(url);
+        }
+      }
       reviewed.push({ period, reason: choice.reason!, sources });
     }
   }
