@@ -1,4 +1,6 @@
 /** Fixed, deterministic server monitor. No model, user messages, repairs or arbitrary SQL. */
+import { statfsSync } from 'node:fs';
+import { checkDiskSpace } from './disk-space';
 import { spawnSync } from 'node:child_process';
 import { buildDataQualityReport, buildCoordinatorReport, type AgentRun, type AgentCheck } from '../../lib/intelligence/operational-agents';
 
@@ -71,7 +73,7 @@ async function main() {
   const data = buildDataQualityReport(source ?? { snapshot: null, snapshotUpdatedAt: null, codalStateAt: null }, now);
   const checks: AgentCheck[] = [
     { key: 'stored_data_read', label: 'خواندن دادهٔ ذخیره‌شده', state: source ? 'ok' : 'failed', detail: source ? 'خواندن محدود با نقش فقط‌خواندنی موفق بود.' : 'خواندن دادهٔ ذخیره‌شده تأیید نشد.' },
-    ...containerChecks(), await probeAbout(),
+    checkDiskSpace(() => statfsSync('/')), ...containerChecks(), await probeAbout(),
   ];
   const status = checks.some(c => c.state === 'failed') ? 'failed' : checks.some(c => c.state === 'unknown') ? 'unknown' : 'ok';
   const technical: AgentRun = { role: 'site_monitor', status, report: {
