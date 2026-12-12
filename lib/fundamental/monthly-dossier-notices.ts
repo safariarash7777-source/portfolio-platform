@@ -17,6 +17,11 @@ function salesFiling(row: CodalRow): SalesFiling {
     captured_at: row.captured_at ?? null };
 }
 
+function productSales(row: CodalRow) {
+  return row.report_kind === "ن-۳۰" && (row.data.monthly_measure === "sales" ||
+    (!row.data.monthly_measure && documentRef(row.source_url ?? "")?.template === "0"));
+}
+
 // Reconcile product sales before computing cards, product rows or charts. Other
 // monthly measures have their own issuer templates and retain their normal reader.
 export function reconcileDossierMonthly(symbol: string, rows: CodalRow[], feed: SalesNotice[]) {
@@ -29,8 +34,7 @@ export function reconcileDossierMonthly(symbol: string, rows: CodalRow[], feed: 
     if (!period) continue;
     const reports = monthly.filter(row => periodOf(row) === period);
     const relevant = notices.filter(n => titleDate(n.title)?.slice(0, 7) === period);
-    if (!relevant.length || !reports.some(row => row.data.monthly_measure === "sales" ||
-      (!row.data.monthly_measure && documentRef(row.source_url ?? "")?.template === "0"))) continue;
+    if (!relevant.length || !reports.some(productSales)) continue;
     // Keep unit-review diagnostics and legacy period selection for undisputed filings.
     const serials = new Set(reports.map(row => documentRef(row.source_url ?? "")?.serial));
     const outstanding = relevant.filter(n => {
@@ -65,6 +69,6 @@ export async function readDossierMonthlyNotices(symbol: string, rows: CodalRow[]
     }, "codal_feed", filters);
     return reconcileDossierMonthly(symbol, rows, notices);
   } catch {
-    return { rows, review: {unavailable:true, periods:[]} };
+    return { rows: rows.filter(row => !productSales(row)), review: {unavailable:true, periods:[]} };
   }
 }

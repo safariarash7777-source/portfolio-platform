@@ -56,9 +56,13 @@ test("a newly announced Aban amendment withholds just the original month through
     assert.deepEqual(processed.data?.n30?.data.map(r=>r.period_total_amount), [2700000,3013921]);
     assert.equal(processed.data?.n30?.source.records?.[0].id,3);
     noticeUnavailable=true;
+    const expiredAt = later + 7 * 3600000;
+    Date.now = () => expiredAt;
+    assert.equal((await read("test-b")).data?.n30, null);
+    rows.pop(); // Cold worker, only the superseded filing is available.
     const partial = await read("test-c");
     assert.equal(partial.state,"partial");
     assert.equal(partial.data?.monthlyNoticeReview?.unavailable,true);
-    assert.equal(partial.data?.n30?.data.length,2);
+    assert.equal(partial.data?.n30,null);
   } finally { globalThis.fetch = savedFetch; Date.now = savedClock; }
 });

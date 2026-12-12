@@ -543,13 +543,16 @@ export async function readFundamentalsFromSupabase(symbol: string, options?: Fun
     const checked = await readDossierMonthlyNotices(symbol, rows, selected);
     rows = checked.rows;
     review = checked.review;
-    // A feed outage cannot clear a previously observed pending amendment.
-    if (review?.unavailable && hit?.value?.monthlyNoticeReview?.periods.length) {
-      const periods = hit.value.monthlyNoticeReview.periods;
-      const withheld = new Set(periods.map(item => item.period));
-      rows = rows.filter(row => row.report_kind !== "ن-۳۰" ||
-        !withheld.has(row.data.period_end?.replaceAll("/", "-").slice(0, 7)));
-      review = { unavailable: true, periods };
+    // Never mix fresh filings with old notices during an outage.
+    if (review?.unavailable) {
+      const now = Date.now();
+      const previous = activeBinding === binding && requestEpoch === cacheEpoch ? cache.get(cacheKey) : undefined;
+      if (previous?.value && now >= previous.at && now - previous.at < MONTHLY_STALE_LIMIT_MS &&
+          (selected.expiresAt === undefined || selected.expiresAt > now / 1000)) {
+        return { state: "stale", data: { ...previous.value, monthlyNoticeReview: {
+          unavailable: true, periods: previous.value.monthlyNoticeReview?.periods ?? [],
+        } } };
+      }
     }
   }
   let value = rows.length > 0 ? buildFundamentals(symbol, rows) : null;
