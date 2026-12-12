@@ -73,7 +73,7 @@ test("historical amendments still select the screen document after the feed ages
   const revised = filing(6, "1404-08-30", amendment, 125, true);
   const result = reconcileDossierMonthly(symbol, [prior, revised], []);
   assert.deepEqual(result.rows.map(r => r.id), [6]);
-  const unknown = reconcileDossierMonthly(symbol, [prior, {...revised, data:{...revised.data, unit:undefined}}], []);
+  const unknown = reconcileDossierMonthly(symbol, [prior, {...revised, data:{...revised.data, unit:""}}], []);
   assert.deepEqual(unknown.rows, []);
   assert.deepEqual(unknown.review?.periods[0].sources, [original, amendment]);
 });
