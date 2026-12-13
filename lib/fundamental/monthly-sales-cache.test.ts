@@ -50,3 +50,55 @@ test("an expired hosted snapshot triggers one shared direct reread, without rene
   await assert.rejects(read("failed",async()=>yesterday,async()=>{throw new MonthlySourceFailure(true);}));
   await assert.rejects(read("still-old",async()=>yesterday,async()=>yesterday));
 });
+
+test("the first hosted read waits for a shared refresh, even after two hours idle",async()=>{
+  const {oncePerRead}=await import("./monthly-sales-cache");
+  const now=Date.now(), fresh={checkedAt:new Date(now).toISOString(),count:298};
+  const stale={checkedAt:new Date(now-7200000).toISOString(),count:236};
+  const read=createMonthlyCache<typeof fresh>(()=>now);
+  let calls=0;
+  const refresh=oncePerRead(async()=>{calls++;return fresh;});
+  const hosted=async()=>{void refresh();return stale;};
+  for (const result of await Promise.all(Array.from({length:10},()=>read("board",hosted,refresh)))) {
+    assert.deepEqual(result,{snapshot:fresh,readState:"fresh"});
+  }
+  assert.equal(calls,1);
+});
+test("transient failure retains only the newest complete snapshot with its original time",async()=>{
+  let now=Date.now();
+  const read=createMonthlyCache(()=>now);
+  const old={checkedAt:new Date(now).toISOString()};
+  await read("a",async()=>old);
+  now+=7200000;
+  const newer={checkedAt:new Date(now-90000).toISOString()};
+  const offline=async()=>{throw new MonthlySourceFailure(true);};
+  assert.deepEqual(await read("a",async()=>newer,offline),{snapshot:newer,readState:"retained"});
+  assert.deepEqual(await read("a",async()=>old,offline),{snapshot:newer,readState:"retained"});
+  assert.deepEqual(await read("cold",async()=>newer,offline),{snapshot:newer,readState:"retained"});
+  await assert.rejects(read("cold",async()=>newer,async()=>{throw new MonthlySourceFailure(false);}));
+  await assert.rejects(read("cold",offline));
+  await assert.rejects(read("bad",async()=>({checkedAt:"wrong"}),offline));
+});
+
+test("cold retained read survives a second outage and throttling respects the retry clock per key",async()=>{
+  let now=Date.now(),calls=0;
+  const read=createMonthlyCache(()=>now);
+  const old={checkedAt:new Date(now-7200000).toISOString()};
+  const limit=async()=>{calls++;throw new MonthlySourceFailure(true,90000);};
+  assert.equal((await read("x",async()=>old,limit)).snapshot,old);
+  now+=89999;
+  assert.equal((await read("x",limit)).snapshot,old);
+  assert.equal(calls,1);
+  await assert.rejects(read("y",limit));
+  now+=1;
+  assert.equal((await read("x",limit)).snapshot,old);
+  assert.equal(calls,3);
+  now+=MONTHLY_SCREEN_RETAIN_MS;
+  await assert.rejects(read("x",limit));
+});
+test("retry delay accepts HTTP dates and seconds and uses a bounded default for unknowns",async()=>{
+  const {retryDelay}=await import("./monthly-sales-cache");
+  assert.equal(retryDelay("120"),120000);
+  assert.equal(retryDelay(new Date(30000).toUTCString(),1000),29000);
+  assert.equal(retryDelay(null),60000);
+});
