@@ -28,6 +28,17 @@ function binding(): Binding | null {
   return url && anon ? {url,anon} : null;
 }
 type BoundedBinding = Binding & { deadline:AbortSignal };
+const connectionCodes = new Set(["ENETUNREACH", "EHOSTUNREACH", "ECONNREFUSED"]);
+function disconnected(error: Error): boolean {
+  const cause = error.cause ?? error;
+  const isOffline = (entry: unknown) =>
+    connectionCodes.has((entry as {code?: string} | null)?.code ?? "");
+  // Dual-stack connection attempts can report multiple failures. Never mask
+  // a certificate or unknown failure just because one address was offline.
+  if (cause instanceof AggregateError) return cause.errors.length > 0 && cause.errors.every(isOffline);
+  return isOffline(cause);
+}
+
 async function read<T>(db:BoundedBinding, table:string, filters:URLSearchParams): Promise<T[]> {
   const url=db.url.replace(/\/+$/,"")+"/rest/v1/"+table+"?"+filters;
   for (let attempt=0; attempt<2; attempt++) {
@@ -53,7 +64,8 @@ async function read<T>(db:BoundedBinding, table:string, filters:URLSearchParams)
       logStoredReadFailure({route:"monthly-sales",phase,elapsedMs:Date.now()-started,upstreamStatus:status,error});
       const cause=(error as {cause?:{code?:string}} | null)?.cause?.code;
       const transient=error instanceof MonthlySourceFailure ? error.transient :
-        error instanceof Error && (["TimeoutError","AbortError"].includes(error.name) ||
+        error instanceof Error && ((phase === "request" && disconnected(error)) ||
+          ["TimeoutError","AbortError"].includes(error.name) ||
           ["ECONNRESET","ETIMEDOUT","UND_ERR_CONNECT_TIMEOUT","UND_ERR_HEADERS_TIMEOUT","UND_ERR_BODY_TIMEOUT","UND_ERR_SOCKET","EAI_AGAIN"].includes(cause ?? ""));
       if (!transient || status===429 || db.deadline.aborted || attempt===1) throw error instanceof MonthlySourceFailure ? error : new MonthlySourceFailure(transient);
     }
