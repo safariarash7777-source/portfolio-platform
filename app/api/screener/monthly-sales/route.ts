@@ -4,7 +4,7 @@ import { fundamentalReadPair } from "@/lib/fundamental/read-config.server";
 import { unstable_cache } from "next/cache";
 import { createHash } from "node:crypto";
 import { logStoredReadFailure, type StoredReadPhase } from "@/lib/stored-read-diagnostics";
-import { createMonthlyCache, applySalesThreshold, MonthlySourceFailure } from "@/lib/fundamental/monthly-sales-cache";
+import { retryDelay, oncePerRead, createMonthlyCache, applySalesThreshold, MonthlySourceFailure } from "@/lib/fundamental/monthly-sales-cache";
 import { MONTHLY_SCREEN_FRESH_MS } from "@/lib/fundamental/monthly-sales-clocks";
 import type { MonthlySalesScreen, ScreenUniverse } from "@/lib/fundamental/monthly-sales-screen";
 import { monthOffset, monthlySalesScreen, salesHistory, type SalesFiling, type SalesNotice, type ScreenIssuer } from "@/lib/fundamental/monthly-sales-screen";
@@ -28,9 +28,21 @@ function binding(): Binding | null {
   return url && anon ? {url,anon} : null;
 }
 type BoundedBinding = Binding & { deadline:AbortSignal };
+const connectionCodes = new Set(["ENETUNREACH", "EHOSTUNREACH", "ECONNREFUSED"]);
+function disconnected(error: Error): boolean {
+  const cause = error.cause ?? error;
+  const isOffline = (entry: unknown) =>
+    connectionCodes.has((entry as {code?: string} | null)?.code ?? "");
+  // Dual-stack connection attempts can report multiple failures. Never mask
+  // a certificate or unknown failure just because one address was offline.
+  if (cause instanceof AggregateError) return cause.errors.length > 0 && cause.errors.every(isOffline);
+  return isOffline(cause);
+}
+
 async function read<T>(db:BoundedBinding, table:string, filters:URLSearchParams): Promise<T[]> {
   const url=db.url.replace(/\/+$/,"")+"/rest/v1/"+table+"?"+filters;
   for (let attempt=0; attempt<2; attempt++) {
+    db.deadline.throwIfAborted();
     const started=Date.now();
     let phase:StoredReadPhase="request";
     let status:number|undefined;
@@ -42,7 +54,7 @@ async function read<T>(db:BoundedBinding, table:string, filters:URLSearchParams)
       phase="headers";
       if (!response.ok) {
         await response.body?.cancel();
-        throw new MonthlySourceFailure(status===408 || status===429 || status>=500);
+        throw new MonthlySourceFailure(status===408 || status===429 || status>=500, status===429 ? retryDelay(response.headers.get("retry-after")) : 0);
       }
       phase="body";
       const records:unknown=await response.json();
@@ -52,9 +64,10 @@ async function read<T>(db:BoundedBinding, table:string, filters:URLSearchParams)
       logStoredReadFailure({route:"monthly-sales",phase,elapsedMs:Date.now()-started,upstreamStatus:status,error});
       const cause=(error as {cause?:{code?:string}} | null)?.cause?.code;
       const transient=error instanceof MonthlySourceFailure ? error.transient :
-        error instanceof Error && (["TimeoutError","AbortError"].includes(error.name) ||
+        error instanceof Error && ((phase === "request" && disconnected(error)) ||
+          ["TimeoutError","AbortError"].includes(error.name) ||
           ["ECONNRESET","ETIMEDOUT","UND_ERR_CONNECT_TIMEOUT","UND_ERR_HEADERS_TIMEOUT","UND_ERR_BODY_TIMEOUT","UND_ERR_SOCKET","EAI_AGAIN"].includes(cause ?? ""));
-      if (!transient || status===429 || db.deadline.aborted || attempt===1) throw new MonthlySourceFailure(transient);
+      if (!transient || status===429 || db.deadline.aborted || attempt===1) throw error instanceof MonthlySourceFailure ? error : new MonthlySourceFailure(transient);
     }
   }
   throw new MonthlySourceFailure(true);
@@ -104,17 +117,23 @@ export async function GET(req:Request) {
   const historyHeaders: Record<string,string> = symbol ? {"X-Monthly-History-Binding":digest} : {};
   try {
     const key=JSON.stringify([digest,period,symbol,universe]);
-    const refresh = () => load({...db,deadline:AbortSignal.timeout(46000)},period,symbol,universe);
+    const refresh = oncePerRead(async () => {
+      const tasks=new AbortController();
+      const deadline=AbortSignal.any([tasks.signal,AbortSignal.timeout(46000)]);
+      try { return await load({...db,deadline},period,symbol,universe); }
+      finally { tasks.abort(); }
+    });
     // The hosted Next data cache shares complete snapshots across cold workers.
     // Only public results enter it; neither credentials nor thresholds enter its key.
     const hosted = process.env.VERCEL === "1"
-      ? unstable_cache(refresh,["monthly-sales-complete-v2",key],{revalidate:MONTHLY_SCREEN_FRESH_MS/1000})
+      ? unstable_cache(refresh,["monthly-sales-complete-v3",key],{revalidate:MONTHLY_SCREEN_FRESH_MS/1000})
       : refresh;
     const {snapshot,readState} = await cached(key,hosted,hosted === refresh ? undefined : refresh);
     const body = "rows" in snapshot ? applySalesThreshold(snapshot,minGrowth) : snapshot;
-    return NextResponse.json({...body,readState},{headers:{...historyHeaders,"Cache-Control":readState==="retained"?"no-store":"public, max-age=0, s-maxage=30, must-revalidate"}});
+    return NextResponse.json({...body,readState},{headers:{...historyHeaders,"Cache-Control":"no-store"}});
   } catch (error) {
-    const retryHeaders = error instanceof MonthlySourceFailure && error.transient ? historyHeaders : {};
+    const retryHeaders:Record<string,string> = error instanceof MonthlySourceFailure && error.transient ? {...historyHeaders} : {};
+    if (error instanceof MonthlySourceFailure && error.retryMs > 0) retryHeaders["Retry-After"]=String(Math.ceil(error.retryMs/1000));
     return NextResponse.json({error:"خواندن کامل گزارش‌ها یا جامعهٔ بازار ممکن نشد."},{status:503,headers:{...retryHeaders,"Cache-Control":"no-store"}});
   }
 }
