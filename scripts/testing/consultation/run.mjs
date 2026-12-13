@@ -85,8 +85,25 @@ try{
   sql(readFileSync(new URL('../../../sql/test/portfolio_precondition.sql',import.meta.url),'utf8'));
   for(const file of ['sql/phase32_member_holdings.sql','supabase/migrations/20261003094257_recovery_personal_balance_sheet_core.sql','sql/phase34_research_workbook_versions.sql','supabase/migrations/20261019215549_personal_cash_flow_versions.sql','sql/member_goals_versions_20261023.sql'])sql(readFileSync(new URL('../../../'+file,import.meta.url),'utf8'));
   sql(`INSERT INTO auth.users(id) VALUES('${A}'),('${B}'),('${O}'),('${X}'); INSERT INTO public.profiles(id,role) VALUES('${A}','user'),('${B}','user'),('${O}','admin'),('${X}','admin')`);
+  sql(readFileSync(new URL('../../../sql/phase11_access_tiers.sql',import.meta.url),'utf8'));
   const before=sql(inventory);sql(migration);
+  sql(readFileSync(new URL('../../../sql/consultation_entitlement_gate.sql',import.meta.url),'utf8'));
   sql(`INSERT INTO public.consultation_advisors(user_id,display_name,is_owner) VALUES('${O}','مالک ساختگی',true),('${X}','مدیر نامرتبط ساختگی',false)`);
+  check('neither ordinary membership nor webinar, manual, future, expired, revoked or another member entitlement grants consent',()=>{
+   const grant=()=>as('authenticated',A,call(req(A,{kind:'grant',advisorId:O,clientLabel:'synthetic'})));
+   denied(grant(),'42501');
+   sql(`INSERT INTO public.entitlements(user_id,kind,starts_at,expires_at,revoked_at) VALUES
+    ('${A}','webinar',now(),now()+interval '1 day',NULL),
+    ('${A}','manual',now(),now()+interval '1 day',NULL),
+    ('${A}','consulting',now()+interval '1 day',now()+interval '2 days',NULL),
+    ('${A}','consulting',now()-interval '1 day',now(),NULL),
+    ('${A}','consulting',now()-interval '1 day',now()+interval '1 day',now()),
+    ('${B}','consulting',now(),now()+interval '1 day',NULL)`);
+   denied(grant(),'42501');
+   assert.equal(sql('SELECT count(*) FROM public.consultation_relationships'),'0');
+   assert.equal(sql('SELECT count(*) FROM public.consultation_command_receipts'),'0');
+   sql(`INSERT INTO public.entitlements(user_id,kind,expires_at,source) VALUES('${A}','consulting',now()+interval '1 day','active-fixture')`);
+  });
   let relation,v1,v2,draft,approval;
   const workflow=(kind,session)=>req(O,{kind,relationshipId:relation,sessionId:session.id,contentHash:session.contentHash,note:'INTERNAL_ONLY'});
   check('nine forced-RLS tables and all direct authenticated writes/reads closed; wrappers restricted',()=>{
@@ -201,6 +218,15 @@ try{
    sql(as('authenticated',O,`INSERT INTO public.research_workbook_versions(id,workbook_id,version,title,body) VALUES('${tieId}','${tieWorkbook}',1,'Synthetic tie',${quote(researchBody)}::jsonb);INSERT INTO public.research_workbook_reviews(version_id,decision) VALUES('${tieId}','approved_internal'),('${tieId}','returned')`));
    const tieDraft=req(O,{...draft.command,sessionKey:randomUUID(),baseVersion:0,body:{...sourcedBody,researchVersionIds:[tieId]}});
    denied(as('authenticated',O,call(tieDraft)),'22023');
+  });
+  check('loss of independent consulting entitlement hides the dossier and blocks new actions while keeping member history and revocation available',()=>{
+   sql(`UPDATE public.entitlements SET revoked_at=now() WHERE user_id='${A}' AND source='active-fixture'`);
+   assert.equal(read(O).relationships.length,0);
+   denied(as('authenticated',O,`SELECT public.load_consultation('${relation}')`),'42501');
+   denied(as('authenticated',O,call(req(O,{...draft.command,baseVersion:3}))),'42501');
+   denied(as('authenticated',A,call(req(A,{kind:'grant',advisorId:O,clientLabel:'عضو ساختگی A'}))),'42501');
+   assert.equal(read(A,relation).sessions.length,1);
+   assert.equal(read(A,relation).notes.length,0);
   });
   check('member revocation blocks advisor next read and all new mutations; member history retained',()=>{
    const input=req(A,{kind:'revoke',relationshipId:relation});send(A,input);assert.equal(send(A,input).reused,true);

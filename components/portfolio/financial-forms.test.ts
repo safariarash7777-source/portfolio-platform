@@ -5,6 +5,61 @@ import { postFinancialSnapshot } from "../../lib/portfolio/financialHttp";
 const receipt = { version_id: "11111111-1111-4111-8111-111111111111", version: 2, position_count: 1, reused: false };
 const asset = { positionKey: "gold", manualLabel: "طلای ساختگی", symbol: null, assetClass: "gold", qty: null, unit: "قلم", costBasis: null, asOf: "2026-10-03", ownershipPct: 50, valuationMode: "declared", declaredValue: 2000, valuationSource: "ساختگی", valuationAsOf: "2026-10-03", valuationStatus: "valid" };
 const debt = { debt_key: "d", title: "وام ساختگی", kind: "loan", balance_toman: 1500, currency: "IRT", balance_as_of: "2026-10-03", next_installment_toman: null, next_due_on: null, note: null };
+test("holdings preview keeps valid ownership amounts while another row is incomplete", async () => {
+  const ui = mountFinancialForm("components/portfolio/HoldingsWorkbench.tsx", {
+    ready: true, targetFailed: false, activeVersion: 1, latestVersion: 1,
+    history: [], activePositions: [asset], rows: [], gaps: [], definitive: false,
+    notes: [], totalValue: null, showComparison: false, showImport: false,
+  });
+
+  await ui.submit("افزودن قلم");
+  assert.match(ui.text(), /ارزش سهم شما از اقلام قیمت‌دار · ۱[٬,]۰۰۰ تومان/);
+  assert.match(ui.text(), /۱ از ۲ قلم قیمت‌دار/);
+  assert.match(ui.text(), /۱ قلم تکمیل نشده است/);
+  assert.match(ui.text(), /ارزش کل هنوز نامشخص است/);
+
+  const symbol = ui.find("input", element => element.props["aria-label"] === "نماد دارایی");
+  (symbol.props.onChange as (event: { target: { value: string } }) => void)({ target: { value: "نماد ساختگی" } });
+  ui.render();
+  const mode = ui.find("select", element => element.props.value === "market");
+  (mode.props.onChange as (event: { target: { value: string } }) => void)({ target: { value: "declared" } });
+  ui.render();
+  assert.match(ui.text(), /ارزش سهم شما از اقلام قیمت‌دار · ۱[٬,]۰۰۰ تومان/);
+  assert.match(ui.text(), /۱ قلم تکمیل نشده است/);
+  assert.equal(ui.navigation.length, 0);
+});
+test("holdings preview excludes duplicate keys and still values unrelated assets", async () => {
+  const ui = mountFinancialForm("components/portfolio/HoldingsWorkbench.tsx", {
+    ready: true, targetFailed: false, activeVersion: 1, latestVersion: 1,
+    history: [], activePositions: [asset, { ...asset, positionKey: "silver", manualLabel: "نقرهٔ ساختگی", ownershipPct: 100, declaredValue: 6500 }],
+    rows: [], gaps: [], definitive: false, notes: [], totalValue: null, showComparison: false, showImport: false,
+  });
+  const changeField = (tag: "input" | "select", match: (props: Record<string, unknown>) => boolean, value: string) => {
+    const field = ui.find(tag, element => match(element.props));
+    (field.props.onChange as (event: { target: { value: string } }) => void)({ target: { value } });
+    ui.render();
+  };
+
+  await ui.submit("افزودن قلم");
+  changeField("select", props => props["aria-label"] === "نوع ثبت دارایی" && props.value === "symbol", "manual");
+  changeField("input", props => props["aria-label"] === "عنوان دارایی دستی" && props.value === "", "gold");
+  changeField("select", props => props.value === "unpriced", "declared");
+  changeField("input", props => props.inputMode === "numeric" && props.value === "", "3000");
+  const source = ui.elements().find(element => element.type === "label"
+    && Array.isArray(element.props.children) && element.props.children[0]?.props?.children === "منبع ارزش‌گذاری"
+    && element.props.children[1]?.props?.value === "");
+  assert.ok(Array.isArray(source?.props.children));
+  source.props.children[1].props.onChange({ target: { value: "منبع ساختگی" } });
+  ui.render();
+
+  assert.match(ui.text(), /ارزش سهم شما از اقلام قیمت‌دار · ۶٬۵۰۰ تومان/);
+  assert.match(ui.text(), /۱ از ۳ قلم قیمت‌دار/);
+  assert.match(ui.text(), /۲ قلم شناسهٔ تکراری دارند/);
+  assert.match(ui.text(), /ارزش کل هنوز نامشخص است/);
+  await ui.submit("ذخیرهٔ نسخهٔ تازه");
+  assert.match(ui.text(), /یک قلم دوبار وارد شده است/);
+  assert.equal(ui.navigation.length, 0);
+});
 for (const [instant, day] of [["2026-10-19T20:29:59Z", "2026-10-19"], ["2026-10-19T20:30:00Z", "2026-10-20"], ["2026-10-19T23:59:59Z", "2026-10-20"]]) {
  test(`new asset and debt dates use Tehran calendar at ${instant} without rewriting stored dates`, async t => {
   t.mock.timers.enable({ apis: ["Date"], now: new Date(instant) });
@@ -210,4 +265,37 @@ for (const kind of ["holdings", "debts"] as const) for (const phase of ["fetch",
   assert.equal(bodies[1], bodies[0]); assert.equal(writes, 1); assert.equal(ui.navigation.length, 1);
   assert.equal(JSON.parse(bodies[1]).base_version, 1); assert.match(ui.navigation[0], new RegExp(receipt.version_id));
  } finally { globalThis.fetch = prior; t.mock.timers.reset(); }
+});
+
+test("first holding previews a 50% share of 2 million toman and never submits a blank second row", async () => {
+  const ui = mountFinancialForm("components/portfolio/HoldingsWorkbench.tsx", {
+    ready: true, targetFailed: false, activeVersion: null, latestVersion: 0,
+    history: [], activePositions: [], rows: [], gaps: [], definitive: false,
+    notes: [], totalValue: null, showComparison: false, showImport: false,
+  });
+  const change = (tag: "input" | "select", label: string, value: string) => {
+    const field = ui.find(tag, node => node.props["aria-label"] === label);
+    (field.props.onChange as (event: { target: { value: string } }) => void)({ target: { value } });
+    ui.render();
+  };
+  change("select", "نوع ثبت دارایی", "manual");
+  change("input", "عنوان دارایی دستی", "طلای آزمایشی");
+  const mode = ui.find("select", node => node.props.value === "unpriced");
+  (mode.props.onChange as (event: { target: { value: string } }) => void)({ target: { value: "declared" } });
+  ui.render();
+  change("input", "ارزش کل قلم پیش از سهم مالکیت", "۲۰۰۰۰۰۰");
+  change("input", "سهم مالکیت شما (درصد)", "۵۰");
+  const source = ui.elements().find(node => node.type === "label" && Array.isArray(node.props.children)
+    && node.props.children[0]?.props?.children === "منبع ارزش‌گذاری");
+  assert.ok(Array.isArray(source?.props.children));
+  source.props.children[1].props.onChange({ target: { value: "اظهار آزمایشی" } });
+  ui.render();
+  assert.match(ui.text(), /ارزش سهم شما از اقلام قیمت‌دار · ۱٬۰۰۰٬۰۰۰ تومان/);
+  assert.match(ui.text(), /۱ از ۱ قلم قیمت‌دار/);
+  await ui.submit("افزودن قلم");
+  await ui.submit("ذخیرهٔ نسخهٔ تازه");
+  assert.match(ui.text(), /نام یا نماد هر قلم را وارد کنید/);
+  assert.match(ui.text(), /۱٬۰۰۰٬۰۰۰ تومان/);
+  assert.match(ui.text(), /ارزش کل هنوز نامشخص است/);
+  assert.equal(ui.navigation.length, 0);
 });

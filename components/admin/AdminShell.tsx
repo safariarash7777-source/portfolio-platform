@@ -82,6 +82,7 @@ const NAV_GROUPS: NavGroup[] = [
       { key: "portfolio", label: "پرتفوی‌ها", href: "/admin/manage?tab=portfolio", icon: <PieChart size={18} /> },
       { key: "payments", label: "پرداخت‌ها", href: "/admin/manage?tab=payments", icon: <CreditCard size={18} /> },
       { key: "waitlist", label: "لیست انتظار", href: "/admin/manage?tab=waitlist", icon: <Mail size={18} /> },
+      { key: "services", label: "محصولات و خدمات", href: "/admin/services", icon: <BookOpen size={18} /> },
       { key: "webinars", label: "وبینارها", href: "/admin/webinars", icon: <Video size={18} /> },
     ],
   },
@@ -98,9 +99,11 @@ const NAV_GROUPS: NavGroup[] = [
 ];
 
 export default function AdminShell({
+  services = false,
   userEmail,
   children,
 }: {
+  services?: boolean;
   userEmail: string;
   children: ReactNode;
 }) {
@@ -140,6 +143,7 @@ export default function AdminShell({
     if (item.key === "notes") return pathname.startsWith("/admin/notes");
     if (item.key === "analyses") return pathname.startsWith("/admin/analyses");
     if (item.key === "content") return pathname.startsWith("/admin/content");
+    if (item.key === "services") return pathname === "/admin/services";
     if (item.key === "webinars") return pathname.startsWith("/admin/webinars");
     if (item.key === "market") return pathname.startsWith("/admin/radar");
     if (item.key === "fx") return pathname.startsWith("/admin/fx");
@@ -167,6 +171,7 @@ export default function AdminShell({
           </p>
           <div className="flex flex-col gap-1">
             {group.items.map((item) => {
+              if(item.key==="services"&&!services)return null;
               const active = isActive(item);
               if (item.soon) {
                 return (

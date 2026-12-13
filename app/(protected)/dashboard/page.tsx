@@ -1,3 +1,5 @@
+import { servicesEnabled } from "@/lib/service-center/enabled";
+import ServiceCenter from "@/components/ServiceCenter";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -5,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import DashboardClient from "./DashboardClient";
+import MemberLogout from "@/components/dashboard/MemberLogout";
 import PersonalFinance, { type MemberFinanceSummary } from "@/components/dashboard/PersonalFinance";
 import AccessStatusCard from "@/components/dashboard/AccessStatusCard";
 import { getAccess } from "@/lib/access";
@@ -164,6 +167,9 @@ export default async function DashboardPage() {
     targetState: memberSnapshot.targetState ?? "error",
   };
 
+  const access = await getAccess();
+
+  const servicesLink = servicesEnabled() ? <div className="mx-auto max-w-6xl px-5 pt-4"><Link className="btn btn-outline" href={profileRes.data?.role==="admin"?"/admin/services":"#services"}>خدمات و سفارش‌های من ↓</Link></div> : null;
   // A failed read is not a new member or an empty risk history.
   if (profileRes.error || !profileRes.data || assessmentRes.error || scoreHistoryRes.error) {
     return (
@@ -173,15 +179,19 @@ export default async function DashboardPage() {
           <div role="alert" className="card p-6 space-y-4">
             <p>اطلاعات پروفایل یا سابقهٔ ارزیابی ریسک دریافت نشد. بخش ارزیابی ریسک تا بازیابی اطلاعات نمایش داده نمی‌شود؛ دفتر مالی شما در ادامه در دسترس است.</p>
             <a href="/dashboard" className="btn btn-outline">تلاش دوباره</a>
+            <MemberLogout />
           </div>
+          {servicesLink}
           <PersonalFinance summary={memberFinance} />
+          <AccessStatusCard access={access} />
+          {servicesEnabled() && (profileRes.data?.role==="admin" ? <Link href="/admin/services">مدیریت خدمات ←</Link> : <section id="services"><ServiceCenter admin={false} /></section>)}
         </main>
         <Footer />
       </>
     );
   }
 
-  const access = await getAccess();
+
 
   const seenSet = new Set((seenRes.data ?? []).map((d) => d.announcement_id));
   const announcements = (announcementsRes.data ?? []).map((a) => ({
@@ -193,6 +203,7 @@ export default async function DashboardPage() {
     <>
       <Navbar />
       <main id="main-content" style={{ background: "var(--bg)", minHeight: "calc(100vh - 72px)" }}>
+        {servicesLink}
         <DashboardClient
           userId={user.id}
           userEmail={user.email ?? ""}
@@ -221,6 +232,7 @@ export default async function DashboardPage() {
         />
         <div className="mx-auto w-full max-w-6xl px-5 pb-6 space-y-4">
           <AccessStatusCard access={access} />
+          {servicesEnabled() && (profileRes.data?.role==="admin" ? <Link href="/admin/services">مدیریت خدمات ←</Link> : <section id="services"><ServiceCenter admin={false} /></section>)}
         </div>
         <div className="mx-auto w-full max-w-6xl px-5 pb-8">
           {/* بستنِ حلقه: از داشبورد به میزِ بازار. طرفِ دیگرِ همین مسیر در

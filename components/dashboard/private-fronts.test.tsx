@@ -38,3 +38,48 @@ test("desk prioritizes research and authorized case review; delayed source is no
   for(const route of ["/admin/research","/admin/consultation","/admin/overview","/symbol/فولاد#fundamental"]) assert.ok(body.includes('href="'+route+'"'));
   assert.doesNotMatch(body,/پروندهٔ مالی من|href="\/dashboard|در صف تأیید:|تومان/);
 });
+
+test("an unpriced asset opens its own editor and a missing value leaves a gap next to the verified point", () => {
+  const summary: MemberFinanceSummary = {
+    ...fixture, assetsState: "ready", assetCount: 1, version: 2,
+    picture: {
+      assets: null, debts: null, net: null, estimated: false, stale: false, pricesFailed: false,
+      due: null, incompleteSchedule: false,
+      positions: [{ id: "sample-asset", name: "سهام نمونه", amount: null, source: null, asOf: null, weight: null, estimated: false }],
+      history: { state: "ready", points: [
+        { id: "first", version: 1, date: "2026-11-29T10:00:00Z", amount: 1000000, estimated: true },
+        { id: "second", version: 2, date: "2026-12-01T10:00:00Z", amount: null, estimated: false },
+      ] },
+    },
+  };
+  const page = renderToStaticMarkup(<Member summary={summary} />);
+  assert.match(page, /href="\/dashboard\/holdings#position-sample-asset"/);
+  const plot = page.match(/<svg[^>]*class="dos-plot"[^>]*>([\s\S]*?)<\/svg>/)?.[1];
+  assert.ok(plot);
+  assert.equal((plot.match(/<circle /g) ?? []).length, 1);
+  assert.doesNotMatch(plot, /<polyline /);
+});
+
+test("the first dated asset draws one point without implying a trend or inventing a missing value", () => {
+  for (const amount of [1000000, 0, null]) {
+    const summary: MemberFinanceSummary = {
+      ...fixture, assetsState: "ready", assetCount: 1, version: 1,
+      picture: {
+        assets: amount, debts: null, net: null, estimated: false, stale: false, pricesFailed: false,
+        due: null, incompleteSchedule: false, positions: [],
+        history: { state: "ready", points: [
+          { id: "first", version: 1, date: "2026-12-01T10:00:00Z", amount, estimated: false },
+        ] },
+      },
+    };
+    const page = renderToStaticMarkup(<Member summary={summary} />);
+    const plot = page.match(/<svg[^>]*class="dos-plot"[^>]*>([\s\S]*?)<\/svg>/)?.[1];
+    if (amount === null) assert.equal(plot, undefined);
+    else {
+      assert.ok(plot);
+      assert.match(plot, /<circle cx="150"/);
+      assert.doesNotMatch(plot, /NaN|Infinity|<polyline /);
+      assert.match(page, /یک نسخهٔ قیمت‌دار ثبت شده است/);
+    }
+  }
+});

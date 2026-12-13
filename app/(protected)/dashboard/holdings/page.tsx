@@ -76,6 +76,7 @@ export default async function HoldingsPage({
         totalValue={null}
         showComparison={false}
         showImport={false}
+        priceRows={prices.data ?? []}
       />
       </section>
       <BalanceSheetSummary historical={historical} sheet={sheet} version={snapshot.holdings?.version ?? null} />

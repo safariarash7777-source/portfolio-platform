@@ -1,3 +1,4 @@
+import { servicesEnabled } from "@/lib/service-center/enabled";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/admin/AdminShell";
@@ -27,5 +28,5 @@ export default async function AdminLayout({
 
   if (profile?.role !== "admin") redirect("/dashboard");
 
-  return <AdminShell userEmail={user.email ?? ""}>{children}</AdminShell>;
+  return <AdminShell services={servicesEnabled()} userEmail={user.email ?? ""}>{children}</AdminShell>;
 }

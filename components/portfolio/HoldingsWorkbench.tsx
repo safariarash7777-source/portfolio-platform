@@ -9,6 +9,8 @@ import { toPersianDigits, toLatinDigits, formatToman, formatJalali } from "@/lib
 import type { AssetClassRow, CoverageGap, HoldingPosition } from "@/lib/portfolio/contracts";
 import { normalisePosition } from "@/lib/portfolio/financialInput";
 import { positionFromStored } from "@/lib/portfolio/balanceSheet";
+import { valuePositions } from "@/lib/portfolio/valuation";
+import type { SymbolHistoryRow } from "@/lib/portfolio/prices";
 import HoldingsImportPreview from "./HoldingsImportPreview";
 import { financialSaveAttempt, sendFinancialAttempt, type FinancialSaveAttempt } from "@/lib/portfolio/saveAttempt";
 
@@ -101,6 +103,7 @@ export default function HoldingsWorkbench({
   totalValue,
   showComparison = true,
   showImport = true,
+  priceRows = [],
 }: {
   ready: boolean;
   targetFailed: boolean;
@@ -116,6 +119,7 @@ export default function HoldingsWorkbench({
   totalValue: number | null;
   showComparison?: boolean;
   showImport?: boolean;
+  priceRows?: readonly SymbolHistoryRow[];
 }) {
 
   const historical = activeVersion !== null && activeVersion !== latestVersion;
@@ -189,12 +193,28 @@ export default function HoldingsWorkbench({
     unit: r.unit.trim(), cost_basis: r.costBasis.trim() || null, as_of: r.asOf, title: r.title, ownership_pct: r.ownershipPct,
     valuation_mode: r.valuationMode, declared_value: r.declaredValue, currency: r.currency, valuation_source: r.valuationSource,
     valuation_as_of: r.valuationAsOf, valuation_status: r.valuationStatus });
-  let importCurrent: HoldingPosition[] | null = null;
-  try {
-    const nonblank = rows.filter(r => r.label || r.qty || r.costBasis || r.title || r.declaredValue);
-    importCurrent = nonblank.map(r => positionFromStored(normalisePosition(draftInput(r))));
-  } catch { /* Incomplete unsaved rows must not disappear when a file is applied. */ }
-
+  const enteredRows = rows.filter(r => r.label || r.qty || r.costBasis || r.title || r.declaredValue);
+  const validPositions = enteredRows.flatMap(row => {
+    try {
+      return [positionFromStored(normalisePosition(draftInput(row)))];
+    } catch {
+      return [];
+    }
+  });
+  // Applying an import must preserve unfinished entries in the form.
+  const importCurrent = validPositions.length === enteredRows.length ? validPositions : null;
+  const seenKeys = new Set<string>();
+  const duplicateKeys = new Set<string>();
+  for (const { positionKey } of validPositions) {
+    if (seenKeys.has(positionKey)) duplicateKeys.add(positionKey);
+    seenKeys.add(positionKey);
+  }
+  const previewPositions = validPositions.filter(({ positionKey }) => !duplicateKeys.has(positionKey));
+  const incompleteCount = rows.length - validPositions.length;
+  const duplicateCount = validPositions.length - previewPositions.length;
+  const draft = !historical && editor.active && enteredRows.length > 0
+    ? valuePositions(previewPositions, priceRows, new Date())
+    : null;
   const submit = async () => {
     if (saveLock.current || completed.current || conflict || activeVersion !== null && activeVersion !== latestVersion || !editor.acquire()) return;
     setError("");
@@ -265,7 +285,7 @@ export default function HoldingsWorkbench({
       >
         <AlertCircle size={15} className="mt-0.5 shrink-0" />
         <span>
-          دریافت دارایی انجام نشد؛ ممکن است سرویس یا زیرساخت لازم در دسترس نباشد. برای تلاش مجدد صفحه را تازه کنید.
+          دریافت دارایی انجام نشد. <button type="button" className="underline" onClick={() => router.refresh()}>تلاش دوباره برای دریافت دارایی</button>
         </span>
       </div>
     );
@@ -278,8 +298,8 @@ export default function HoldingsWorkbench({
       }} />}
       {showImport && importCurrent === null && <p role="status">برای ورود فایل، ابتدا ردیف‌های نیمه‌کارهٔ فرم را تکمیل کنید؛ ورودی فعلی شما حفظ شده است.</p>}
       {/* ثبت */}
-      <div className="card-elevated p-6 space-y-4">
-        <h3 className="font-display font-bold text-lg" style={{ color: "var(--navy-deep)" }}>
+      <div className="card-elevated space-y-4 border-s-4 border-s-[var(--gold)] p-4 sm:p-6">
+        <h3 className="font-display font-bold text-lg" style={{ color: "var(--heading)" }}>
           {historical ? "دارایی‌های ثبت‌شده در این نسخه" : "ثبت و اصلاح دارایی"}
         </h3>
         <details className="text-sm">
@@ -290,8 +310,8 @@ export default function HoldingsWorkbench({
 
         <div className="space-y-3">
           {rows.map((r, i) => (
-            <fieldset key={i} className="rounded-xl border p-4 space-y-3" style={{ borderColor: "var(--line)" }}>
-            <legend className="text-sm font-bold">دارایی {toPersianDigits(i + 1)}</legend>
+            <fieldset key={i} id={r.positionKey ? `position-${r.positionKey}` : undefined} tabIndex={-1} className="scroll-mt-24 rounded-xl border p-4 space-y-3 target:ring-2 target:ring-[var(--gold)]" style={{ borderColor: "var(--line)" }}>
+            <legend className="text-sm font-bold">{r.title || r.label || `دارایی ${toPersianDigits(i + 1)}`}</legend>
             <div className="grid grid-cols-1 md:grid-cols-6 gap-2 items-end">
               <label className="md:col-span-2 space-y-1">
                 <span className="block text-xs font-bold" style={{ color: "var(--text-2)" }}>
@@ -337,26 +357,28 @@ export default function HoldingsWorkbench({
                   onChange={(e) => patch(i, { unit: e.target.value })} /></label>
                 <button type="button" aria-label="حذف قلم از نسخهٔ تازه" disabled={editingLocked}
                   onClick={() => editRows((rs) => rs.filter((_, j) => j !== i))}
-                  className="px-2 rounded-lg disabled:opacity-40"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg disabled:opacity-40"
                   style={{ border: "1px solid var(--line)", color: "var(--danger)" }}>
                   <Trash2 size={14} />
                 </button>
               </div>
             </div>
-            <details className="rounded-lg border p-3" open={r.valuationMode === "declared" || undefined}>
-              <summary className="cursor-pointer text-sm font-bold">مالکیت، تاریخ و ارزش‌گذاری</summary>
-              <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
-              <label className="space-y-1"><span className="text-xs">عنوان اختیاری دارایی</span><input className="input w-full" value={r.title} disabled={editingLocked} maxLength={300} onChange={e => patch(i, { title: e.target.value })} /></label>
-              <label className="space-y-1"><span className="text-xs">سهم مالکیت شما (درصد)</span><input className="input w-full" inputMode="decimal" value={r.ownershipPct} disabled={editingLocked} onChange={e => patch(i, { ownershipPct: e.target.value })} /></label>
-              <label className="space-y-1"><span className="text-xs">تاریخ ثبت مقدار (میلادی)</span><input type="date" className="input w-full" value={r.asOf} disabled={editingLocked} onChange={e => patch(i, { asOf: e.target.value })} /></label>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <label className="space-y-1"><span className="text-xs">روش ارزش‌گذاری</span><select className="input w-full" value={r.valuationMode} disabled={editingLocked} onChange={e => patch(i, { valuationMode: e.target.value as Row["valuationMode"] })}><option value="market">قیمت بازار با منبع و تاریخ</option><option value="declared">ارزش اظهارشدهٔ کل قلم</option><option value="unpriced">قیمت ناموجود؛ قابل ثبت</option></select></label>
               {r.valuationMode === "declared" && <>
-                <label className="space-y-1"><span className="text-xs">ارزش کل قلم پیش از سهم مالکیت</span><input className="input w-full" inputMode="numeric" value={r.declaredValue} disabled={editingLocked} onChange={e => patch(i, { declaredValue: e.target.value })} /></label>
+                <label className="space-y-1"><span className="text-xs">ارزش کل قلم پیش از سهم مالکیت</span><input className="input w-full" aria-label="ارزش کل قلم پیش از سهم مالکیت" inputMode="numeric" value={r.declaredValue} disabled={editingLocked} onChange={e => patch(i, { declaredValue: e.target.value })} /></label>
                 <label className="space-y-1"><span className="text-xs">واحد پول ارزش اظهارشده</span><select className="input w-full" value={r.currency} disabled={editingLocked} onChange={e => patch(i, { currency: e.target.value as Row["currency"] })}><option value="IRT">تومان</option><option value="IRR">ریال (۱۰ ریال = ۱ تومان)</option></select></label>
                 <label className="space-y-1"><span className="text-xs">منبع ارزش‌گذاری</span><input className="input w-full" value={r.valuationSource} disabled={editingLocked} onChange={e => patch(i, { valuationSource: e.target.value })} /></label>
                 <label className="space-y-1"><span className="text-xs">تاریخ ارزش‌گذاری (میلادی)</span><input type="date" className="input w-full" value={r.valuationAsOf} disabled={editingLocked} onChange={e => patch(i, { valuationAsOf: e.target.value })} /></label>
                 <label className="space-y-1"><span className="text-xs">وضعیت ارزش اظهارشده</span><select className="input w-full" value={r.valuationStatus} disabled={editingLocked} onChange={e => patch(i, { valuationStatus: e.target.value as Row["valuationStatus"] })}><option value="estimated">تخمینی</option><option value="valid">معتبر طبق منبع ثبت‌شده</option></select></label>
               </>}
+            </div>
+            <details className="rounded-lg border p-3">
+              <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold">جزئیات اختیاری · سهم شما {toPersianDigits(r.ownershipPct)}٪، عنوان و تاریخ ثبت</summary>
+              <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+                <label className="space-y-1"><span className="text-xs">عنوان اختیاری دارایی</span><input className="input w-full" value={r.title} disabled={editingLocked} maxLength={300} onChange={e => patch(i, { title: e.target.value })} /></label>
+                <label className="space-y-1"><span className="text-xs">سهم مالکیت شما (درصد)</span><input className="input w-full" aria-label="سهم مالکیت شما (درصد)" inputMode="decimal" value={r.ownershipPct} disabled={editingLocked} onChange={e => patch(i, { ownershipPct: e.target.value })} /></label>
+                <label className="space-y-1"><span className="text-xs">تاریخ ثبت مقدار (میلادی)</span><input type="date" className="input w-full" value={r.asOf} disabled={editingLocked} onChange={e => patch(i, { asOf: e.target.value })} /></label>
               </div>
             </details>
             </fieldset>
@@ -364,13 +386,20 @@ export default function HoldingsWorkbench({
         </div>
 
         <button type="button" onClick={() => editRows((rs) => [...rs, blank()])} disabled={editingLocked}
-          className="flex items-center gap-1.5 text-xs font-bold" style={{ color: "var(--navy)" }}>
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-bold" style={{ color: "var(--heading)", background: "var(--surface-2)" }}>
           <Plus size={13} /> افزودن قلم
         </button>
 
+        {draft && <aside aria-live="polite" aria-atomic="true" aria-label="پیش‌نمایش دارایی" className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-4">
+          <h4 className="font-bold">پیش‌نمایش با قیمت‌های در دسترس</h4>
+          <p>ارزش سهم شما از اقلام قیمت‌دار · {draft.subtotal === null ? "قابل محاسبه نیست" : formatToman(draft.subtotal)}</p>
+          <p className="text-sm">{toPersianDigits(draft.positions.length - draft.gaps.length)} از {toPersianDigits(rows.length)} قلم قیمت‌دار{(incompleteCount > 0 || duplicateCount > 0 || !draft.fullCoverage) && " · ارزش کل هنوز نامشخص است"}</p>
+          {incompleteCount > 0 && <p className="text-sm">{toPersianDigits(incompleteCount)} قلم تکمیل نشده است</p>}
+          {duplicateCount > 0 && <p className="text-sm">{toPersianDigits(duplicateCount)} قلم شناسهٔ تکراری دارند و از محاسبه کنار گذاشته شدند.</p>}
+        </aside>}
         {error && (
-          <div role="alert" className="flex items-center gap-2 text-sm" style={{ color: "var(--danger)" }}>
-            <AlertCircle size={15} /> {error}
+          <div role="alert" className="flex items-start gap-2 rounded-xl border border-current p-3 text-sm leading-7" style={{ color: "var(--danger-ink)" }}>
+            <AlertCircle aria-hidden="true" size={16} className="mt-1 shrink-0" /> {error}
           </div>
         )}
         {receiptUrl && <p role="status" className="text-sm leading-7">در حال بازکردن نسخهٔ ثبت‌شده هستیم؛ خلاصه و سابقهٔ این صفحه هنوز مربوط به نسخهٔ قبلی‌اند.</p>}
@@ -381,18 +410,20 @@ export default function HoldingsWorkbench({
           </div>
         )}
 
-        {editor.active && receiptUrl === null && <button className="btn btn-outline" type="button" onClick={cancel} disabled={saving || uncertain}>لغو تغییرات؛ بازگشت به نسخهٔ بازشده</button>}
         {conflict && <p role="alert">متن فرم شما حفظ شده است. پیش از ثبت دوباره، <a className="underline" href="/dashboard/holdings" target="_blank" rel="noopener noreferrer">نسخهٔ تازه را در صفحهٔ جدا بررسی کنید</a>؛ این فرم خودکار روی اطلاعات تازه نوشته نمی‌شود.</p>}
-        <button type="button" onClick={submit} disabled={saving || editor.locked || receiptUrl !== null || conflict || activeVersion !== null && activeVersion !== latestVersion} className="btn btn-gold">
-          <Save size={16} />
-          {saving ? "در حال ذخیره..." : uncertain ? "بررسی دوبارهٔ همین ثبت" : "ذخیرهٔ نسخهٔ تازه"}
-        </button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button type="button" onClick={submit} disabled={saving || editor.locked || receiptUrl !== null || conflict || activeVersion !== null && activeVersion !== latestVersion} className="btn btn-gold min-h-11">
+            <Save size={16} />
+            {saving ? "در حال ذخیره..." : uncertain ? "بررسی دوبارهٔ همین ثبت" : "ذخیرهٔ نسخهٔ تازه"}
+          </button>
+          {editor.active && receiptUrl === null && <button className="btn btn-outline" type="button" onClick={cancel} disabled={saving || uncertain}>لغو تغییرات؛ بازگشت به نسخهٔ بازشده</button>}
+        </div>
       </div>
 
       {/* بازکردن دوباره */}
       {history.length > 0 && (
         <div className="card-elevated p-6">
-          <h3 className="flex items-center gap-2 font-display font-bold text-lg mb-3" style={{ color: "var(--navy-deep)" }}>
+          <h3 className="flex items-center gap-2 font-display font-bold text-lg mb-3" style={{ color: "var(--heading)" }}>
             <History size={16} /> نسخه‌های تصویر مالی (دارایی و بدهی)
           </h3>
           <div className="space-y-2">
@@ -403,7 +434,7 @@ export default function HoldingsWorkbench({
                   background: h.version === activeVersion ? "var(--surface-3, var(--surface-2))" : "var(--surface-2)",
                   border: `1px solid ${h.version === activeVersion ? "var(--gold)" : "var(--line)"}`,
                 }}>
-                <span style={{ color: "var(--navy-deep)" }}>
+                <span style={{ color: "var(--heading)" }}>
                   نسخهٔ {toPersianDigits(h.version)}
                   {h.version === activeVersion ? " — در حال نمایش" : ""}
                 </span>
@@ -417,7 +448,7 @@ export default function HoldingsWorkbench({
       {/* ریزِ داراییِ نسخهٔ انتخابی — مستقل از قیمت و هدف */}
       {activePositions.length > 0 && (
         <div className="card-elevated p-6">
-          <h3 className="font-display font-bold text-lg mb-1" style={{ color: "var(--navy-deep)" }}>
+          <h3 className="font-display font-bold text-lg mb-1" style={{ color: "var(--heading)" }}>
             ریز دارایی نسخهٔ {activeVersion === null ? "—" : toPersianDigits(activeVersion)}
           </h3>
           <p className="text-xs mb-4" style={{ color: "var(--text-3)" }}>
@@ -437,7 +468,7 @@ export default function HoldingsWorkbench({
               <tbody>
                 {activePositions.map((p) => (
                   <tr key={p.positionKey} style={{ borderTop: "1px solid var(--line)" }}>
-                    <td className="py-2" style={{ color: "var(--navy-deep)" }}>
+                    <td className="py-2" style={{ color: "var(--heading)" }}>
                       {p.symbol ?? p.manualLabel ?? p.positionKey}
                     </td>
                     <td className="py-2" style={{ color: "var(--text-3)" }}>
@@ -462,7 +493,7 @@ export default function HoldingsWorkbench({
 
       {/* مقایسه */}
       {showComparison && <div className="card-elevated p-6">
-        <h3 className="font-display font-bold text-lg mb-3" style={{ color: "var(--navy-deep)" }}>
+        <h3 className="font-display font-bold text-lg mb-3" style={{ color: "var(--heading)" }}>
           مقایسه با سبد هدف
         </h3>
 
@@ -507,7 +538,7 @@ export default function HoldingsWorkbench({
               <tbody>
                 {comparison.map((r) => (
                   <tr key={r.assetClass} style={{ borderTop: "1px solid var(--line)" }}>
-                    <td className="py-2" style={{ color: "var(--navy-deep)" }}>
+                    <td className="py-2" style={{ color: "var(--heading)" }}>
                       {assetLabel(r.assetClass)}
                     </td>
                     <td className="py-2" style={{ color: "var(--text-2)" }}>

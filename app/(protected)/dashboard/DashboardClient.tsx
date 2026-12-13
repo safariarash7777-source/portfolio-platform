@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
+import MemberLogout from "@/components/dashboard/MemberLogout";
 import { useRouter } from "next/navigation";
 import {
   ShieldCheck,
   ClipboardList,
   BarChart3,
-  LogOut,
+
   PlayCircle,
   CheckCircle2,
   Clock,
@@ -136,12 +137,7 @@ export default function DashboardClient({
   const pendingSave = useRef(false);
   const pendingAnswers = useRef<{ score: number; category: RiskCategory; answers: Record<number, number> } | null>(null);
 
-  const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/");
-    router.refresh();
-  };
+
 
   const handleQuizComplete = useCallback(
     async (score: number, category: RiskCategory, answers: Record<number, number>) => {
@@ -251,15 +247,7 @@ export default function DashboardClient({
             <ShieldCheck size={13} style={{ color: "var(--success)" }} />
             اطلاعات حساب شخصی شما
           </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="btn btn-outline"
-            style={{ fontSize: "0.8rem", padding: "0.5rem 1rem" }}
-          >
-            <LogOut size={14} />
-            خروج
-          </button>
+          <MemberLogout />
         </div>
       {assessment ? (
         <WithAssessment
