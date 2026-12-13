@@ -68,8 +68,8 @@ async function rawBody(request: Request, signal: AbortSignal): Promise<unknown> 
     try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); } catch { throw new HttpFailure(400, "INVALID_INPUT"); }
   } finally { signal.removeEventListener("abort", cancel); reader.releaseLock(); }
 }
-export async function postCashFlow(request: Request, connect: () => Promise<CashFlowDb>): Promise<Response> {
-  if (request.headers.get("origin") !== new URL(request.url).origin) return failure(new HttpFailure(403, "ORIGIN_FORBIDDEN"), "WRITE_UNAVAILABLE");
+export async function postCashFlow(request: Request, connect: () => Promise<CashFlowDb>, canonicalOrigin = new URL(request.url).origin): Promise<Response> {
+  if (request.headers.get("origin") !== canonicalOrigin) return failure(new HttpFailure(403, "ORIGIN_FORBIDDEN"), "WRITE_UNAVAILABLE");
   let prepared: { db: CashFlowDb; owner: string; input: CashFlowWriteRequest };
   try {
     // This closure MUST NOT start an RPC: late Auth/body completion cannot mutate anything.

@@ -172,3 +172,99 @@ test('shared course duration changes both offers while preserving purchased term
  assert.equal(f.state('p').rights.course.expires,original)
  assert.equal(f.state('p').orders[0].snapshot.months,3)
 })
+test('edits from either tier version future course content, not existing receipts or grants',()=>{
+ const f=fixture()
+ const v2={webinarIds:['first'],resources:[{title:'بایگانی',url:'/v2',archive:true}]}
+ editProduct(f,'plus',{...v2,price:500,reviewCapacity:4})
+ f.buy('p','group')
+ const order=f.order('t','plus')
+ const stale=f.state('admin').products.find(p=>p.id==='plus')
+ const v3={webinarIds:['second'],resources:[{title:'تمرین',url:'/v3',archive:false}]}
+ editProduct(f,'group',{...v3,price:250,courseCapacity:3})
+ assert.throws(()=>f.run('admin','save',{product:stale}))
+ f.run('t','pay',{order})
+ for(const id of ['p','t']){
+  const {rights,orders}=f.state(id)
+  assert.equal(orders[0].snapshot.courseVersion,2)
+  assert.equal(rights.course.courseVersion,2)
+  assert.deepEqual(rights.course.webinarIds,v2.webinarIds)
+  assert.deepEqual(rights.course.resources,v2.resources)
+  assert.equal(f.state(id,rights.course.expires).rights.course,null)
+ }
+ for(const level of ['plus','group']){
+  const paid=f.buy('new-'+level,level)
+  const {course,review}=f.state('new-'+level).rights
+  assert.equal(paid.price,level==='plus'?500:250)
+  assert.equal(course.courseVersion,3)
+  assert.deepEqual(course.resources,v3.resources)
+  assert.deepEqual(course.webinarIds,v3.webinarIds)
+  assert.equal(!!review,level==='plus')
+ }
+ const [group,plus]=f.state('admin').products
+ assert.deepEqual([group.reviewCapacity,plus.courseCapacity,group.courseCapacity,plus.reviewCapacity],[null,null,3,4])
+})
+test('legacy mismatch is visible and blocks new enrollment until an explicit choice',()=>{
+ const f=fixture()
+ f.buy('p','group')
+ const original=structuredClone(f.state('p').rights.course)
+ delete f.db.shop.course
+ f.db.shop.products[0].webinarIds=['old-a']
+ f.db.shop.products[1].webinarIds=['old-b']
+ const admin=f.state('admin')
+ assert.equal(admin.courseConflict,true)
+ assert.deepEqual(admin.products.slice(0,2).map(p=>p.webinarIds),[['old-a'],['old-b']])
+ assert.throws(()=>f.order('s','bundle'))
+ assert.throws(()=>f.order('t','plus'))
+ assert.throws(()=>editProduct(f,'group',{}))
+ f.buy('s','solo')
+ editProduct(f,'plus',{confirmConflict:true})
+ assert.equal(f.state('admin').courseConflict,false)
+ f.buy('t','group')
+ assert.deepEqual(f.state('t').rights.course.webinarIds,['old-b'])
+ assert.deepEqual(f.state('p').rights.course,original)
+})
+test('attached course inherits common content but uses the explicit package duration and review',()=>{
+ const f=fixture()
+ editProduct(f,'group',{months:6,webinarIds:['live']})
+ assert.throws(()=>editProduct(f,'bundle',{courseId:'other'}))
+ editProduct(f,'bundle',{courseId:'main',level:'plus',months:1,limit:4,webinarIds:['override']})
+ const order=f.buy('s','bundle')
+ assert.equal(order.snapshot.months,1)
+ assert.equal(order.snapshot.courseId,'main')
+ assert.deepEqual(f.state('s').rights.course.webinarIds,['live'])
+ assert.equal(activeReviews(f.db,'s',now).length,1)
+ assert.equal(f.state('s').rights.review.limit,4)
+ editProduct(f,'bundle',{level:'none',resources:[],webinarIds:[]})
+ f.buy('t','bundle')
+ assert.equal(f.state('t').rights.course,null)
+ assert.deepEqual(f.state('t').rights.review.webinarIds,[])
+})
+test('manual outcome is private, requires both fields and cannot mutate a right or be rewritten',()=>{
+ const f=fixture()
+ editProduct(f,'group',{renewal:true,upgrade:true})
+ const initial=structuredClone(f.state('a').rights)
+ for(const action of ['renew','upgrade']){
+  const {id}=f.run('a',action,{product:'group'})
+  const result={request:id,decision:action==='renew'?'approved':'rejected',reason:'دلیل',terms:'شرایط'}
+  assert.throws(()=>f.run('a','decide',result))
+  assert.throws(()=>f.run('admin','decide',{...result,reason:''}))
+  assert.throws(()=>f.run('admin','decide',{...result,terms:''}))
+  f.run('admin','decide',result)
+  assert.throws(()=>f.run('admin','decide',result))
+  const notice=f.state('a').requests.find(r=>r.id===id)
+  assert.deepEqual([notice.status,notice.reason,notice.terms,notice.decidedAt],[result.decision,result.reason,result.terms,now])
+  assert.equal(f.state('j').requests.length,0)
+  assert.deepEqual(f.state('a').rights,initial)
+ }
+})
+test('a legacy bundle with independent content requires explicit reconciliation',()=>{
+ const f=fixture()
+ delete f.db.shop.course
+ f.db.shop.products.find(p=>p.id==='bundle').webinarIds=['separate']
+ assert.equal(f.state('admin').courseConflict,true)
+ assert.throws(()=>f.order('s','bundle'))
+ editProduct(f,'group',{confirmConflict:true,webinarIds:['common']})
+ assert.equal(f.state('admin').courseConflict,false)
+ f.buy('s','bundle')
+ assert.deepEqual(f.state('s').rights.course.webinarIds,['common'])
+})

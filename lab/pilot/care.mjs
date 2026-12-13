@@ -8,6 +8,16 @@ export function bindPortfolio(db,id,snapshot) {
   check(uuid(id))
   Object.defineProperty(db,current,{value:{id,...snapshot},configurable:true})
 }
+const cash = Symbol.for('arash.service-center.member-budget')
+export function bindBudget(db,id,basis) {
+  check(uuid(id))
+  Object.defineProperty(db,cash,{value:{id,...basis},configurable:true})
+}
+function budgetFor(db,id) {
+  const basis=db[cash]
+  if(!uuid(id) || basis?.id!==id) return {budget:null,budgetState:'error'}
+  return {budget:basis.budget,budgetState:basis.budgetState}
+}
 function portfolio(db,id) {
   if(!uuid(id)) return {file:db.care.files[id],fileState:'ready'}
   const basis=db[current]
@@ -28,7 +38,7 @@ function check(ok,message='دسترسی به این پرونده مجاز نیس
 }
 
 function active(db,c,now) {
-  return !c.revoked && c.expires>now && activeReviews(db,c.owner,now).some(r=>r.id===c.reviewId)
+  return (c.service!=='budget' || Boolean(c.budget)) && !c.revoked && c.expires>now && activeReviews(db,c.owner,now).some(r=>r.id===c.reviewId)
 }
 
 export function view(db,id,now) {
@@ -37,18 +47,18 @@ export function view(db,id,now) {
   const cases=[]
   for(const c of db.care.cases) {
     if(!admin && c.owner!==id) continue
-    const base={id:c.id,owner:c.owner,version:c.file.version,service:c.service}
+    const base={id:c.id,owner:c.owner,version:(c.budget??c.file).version,service:c.service}
     if(!active(db,c,now)) {
       if(!admin) cases.push({...base,state:c.revoked?'revoked':'expired'})
       continue
     }
-    const row={...base,file:c.file,state:c.state,questions:c.questions,followups:c.followups,
+    const row={...base,...(c.budget?{budget:c.budget}:{file:c.file}),state:c.state,questions:c.questions,followups:c.followups,
       durationMs:c.durationMs,expires:c.expires}
     if(admin || c.state==='published') row.answer=c.answer
     cases.push(row)
   }
   if(admin) return {cases}
-  return {...portfolio(db,id),review:rights(db,id,now).review,cases}
+  return {...portfolio(db,id),...budgetFor(db,id),reviews:activeReviews(db,id,now),review:rights(db,id,now).review,cases}
 }
 
 function message(text) {
@@ -68,17 +78,30 @@ export function act(db,id,b,now,moneyInput) {
     return
   }
   if(b.action==='care.request') {
-    check(!admin && b.consent===true,'رضایت صریح برای مشاهده این نسخه لازم است.')
+    check(!admin)
     check(typeof b.token==='string' && /^[a-zA-Z0-9_-]{8,100}$/.test(b.token),'شناسه درخواست معتبر نیست.')
     const prior=cases.find(c=>c.owner===id && c.token===b.token)
+    const review=activeReviews(db,id,now).find(r=>r.id===b.reviewId)
+    const budget=(prior??review)?.service==='budget'
+    if(budget) {
+      check(b.budgetConsent===true && b.consent===undefined && b.holdingsVersionId===undefined,
+        'برای اشتراک خلاصه بودجه این بازه، رضایت جداگانه لازم است.')
+    } else {
+      check(b.consent===true && b.budgetConsent===undefined && b.cashFlowVersionId===undefined,
+        'رضایت صریح برای مشاهده این نسخه لازم است.')
+    }
+    const snapshot=budget ? prior?.budget??budgetFor(db,id).budget : prior?.file??file
+    const matches=snapshot && snapshot.version===b.version &&
+      (budget ? uuid(b.cashFlowVersionId) && snapshot.cashFlowVersionId===b.cashFlowVersionId :
+        snapshot.holdingsVersionId===b.holdingsVersionId)
     if(prior) {
-      check(prior.file.version===b.version && prior.file.holdingsVersionId===b.holdingsVersionId && prior.reviewId===b.reviewId,'شناسه قبلاً برای درخواست دیگری ثبت شده است.')
+      check(matches && prior.reviewId===b.reviewId,'شناسه قبلاً برای درخواست دیگری ثبت شده است.')
       return
     }
-    const review=rights(db,id,now).review
-    check(review && review.id===b.reviewId && review.expires>now && review.used<review.limit,'حق بررسی معتبر با سهمیه باقی‌مانده لازم است.')
-    check(file && file.version===b.version && file.holdingsVersionId===b.holdingsVersionId,'نسخه تغییر کرده است. دوباره پرونده را بررسی کنید.')
-    cases.unshift({id:randomUUID(),token:b.token,owner:id,file:structuredClone(file),reviewId:review.id,
+    check(review && review.expires>now && review.used<review.limit,'حق بررسی معتبر با سهمیه باقی‌مانده لازم است.')
+    check(matches,'نسخه در دسترس نیست یا تغییر کرده است. دوباره پرونده را بررسی کنید.')
+    const selected=budget ? {budget:structuredClone(snapshot)} : {file:structuredClone(snapshot)}
+    cases.unshift({id:randomUUID(),token:b.token,owner:id,...selected,reviewId:review.id,
       service:review.service,expires:review.expires,followups:review.followups,questions:[],
       consentAt:now,state:'pending',durationMs:null})
     review.used++

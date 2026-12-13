@@ -2,12 +2,13 @@
 
 import {useCallback, useEffect, useRef, useState, type FormEvent} from "react"
 import Link from "next/link"
+import MemberLogout from "@/components/dashboard/MemberLogout"
 import {CalendarDays, BookOpen, MessagesSquare, RefreshCw, ReceiptText} from "lucide-react"
 import {formatJalali, formatTehranClock, formatToman, toPersianDigits as fa} from "@/lib/format"
-import type {Product, Grant, ShopView, Order} from "@/lab/pilot/commerce.mjs"
+import type {Product, Grant, ShopView, Order, ManualRequest} from "@/lab/pilot/commerce.mjs"
 import s from "./ServiceCenter.module.css"
 
-import type {CareView as Care,CareCase as Review,PortfolioFile as Snapshot} from '@/lab/pilot/care.mjs'
+import type {CareView as Care,CareCase as Review,BudgetFile,PortfolioFile as Snapshot} from '@/lab/pilot/care.mjs'
 type Webinar={id:string;title:string;startsAt:string}
 type View={id:string;shop:ShopView;care:Care;webinars:Webinar[];standing:{id:string;kind:string;starts_at:string;expires_at:string;revoked_at:string|null}[];profileName?:string}
 type Send=(body?:Record<string,unknown>,target?:string)=>Promise<boolean>
@@ -21,11 +22,13 @@ const options=(items:Record<string,string>)=>Object.entries(items).map(([v,t])=>
 function amount(key:string,title:string,value?:number|null,max=10000,min=0,required=true){
  return <label>{title}<input type="number" inputMode="numeric" name={key} required={required} min={min} max={max} defaultValue={value??""}/></label>
 }
-function ProductForm({p,webinars,send}:{p?:Product;webinars:Webinar[];send:Send}){
+function ProductForm({p,webinars,send,conflict}:{conflict?:boolean;p?:Product;webinars:Webinar[];send:Send}){
  const [level,setLevel]=useState(p?.level??"none")
  const fixed=p?.id==="group"||p?.id==="plus"
- const [rows,setRows]=useState(()=>p?.resources?.map((_,i)=>String(i))??[])
- const missing=p?.webinarIds?.filter(id=>!webinars.some(w=>w.id===id))
+ const shared=fixed||level==="none"
+ const independent=fixed||p?.level==="none"?p:undefined
+ const [rows,setRows]=useState(()=>independent?.resources?.map((_,i)=>String(i))??[])
+ const missing=independent?.webinarIds?.filter(id=>!webinars.some(w=>w.id===id))
  async function save(e:FormEvent<HTMLFormElement>){
   e.preventDefault()
   const form=e.currentTarget,d=new FormData(form)
@@ -36,8 +39,10 @@ function ProductForm({p,webinars,send}:{p?:Product;webinars:Webinar[];send:Send}
    level,months:number("months")??0,service:d.get("service")??"none",limit:number("limit"),days:number("days"),
    responseHours:number("responseHours"),followups:number("followups"),courseCapacity:number("courseCapacity"),
    reviewCapacity:number("reviewCapacity"),startsAt:at("startsAt"),endsAt:at("endsAt"),renewal:d.has("renewal"),
-   upgrade:d.has("upgrade"),archived:d.has("archived"),webinarIds:d.getAll("webinar"),
-   resources:rows.map(k=>({title:d.get("title"+k),url:d.get("url"+k),archive:d.has("archive"+k)}))
+   upgrade:d.has("upgrade"),archived:d.has("archived"),courseId:level==="none"?null:"main",
+   confirmConflict:d.has("confirmConflict"),
+   ...(shared?{webinarIds:d.getAll("webinar"),
+   resources:rows.map(k=>({title:d.get("title"+k),url:d.get("url"+k),archive:d.has("archive"+k)}))}:{})
   }
   if(await send({action:"save",product},"products")&&!p){
    form.reset();setRows([]);setLevel("none");form.closest("details")?.removeAttribute("open")
@@ -53,7 +58,7 @@ function ProductForm({p,webinars,send}:{p?:Product;webinars:Webinar[];send:Send}
    <label>شرح خدمات<textarea name="description" maxLength={1200} defaultValue={p?.description}/></label>
    <div className={s.fields}>
     {fixed?<><p>{levels[level]} · مدت مشترک هر دو سطح برای خریدهای جدید</p>{amount("months","اعتبار دوره به ماه",p?.months,12,1)}</>:<>
-     <label>دورهٔ پیوست<select value={level} name="level" onChange={e=>setLevel(e.target.value as Product["level"])}>{options(levels)}</select></label>
+     <label>دورهٔ پیوست و سطح<select value={level} name="level" onChange={e=>setLevel(e.target.value as Product["level"])}>{options({none:levels.none,group:"دورهٔ اصلی · "+levels.group,plus:"دورهٔ اصلی · "+levels.plus})}</select></label>
      {level!=="none"&&amount("months","مدت دوره به ماه",p?.months||null,12,1)}
     </>}
     {level!=="none"&&amount("courseCapacity","ظرفیت دوره در بسته",p?.courseCapacity,10000,0,false)}
@@ -71,12 +76,21 @@ function ProductForm({p,webinars,send}:{p?:Product;webinars:Webinar[];send:Send}
     <label>آغاز فروش (میلادی، تهران)<input dir="ltr" type="datetime-local" name="startsAt" defaultValue={inputTime(p?.startsAt)}/></label>
     <label>پایان فروش (میلادی، تهران)<input dir="ltr" type="datetime-local" name="endsAt" defaultValue={inputTime(p?.endsAt)}/></label>
    </div>
-   <h3>جلسه و منابع</h3>
-   {webinars.map(w=><label key={w.id}><input type="checkbox" name="webinar" value={w.id} defaultChecked={p?.webinarIds?.includes(w.id)}/> {w.title} · {time(w.startsAt)}</label>)}
+   {conflict&&!fixed&&p&&p.level!=="none"&&<div className={s.note}>
+    <strong>محتوای قبلی بسته برای مقایسه</strong>
+    {p.webinarIds?.map(id=><p key={id}>{webinars.find(w=>w.id===id)?.title} · <bdi>{id}</bdi></p>)}
+    {p.resources?.map((r,i)=><p key={i}>{r.archive?"آرشیو":"منبع"} · {r.title} · <bdi>{r.url}</bdi></p>)}
+    {!p.webinarIds?.length&&!p.resources?.length&&<p>محتوای جدا ثبت نشده است.</p>}
+   </div>}
+   {!shared?<p className={s.note}>جلسه‌ها، منابع و آرشیو دورهٔ اصلی از تعریف مشترک هر دو سطح دریافت می‌شوند.</p>:<>
+   <h3>{fixed?"جلسه، منابع و آرشیو مشترک دورهٔ اصلی":"جلسه و منابع مشاوره"}</h3>
+   {fixed&&<p>نسخهٔ {fa(p?.courseVersion??1)} · این بخش برای هر دو سطح و مشاوره‌های پیوست‌دار به‌روزرسانی می‌شود.</p>}
+   {fixed&&conflict&&<label className={s.note}><input type="checkbox" name="confirmConflict" required/> محتوای سطح‌ها و بسته‌های پیوست‌دار را مقایسه کردم. برای سفارش‌های آینده، محتوای همین فرم مبنای هر دو سطح باشد. خریدهای پیشین بدون تغییر می‌مانند.</label>}
+   {webinars.map(w=><label key={w.id}><input type="checkbox" name="webinar" value={w.id} defaultChecked={independent?.webinarIds?.includes(w.id)}/> {w.title} · {time(w.startsAt)}</label>)}
    {missing?.map(id=><label key={id}><input type="checkbox" defaultChecked name="webinar" value={id}/> وبینار قبلی · {id}</label>)}
    <Link href="/admin/webinars">مدیریت وبینارها ←</Link>
    {rows.map(k=>{
-    const item=p?.resources?.[Number(k)]
+    const item=independent?.resources?.[Number(k)]
     return <div key={k} className={s.fields}>
      <label>عنوان منبع<input name={"title"+k} defaultValue={item?.title} required maxLength={160}/></label>
      <label>نشانی داخلی یا HTTPS<input name={"url"+k} dir="ltr" defaultValue={item?.url} required maxLength={2048}/></label>
@@ -85,6 +99,7 @@ function ProductForm({p,webinars,send}:{p?:Product;webinars:Webinar[];send:Send}
     </div>
    })}
    <div><button type="button" disabled={rows.length>=50} className={s.alt} onClick={()=>setRows([...rows,crypto.randomUUID()])}>＋ افزودن منبع</button></div>
+   </>}
    <div className={s.row}>
     <label><input name="renewal" type="checkbox" defaultChecked={p?.renewal}/> درخواست تمدید</label>
     <label><input name="upgrade" type="checkbox" defaultChecked={p?.upgrade}/> درخواست ارتقا</label>
@@ -96,6 +111,26 @@ function ProductForm({p,webinars,send}:{p?:Product;webinars:Webinar[];send:Send}
  </details>
 }
 
+function Decision({request:r,admin,send}:{request:ManualRequest;admin:boolean;send:Send}){
+ return <article className={s.card} id={"request-"+r.id}>
+  <h3>{r.title} · درخواست {r.action==="renew"?"تمدید":"ارتقا"}</h3>
+  <small>{admin&&<>عضو <bdi>{r.user}</bdi> · </>}{time(r.createdAt)} · <bdi>{r.id}</bdi></small>
+  <p>این درخواست دسترسی قبلی را تغییر نمی‌دهد.</p>
+  {r.status==="manual"?admin?<form onSubmit={e=>{
+   e.preventDefault()
+   const d=new FormData(e.currentTarget)
+   void send({action:"decide",request:r.id,decision:d.get("decision"),reason:d.get("reason"),terms:d.get("terms")},"request-"+r.id)
+  }}>
+   <label>تصمیم مدیر<select name="decision" defaultValue="" required><option disabled value="">انتخاب کنید</option><option value="approved">تأیید</option><option value="rejected">رد</option></select></label>
+   <label>دلیل تصمیم<textarea required name="reason" maxLength={500}/></label>
+   <label>شرایط نهایی<textarea required name="terms" maxLength={500}/></label>
+   <button>ثبت تصمیم و نمایش به عضو</button>
+  </form>:<p>در بررسی دستی</p>:<>
+   <p className={s.note}>{r.status==="approved"?"تأیید شد":"رد شد"} {r.decidedAt&&time(r.decidedAt)}</p>
+   <p>دلیل · {r.reason}</p><p>شرایط نهایی · {r.terms}</p>
+  </>}
+ </article>
+}
 function Receipt({o,admin,send}:{o:Order;admin:boolean;send:Send}){
  const pay=(mode:string)=>send({action:"pay",mode,order:o.id},mode==="normal"?"rights":"orders")
  return <article className={s.card}>
@@ -135,26 +170,50 @@ function Positions({file}:{file:Snapshot}){
    <small>{p.asOf?formatJalali(p.asOf):"تاریخ نامشخص"}</small>
   </div>)}</>
 }
-function ReviewForm({care,send}:{care:Care;send:Send}){
- const {file,review}=care
+function Budget({file}:{file:BudgetFile}){
+ const money=(value:number|null)=>value==null?"نامشخص":formatToman(value)
+ return <>
+  <p>نسخهٔ {fa(file.version)} · {time(file.asOf)}</p>
+  <p>از {formatJalali(file.startOn)} تا {formatJalali(file.endOn)}</p>
+  {([file.planned,file.actual]).map((lane,i)=><div key={i} className={s.line}>
+   <b>{i?"عملکرد":"برنامه"}</b>
+   {!lane.complete&&<small>ناقص · فقط جمع مبالغ معلوم نمایش داده می‌شود.</small>}
+   <div className={s.row}><span>درآمد · {money(lane.income)}</span><span>هزینه · {money(lane.expense)}</span></div>
+  </div>)}
+ </>
+}
+function RequestForm({review,care,send}:{review:Grant;care:Care;send:Send}){
+ const {file,budget}=care
  const token=useRef("")
- const eligible=review&&review.limit>review.used
+ const financial=review.service==="budget"
+ const state=financial?care.budgetState:care.fileState
+ const details=financial&&budget?{version:budget.version,cashFlowVersionId:budget.cashFlowVersionId,budgetConsent:true}:
+  !financial&&file?{version:file.version,holdingsVersionId:file.holdingsVersionId,consent:true}:null
  return <article className={s.card}>
-  <Link href="/dashboard/holdings">مشاهده و ویرایش دفتر مالی ←</Link>
-  {care.fileState==="error"?<p>دریافت پرونده ناموفق بود. صفحه را تازه کنید.</p>:!file?<p>ابتدا اطلاعات دارایی‌ها را در دفتر مالی ثبت کنید.</p>:<>
-   <Positions file={file}/>
-   {eligible&&<form onSubmit={e=>{
+  <h3>{services[review.service]} · {fa(review.limit-review.used)} بررسی باقی مانده</h3>
+  <small>{review.source} · تا {time(review.expires)}</small>
+  {state==="error"?<p>دریافت پرونده ناموفق بود. صفحه را تازه کنید.</p>:!details?<p>{financial?"ابتدا بودجهٔ این دوره را در دفتر مالی تکمیل کنید.":"ابتدا اطلاعات دارایی‌ها را در دفتر مالی ثبت کنید."}</p>:<>
+   {financial&&budget?<Budget file={budget}/>:file&&<Positions file={file}/>}
+   <form onSubmit={e=>{
     e.preventDefault()
     token.current||=crypto.randomUUID()
-    void send({action:"care.request",version:file.version,holdingsVersionId:file.holdingsVersionId,reviewId:review.id,token:token.current,consent:true},"care")
+    void send({action:"care.request",...details,reviewId:review.id,token:token.current},"care")
    }}>
-    <h3>{services[review.service]} · {fa(review.limit-review.used)} بررسی باقی مانده</h3>
-    <label><input type="checkbox" required name="consent"/> رضایت می‌دهم آرش برای این بررسی فقط نام، مقدار کل، واحد و تاریخ دارایی‌های بالا را در نسخهٔ {fa(file.version)} ببیند.</label>
+    {financial?<label><input type="checkbox" required name="budgetConsent"/> رضایت می‌دهم آرش فقط بازه و جمع درآمد و هزینهٔ برنامه و عملکرد بالا را با وضعیت کامل‌بودن آن‌ها در نسخهٔ {fa(details.version)} بودجه ببیند. دارایی‌ها در این درخواست ارسال نمی‌شوند.</label>:
+    <label><input type="checkbox" required name="consent"/> رضایت می‌دهم آرش برای این بررسی فقط نام، مقدار کل، واحد و تاریخ دارایی‌های بالا را در نسخهٔ {fa(details.version)} ببیند.</label>}
     <button>ارسال درخواست و مصرف یک سهمیه</button>
-   </form>}
+   </form>
   </>}
-  {!eligible&&<p>سهمیهٔ فعالی برای درخواست جدید ندارید. ویرایش دفتر مالی همچنان ممکن است.</p>}
  </article>
+}
+function ReviewForm({care,send}:{care:Care;send:Send}){
+ const reviews=(care.reviews??(care.review?[care.review]:[])).filter(r=>r.limit>r.used)
+ return <>
+  <div className={s.row}><Link href="/dashboard/holdings">مشاهده و ویرایش دارایی‌ها ←</Link>
+  <Link href="/dashboard/cashflow">دفتر مالی و بودجه ←</Link></div>
+  {!reviews.length&&<p>سهمیهٔ فعالی برای درخواست جدید ندارید. ویرایش دفتر مالی همچنان ممکن است.</p>}
+  {reviews.map(review=><RequestForm key={[review.id,review.used,care.file?.holdingsVersionId,care.budget?.cashFlowVersionId].join(":")} review={review} care={care} send={send}/>)}
+ </>
 }
 function ReviewCard({c,admin,send}:{c:Review;admin:boolean;send:Send}){
  function act(action:string,text?:string,index?:number){
@@ -171,8 +230,8 @@ function ReviewCard({c,admin,send}:{c:Review;admin:boolean;send:Send}){
  return <article className={s.card}>
   <div className={s.row}><h3>{services[c.service]}</h3><span>{cases[c.state]}</span></div>
   {admin&&<small>عضو <bdi>{c.owner}</bdi></small>}
-  {!c.file?<p>نسخهٔ {fa(c.version)}</p>:<>
-   <Positions file={c.file}/>
+  {!c.file&&!c.budget?<p>نسخهٔ {fa(c.version)}</p>:<>
+   {c.budget?<Budget file={c.budget}/>:c.file&&<Positions file={c.file}/>}
    {c.answer&&<p className={s.note}>{c.answer}</p>}
    {admin&&<>
     {c.state==="pending"&&<button onClick={()=>act("start")}>شروع زمان‌سنج بررسی</button>}
@@ -193,40 +252,48 @@ function ReviewCard({c,admin,send}:{c:Review;admin:boolean;send:Send}){
 }
 
 
+function destination(g:Grant,kind:"resource"|"webinar",index:number){
+ return "/api/service-center/content?"+new URLSearchParams({grant:g.id,kind,index:String(index)})
+}
 function Service({g,view,send}:{g:Grant;view:View;send:Send}){
  const p=view.shop.products.find(item=>item.id===g.product&&!item.closed)
  return <article className={s.card}>
   <h3>{g.kind==="course"?"دورهٔ "+levels[g.level]:services[g.service]}</h3>
-  <p>{g.source} · نسخهٔ {fa(g.version)}</p>
+  <p>{g.source} · نسخهٔ {fa(g.version)}{g.courseVersion!=null&&" · نسخهٔ محتوای دوره "+fa(g.courseVersion)}</p>
   <small>از {formatJalali(g.starts)} تا {time(g.expires)} · {fa(Math.max(0,Math.ceil((g.expires-Date.now())/86400000)))} روز مانده</small>
   {g.kind==="review"&&<>
    <p>{fa(g.used)} مصرف شده · {fa(g.limit-g.used)} از {fa(g.limit)} بررسی مانده · {fa(g.followups)} پرسش تکمیلی برای هر بررسی</p>
    {g.responseHours&&<p>مهلت پاسخ آزمایشی · {fa(g.responseHours)} ساعت</p>}
    <a href="#care">مشاهدهٔ پرونده و درخواست ←</a>
   </>}
-  {g.webinarIds.map(id=>{
+  {g.webinarIds.map((id,index)=>{
    const w=view.webinars.find(v=>v.id===id)
-   return <div key={id}><Link href="/webinars">{w?w.title+" · "+time(w.startsAt):"مشاهدهٔ وبینارها"} ←</Link></div>
+   return <div key={id}><a href={destination(g,"webinar",index)}>{w?"ورود به "+w.title+" · "+time(w.startsAt):"ورود به جلسه"} ←</a></div>
   })}
-  {g.resources.map((r,i)=><div key={i}><a href={r.url} target="_blank" rel="noopener noreferrer">{r.archive?"آرشیو":"منبع"} · {r.title} ↗</a></div>)}
+  {g.resources.map((r,i)=><div key={i}><a href={destination(g,"resource",i)} target="_blank" rel="noopener noreferrer">{r.archive?"آرشیو":"منبع"} · {r.title} ↗</a></div>)}
   <div className={s.row}>
-   {p?.renewal&&<button className={s.alt} onClick={()=>send({action:"renew",product:p.id},"orders")}>درخواست تمدید</button>}
-   {p?.upgrade&&<button className={s.alt} onClick={()=>send({action:"upgrade",product:p.id},"orders")}>درخواست ارتقا</button>}
+   {p?.renewal&&!view.shop.requests.some(r=>r.product===p.id&&r.action==="renew"&&r.grant===g.id)&&<button className={s.alt} onClick={()=>send({action:"renew",product:p.id},"orders")}>درخواست تمدید</button>}
+   {p?.upgrade&&!view.shop.requests.some(r=>r.product===p.id&&r.action==="upgrade"&&r.grant===g.id)&&<button className={s.alt} onClick={()=>send({action:"upgrade",product:p.id},"orders")}>درخواست ارتقا</button>}
   </div>
  </article>
 }
-function Offer({p,shop,send}:{p:Product;shop:ShopView;send:Send}){
+function Offer({p,shop,send,budgetReady}:{budgetReady:boolean;p:Product;shop:ShopView;send:Send}){
+ const owned=shop.grants.some(g=>g.product===p.id||
+  (g.kind==="course"&&["group","plus"].includes(p.id))||
+  (g.kind==="review"&&g.used<g.limit&&p.level==="none"&&p.service===g.service))
+ if(owned)return null
  const existing=shop.orders.find(o=>o.product===p.id&&o.status!=="paid"&&(o.status!=="wait"||p.full))
  return <article className={s.card}>
   <h3>{p.title}</h3>
   <strong>{formatToman(p.price)} آزمایشی</strong>
   <p>{p.description}</p>
-  <p>{p.level==="none"?"بدون دوره":fa(p.months)+" ماه دورهٔ "+levels[p.level]}</p>
+  <p>{p.level==="none"?"بدون دوره":fa(p.months)+" ماه دورهٔ اصلی · "+levels[p.level]}</p>
+  {shop.rights.course&&p.level!=="none"&&<p className={s.note}>این دوره را دارید. تعهد مشاوره و مبلغ پیش از پرداخت جداگانه بررسی می‌شوند.</p>}
   <p>{p.service==="none"?services.none:fa(p.limit)+" "+services[p.service]+" در "+fa(p.days)+" روز · "+fa(p.followups)+" پرسش تکمیلی برای هر بررسی"}</p>
   {p.responseHours&&<p>مهلت پاسخ آزمایشی · {fa(p.responseHours)} ساعت</p>}
   {p.startsAt!=null&&<small>آغاز فروش · {time(p.startsAt)} </small>}
   {p.endsAt!=null&&<small>پایان فروش · {time(p.endsAt)}</small>}
-  {existing?<a href="#orders">پیگیری سفارش ←</a>:p.closed?<p>خارج از زمان فروش</p>:p.id==="group"&&shop.rights.course?<a href="#rights">این دوره را دارید</a>:<>
+  {existing?<a href="#orders">پیگیری سفارش ←</a>:p.closed?<p>خارج از زمان فروش</p>:p.service==="budget"&&!budgetReady?<Link href="/dashboard/cashflow">ابتدا بودجهٔ دوره را در دفتر مالی تکمیل کنید ←</Link>:shop.courseConflict&&p.level!=="none"?<p>محتوای دوره در بررسی است.</p>:<>
    {p.full&&<p className={s.note}>ظرفیت {p.fullCourse?"دوره":"بررسی"} تکمیل است. انتظار رایگان است و نوبت را تضمین نمی‌کند.</p>}
    <button onClick={()=>send({action:p.full?"wait":"order",product:p.id},"orders")}>{p.full?"انتظار رایگان":"بررسی پیش از پرداخت"}</button>
   </>}
@@ -266,7 +333,7 @@ export function ServiceCenter({admin}:{admin:boolean}){
  const plus=shop?.products.find(p=>p.id==="plus"),group=shop?.products.find(p=>p.id==="group")
  return <div className={s.root} dir="rtl">
   <div className={s.hero}>
-   <small>{view?.profileName ? view.profileName+" · " : ""}پیش‌نمایش خصوصی</small>
+   <div className={s.row}><small>{view?.profileName ? view.profileName+" · " : ""}پیش‌نمایش خصوصی</small><MemberLogout /></div>
    <div className={s.row}>
     <h1>{admin?"مدیریت خدمات":"خدمات من"}</h1>
     <button className={s.alt} disabled={busy} onClick={()=>send()}><RefreshCw size={17}/> تازه‌سازی</button>
@@ -282,14 +349,20 @@ export function ServiceCenter({admin}:{admin:boolean}){
     <a href="#care"><MessagesSquare/>مشاوره</a>
    </nav>
    {!admin&&<section id="rights">
+    {shop.requests.filter(r=>r.status!=="manual").map(r=><p className={s.note} key={r.id}>
+     درخواست {r.action==="renew"?"تمدید":"ارتقا"} برای {r.title} {r.status==="approved"?"تأیید شد":"رد شد"}. <a href={"#request-"+r.id}>مشاهدهٔ دلیل و شرایط ←</a>
+    </p>)}
     <h2>دسترسی‌های فعال</h2>
-    {!shop.grants.length&&<p>هنوز خدمت فعالی ندارید. <a href="#products">انتخاب بسته ←</a></p>}
+    {!shop.grants.length&&!shop.prior.length&&!view.standing.length&&<p>هنوز خدمت فعالی ندارید. <a href="#products">انتخاب بسته ←</a></p>}
     <div className={s.grid}>{shop.grants.map(g=><Service key={g.id} g={g} view={view} send={send}/>)}</div>
     {shop.rights.course&&!shop.rights.review&&<p className={s.note}>این دوره شامل بررسی اختصاصی نیست.</p>}
    </section>}
    {!admin&&<section aria-label="برنامهٔ وبینارها">
     <h2>وبینارهای آیندهٔ من</h2>
-    {view.webinars.filter(w=>Date.parse(w.startsAt)>Date.now()).map(w=><p key={w.id}><Link href="/webinars">{w.title} · {time(w.startsAt)} ←</Link></p>)}
+    {view.webinars.filter(w=>Date.parse(w.startsAt)>Date.now()).map(w=>{
+     const grant=shop.grants.find(g=>g.webinarIds.includes(w.id))
+     return <p key={w.id}>{grant?<a href={destination(grant,"webinar",grant.webinarIds.indexOf(w.id))}>{w.title} · {time(w.startsAt)} ←</a>:<Link href="/webinars">{w.title} · {time(w.startsAt)} ←</Link>}</p>
+    })}
     {!view.webinars.some(w=>Date.parse(w.startsAt)>Date.now())&&<p>هنوز وبینار آینده‌ای برای شما ثبت نشده است.</p>}
     {!!view.standing.length&&<details className={s.card}><summary>سوابق دسترسی حساب</summary>
      <p>سهمیهٔ بررسی فقط از تعهد مستند بسته محاسبه می‌شود.</p>
@@ -302,8 +375,9 @@ export function ServiceCenter({admin}:{admin:boolean}){
     {notice&&<p role="status" className={s.note}>{notice}</p>}
     <p>هر دو سطح دوره شامل {shop.shared.join(" و ")} هستند.</p>
     {admin?<>
+     {shop.courseConflict&&<p role="alert" className={s.alert}>جلسه‌ها یا منابع سطح‌های دوره و بسته‌های پیوست‌دار یکسان نیستند. محتوای فرم‌ها را مقایسه و برای خریدهای آینده نسخهٔ مشترک را در یکی از دو سطح تأیید کنید.</p>}
      <ProductForm webinars={view.webinars} send={send}/>
-     {shop.products.map(p=><ProductForm key={p.id+p.version} p={p} webinars={view.webinars} send={send}/>)}
+     {shop.products.map(p=><ProductForm conflict={shop.courseConflict} key={[p.id,p.version,p.courseVersion].join(":")} p={p} webinars={view.webinars} send={send}/>)}
      <details className={s.card}><summary>ظرفیت کل آزمایشی</summary>
       <form key={JSON.stringify(shop.capacity)} onSubmit={e=>{
        e.preventDefault()
@@ -315,14 +389,14 @@ export function ServiceCenter({admin}:{admin:boolean}){
       </form>
      </details>
     </>:<>
-     {plus?.fullReview&&group&&!group.full&&!group.closed&&<p className={s.note}>ظرفیت بررسی تکمیل است. سطح گروهی را جداگانه بخرید یا رایگان منتظر سطح بالاتر بمانید. ارتقای خودکار وجود ندارد.</p>}
-     <div className={s.grid}>{shop.products.map(p=><Offer key={p.id} p={p} shop={shop} send={send}/>)}</div>
+     {!shop.rights.course&&plus?.fullReview&&group&&!group.full&&!group.closed&&<p className={s.note}>ظرفیت بررسی تکمیل است. سطح گروهی را جداگانه بخرید یا رایگان منتظر سطح بالاتر بمانید. ارتقای خودکار وجود ندارد.</p>}
+     <div className={s.grid}>{shop.products.map(p=><Offer budgetReady={care.budgetState==="ready"&&!!care.budget} key={p.id} p={p} shop={shop} send={send}/>)}</div>
     </>}
    </section>
    <section id="orders">
     <h2>سفارش‌ها و رسیدها</h2>
     {!shop.orders.length&&!shop.requests.length&&<p>هنوز سفارشی ثبت نشده است.</p>}
-    {shop.requests.map(r=><p className={s.note} key={r.id}>{admin&&r.user+" · "}{r.title} · درخواست {r.action==="renew"?"تمدید":"ارتقا"} در بررسی دستی · {time(r.createdAt)} · <bdi>{r.id}</bdi></p>)}
+    {shop.requests.map(r=><Decision key={r.id} request={r} admin={admin} send={send}/>)}
     {shop.orders.map(o=><Receipt key={o.id} o={o} send={send} admin={admin}/>)}
    </section>
    <section id="care">
@@ -335,4 +409,3 @@ export function ServiceCenter({admin}:{admin:boolean}){
  </div>
 }
 export default ServiceCenter
-

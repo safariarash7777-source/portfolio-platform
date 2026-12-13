@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as commerce from './commerce.mjs'
-import {init,view,act as perform,bindPortfolio} from './care.mjs'
+import {init,view,act as perform,bindPortfolio,bindBudget} from './care.mjs'
 import {registerHooks} from 'node:module'
 
 // Node 24 adapter for the extensionless import used by the Next ledger.
@@ -103,3 +103,39 @@ test('UUID ledger cannot use lab edits, cross owners, or share missing/unconfirm
   assert.equal(view(db,'admin',now).cases.length,0)
 })
 import {randomUUID} from 'node:crypto'
+
+test('budget is a separate consent, quota and version, even alongside active portfolio access',()=>{
+  const {db}=seed()
+  const owner=randomUUID(),other=randomUUID(),cashFlowVersionId=randomUUID()
+  const grant=db.shop.grants.find(g=>g.user==='b')
+  grant.user=owner
+  db.shop.grants.push({...grant,id:'budget-right',service:'budget'})
+  const selected=db.shop.grants.at(-1)
+  const budget={version:3,cashFlowVersionId,asOf:now,startOn:'2026-10-01',endOn:'2026-10-31',
+    actual:{income:1000,expense:null,complete:false},planned:{income:2000,expense:1200,complete:true}}
+  const request={action:'care.request',reviewId:selected.id,budgetConsent:true,token:'budget-request',cashFlowVersionId,version:3}
+  assert.throws(()=>act(db,owner,request,now))
+  bindPortfolio(db,owner,{fileState:'ready',file:{version:3,holdingsVersionId:randomUUID(),positions:[{title:'NEVER_SHARED'}]}})
+  bindBudget(db,owner,{budgetState:'ready',budget})
+  assert.equal(view(db,other,now).budget,null)
+  assert.ok(!JSON.stringify(db).includes(cashFlowVersionId))
+  for(const wrong of [{consent:true},{budgetConsent:false},{consent:true,budgetConsent:undefined},
+    {cashFlowVersionId:randomUUID()},{version:4},{reviewId:grant.id},{holdingsVersionId:randomUUID()}]){
+    assert.throws(()=>act(db,owner,{...request,...wrong},now))
+  }
+  assert.equal(selected.used,1)
+  act(db,owner,request,now)
+  act(db,owner,request,now)
+  assert.equal(selected.used,2)
+  assert.equal(grant.used,1)
+  budget.actual.income=999
+  const row=view(db,'admin',now).cases[0]
+  assert.equal(row.file,undefined)
+  assert.equal(row.budget.actual.income,1000)
+  assert.equal(row.budget.actual.expense,null)
+  assert.equal(view(db,other,now).cases.length,0)
+  assert.throws(()=>act(db,other,{action:'care.read',caseId:row.id},now))
+  act(db,owner,{action:'care.revoke',caseId:row.id},now)
+  assert.throws(()=>act(db,'admin',{action:'care.read',caseId:row.id},now))
+  assert.equal(view(db,'admin',now).cases.length,0)
+})

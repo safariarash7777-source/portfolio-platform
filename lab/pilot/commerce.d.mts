@@ -1,5 +1,7 @@
 export interface Resource {title:string; url:string; archive:boolean}
 export interface Offer {
+ courseId?:string|null
+ courseVersion?:number|null
  id:string
  title:string
  price:number
@@ -29,6 +31,8 @@ export interface Product extends Offer {
  closed:boolean
 }
 export interface Grant {
+ courseId?:string|null
+ courseVersion?:number|null
  id:string
  user:string
  product:string|null
@@ -71,11 +75,15 @@ export interface ManualRequest {
  title:string
  action:'renew'|'upgrade'
  createdAt:number
- status:'manual'
+ status:'manual'|'approved'|'rejected'
+ reason?:string
+ terms?:string
+ decidedAt?:number
 }
 export interface Capacity {course:number;review:number}
 export interface Rights {course:Grant|null;review:Grant|null}
 export interface CommerceState {
+ course?:{id:string;version:number;months:number;resources:Resource[];webinarIds:string[]}
  products:Offer[]
  capacity:Capacity
  orders:Order[]
@@ -83,7 +91,8 @@ export interface CommerceState {
  prior:{id:string;user:string;note:string}[]
  grants:Grant[]
 }
-export interface ShopView extends CommerceState {
+export interface ShopView extends Omit<CommerceState,'course'> {
+ courseConflict:boolean
  products:Product[]
  rights:Rights
  shared:string[]

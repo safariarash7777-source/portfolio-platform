@@ -51,8 +51,48 @@ function publicOffer(p){
 function product(id,title,amount,level,service,limit,days,followups,months=3,version=1){
  return {...defaults(),id,title,price:amount,level,service,limit,days,followups,months,version}
 }
+// Only future offers reference this definition. Never hydrate an order or a
+// grant from the current course, even while migrating pre-shared lab data.
+const tier=p=>p.id==='group'||p.id==='plus'
+const linked=p=>p.level!=='none'
+function definition(p){
+ return {months:p.months,webinarIds:p.webinarIds??[],
+  resources:(p.resources??[]).map(({title,url,archive})=>({title,url,archive}))}
+}
+function sameContent(a,b){return JSON.stringify(definition(a))===JSON.stringify(definition(b))}
+function reference(p){
+ if(!linked(p))return p
+ return {...publicOffer(p),courseId:'main'}
+}
+function sharedCourse(s){
+ const group=s.products.find(p=>p.id==='group')
+ const plus=s.products.find(p=>p.id==='plus')
+ ensure(group&&plus,'تعریف دو سطح دوره کامل نیست')
+ const current=s.course
+ const content=p=>current?{...current,...p}:p
+ const conflict=!sameContent(content(group),content(plus))||
+  !!current&&!sameContent(content(group),current)
+ // An older bundle may have had a private, non-empty syllabus of its own.
+ // Never silently discard it on migration. Compare content only since the
+ // attachment duration belongs to the consulting package.
+ const attachedConflict=s.products.some(p=>linked(p)&&!tier(p)&&
+  (p.resources?.length||p.webinarIds?.length)&&
+  !sameContent({...p,months:group.months},content(group)))
+ if(conflict||attachedConflict)return null
+ if(!current){
+  s.course={id:'main',version:1,...structuredClone(definition(group))}
+  s.products=s.products.map(reference)
+ }
+ return s.course
+}
+function project(p,course){
+ if(!linked(p))return {...p,courseId:null,courseVersion:null}
+ if(!course)return {...p,courseId:'main',courseVersion:null}
+ return {...p,courseId:course.id,courseVersion:course.version,
+  months:tier(p)?course.months:p.months,resources:course.resources,webinarIds:course.webinarIds}
+}
 export function init(db,now){
- if(db.shop)return
+ if(db.shop){sharedCourse(db.shop);return}
  const group=product('group',levels.group,100,'group','none',0,0,0)
  const plus=product('plus',levels.plus,200,'plus','portfolio',2,45,1)
  const solo=product('solo','بررسی مستقل پرونده',120,'none','portfolio',1,30,1,0)
@@ -66,6 +106,7 @@ export function init(db,now){
    level:personal?'none':'group',service:personal?'portfolio':'none',
    used:personal?1:0,limit:personal?3:0,followups:personal?2:0})
  }
+ sharedCourse(db.shop)
  act(db,'j',{action:'order',product:'bundle'},now)
 }
 // Match sql/consultation_entitlement_gate.sql, independent of broad full access.
@@ -109,21 +150,24 @@ export function view(db,id,now){
  const current=rights(db,id,now)
  const visible=item=>id==='admin'||item.user===id
  const admin=id==='admin'
+ const course=sharedCourse(s)
  const products=s.products.filter(p=>admin||!p.archived).map(p=>{
-  const offer={...defaults(),...p}
+  const offer={...defaults(),...project(p,course)}
   return {...(admin?offer:publicOffer(offer)),closed:closed(p,now),...availability(s,id,p,now,!!current.course&&wants(p,'review'))}
  })
  const orders=s.orders.filter(visible).reverse().map(o=>{
   const snapshot={...defaults(),...o.snapshot}
   return {...o,snapshot:admin?snapshot:publicOffer(snapshot)}
  })
- return {products,capacity:s.capacity,orders,requests:(s.requests??[]).filter(visible),
+ return {products,courseConflict:!course,capacity:s.capacity,orders,requests:(s.requests??[]).filter(visible),
   prior:s.prior.filter(visible),grants:active(db,id,now),
   rights:current,shared}
 }
 function save(s,p){
  ensure(p&&typeof p==='object')
- const old=s.products.find(item=>item.id===p.id)
+ const common=sharedCourse(s)
+ const original=s.products.find(item=>item.id===p.id)
+ const old=original&&project(original,common)
  ensure(!p.id||old,'بسته پیدا نشد')
  ensure(!old||p.version===undefined||old.version===p.version,'نسخهٔ جدید بسته را ببینید')
  const course=['group','plus'].includes(p.id)
@@ -134,15 +178,24 @@ function save(s,p){
  const next=product(old?.id??randomUUID(),label(p.title,90),price(p.price),level,group?'none':p.service,
   group?0:number(p.limit,1,100),group?0:number(p.days,1,365),group?0:number(p.followups,0,50),
   level==='none'?0:number(p.months??old?.months,1,12),(old?.version??0)+1)
- Object.assign(next,options(p,old))
- if(course && old.months!==next.months){
-  const sibling=s.products.find(item=>item.id===(group?'plus':'group'))
-  sibling.months=next.months
-  sibling.version++
+ ensure(!linked(next)||p.courseId==null||p.courseId==='main','دورهٔ انتخابی پیدا نشد')
+ ensure(!linked(next)||common||course&&p.confirmConflict===true,'محتوای دو سطح متفاوت است. تعریف مشترک را تأیید کنید')
+ // Do not copy attached content into a detached consultation by default.
+ const fallback=old&&linked(old)&&!linked(next)?publicOffer(old):old
+ Object.assign(next,options(p,fallback))
+ if(course&&(!common||!sameContent(common,next))){
+  s.course={id:'main',version:(s.course?.version??1)+1,...structuredClone(definition(next))}
+  for(const item of s.products){
+   if(item===original||!linked(item))continue
+   item.version++
+   if(tier(item))item.months=next.months
+  }
+  s.products=s.products.map(reference)
  }
- if(old)s.products[s.products.indexOf(old)]=next
- else s.products.push(next)
- return next
+ const stored=reference(next)
+ if(old)s.products[s.products.findIndex(item=>item.id===old.id)]=stored
+ else s.products.push(stored)
+ return project(stored,s.course)
 }
 function terms(p){
  const parts=[]
@@ -165,7 +218,8 @@ function activate(s,o,now){
   if(!wants(p,kind)||kind==='course'&&o.keepCourse)continue
   const review=kind==='review'
   const withContent=!review||!wants(p,'course')
-  s.grants.push({product:p.id,resources:withContent?p.resources??[]:[],webinarIds:withContent?p.webinarIds??[]:[],
+  s.grants.push({product:p.id,courseId:review?null:p.courseId??null,courseVersion:review?null:p.courseVersion??null,
+   resources:withContent?structuredClone(p.resources??[]):[],webinarIds:withContent?[...(p.webinarIds??[])]:[],
    responseHours:review?p.responseHours??null:null,id:o.id+'-'+kind,user:o.user,source:o.title,version:o.version,kind,starts:now,
    expires:review?now+p.days*DAY:expires(now,p.months),level:p.level,service:review?p.service:'none',
    used:0,limit:review?p.limit:0,followups:review?p.followups:0})
@@ -179,6 +233,14 @@ export function act(db,id,b,now){
  const admin=id==='admin'
  const own=s.orders.filter(o=>o.user===id)
  const o=s.orders.find(x=>x.id===b.order&&(admin||x.user===id))
+ if(b.action==='decide'){
+  ensure(admin,'فقط مدیر مجاز است')
+  const request=s.requests?.find(r=>r.id===b.request)
+  ensure(request?.status==='manual','درخواست باز پیدا نشد')
+  ensure(['approved','rejected'].includes(b.decision),'تصمیم معتبر نیست')
+  const reason=label(b.reason,500),terms=label(b.terms,500)
+  return Object.assign(request,{status:b.decision,reason,terms,decidedAt:now})
+ }
  if(['capacity','save','resolve'].includes(b.action)){
   ensure(admin,'فقط مدیر مجاز است')
   if(b.action==='capacity')return s.capacity={course:number(b.course,0,10000),review:number(b.review,0,10000)}
@@ -202,8 +264,11 @@ export function act(db,id,b,now){
   return request
  }
  if(['order','wait'].includes(b.action)){
-  const p=s.products.find(x=>x.id===b.product)
-  ensure(p,'بسته پیدا نشد')
+  const course=sharedCourse(s)
+  const offer=s.products.find(x=>x.id===b.product)
+  ensure(offer,'بسته پیدا نشد')
+  ensure(course||!linked(offer),'تعریف مشترک دوره نیاز به بررسی مدیر دارد')
+  const p=project(offer,course)
   ensure(!closed(p,now),'فروش این بسته اکنون باز نیست')
   const wait=b.action==='wait'
   const found=own.find(x=>x.product===p.id&&(wait?x.status==='wait':['manual','ready','pending','check'].includes(x.status)))
@@ -227,6 +292,7 @@ export function act(db,id,b,now){
  if(held(o))return o
  ensure(o.status==='ready','پرداخت این سفارش مجاز نیست')
  const p=o.snapshot
+ ensure(sharedCourse(s)||!linked(p)||o.keepCourse,'تعریف مشترک دوره نیاز به بررسی مدیر دارد')
  const current=s.products.find(x=>x.id===p.id)
  ensure(current&&!closed(current,now)&&!closed(p,now),'بازهٔ فروش بسته فعال نیست. پرداخت انجام نشد')
  if(wants(p,'course')&&!o.keepCourse){
