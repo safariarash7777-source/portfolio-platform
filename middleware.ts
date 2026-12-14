@@ -5,6 +5,14 @@ import { accountEntryHref } from './components/account/returnPath'
 import { authSessionFailure } from './lib/auth/session-error'
 
 export async function middleware(request: NextRequest) {
+  const path = request.nextUrl.pathname
+  if (process.env.NEXT_PUBLIC_PILOT_562 === 'isolated') {
+    if (request.headers.get('host') !== new URL(process.env.NEXT_PUBLIC_APP_URL!).host ||
+        !/^\/(dashboard(?:\/holdings|\/cashflow)?|admin\/services|api\/(service-center(?:\/content)?|portfolio\/holdings|personal-finance\/cash-flow))\/?$/.test(path)) {
+      return new NextResponse(null, {status:404})
+    }
+  }
+  if (path.startsWith('/api/') || path.startsWith('/auth/')) return NextResponse.next()
   let supabaseResponse = NextResponse.next({ request })
 
   const controller = new AbortController()
@@ -111,5 +119,5 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   runtime: 'nodejs',
-  matcher: ['/dashboard/:path*', '/admin/:path*', '/terminal/:path*'],
+  matcher: ['/dashboard/:path*', '/admin/:path*', '/terminal/:path*', '/api/:path*', '/auth/:path*'],
 }

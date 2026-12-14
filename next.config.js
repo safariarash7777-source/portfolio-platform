@@ -1,9 +1,10 @@
 const { supabaseConnectSrc } = require("./lib/csp-supabase.js");
 const { liaraPublicEnv } = require("./lib/liara-public-env.js");
-const publicDatabaseEnv = liaraPublicEnv();
+const pilot = require("./lib/pilot-build.js")(process.env);
+const publicDatabaseEnv = pilot || liaraPublicEnv();
 // A branch may exercise the public filings reader independently of its login database.
 // This optional pair only authorizes the monthly reader and its HTTPS connect origin.
-const monthlyReader = liaraPublicEnv({
+const monthlyReader = pilot ? {} : liaraPublicEnv({
   NEXT_PUBLIC_LIARA_API_URL: process.env.NEXT_PUBLIC_MONTHLY_READ_URL,
   NEXT_PUBLIC_LIARA_ANON_KEY: process.env.NEXT_PUBLIC_MONTHLY_READ_ANON_KEY,
 });

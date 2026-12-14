@@ -40,11 +40,14 @@ async function handle(request:Request) {
  const enrolled=new Set(registrations.data.map(r=>r.webinar_id));
  // Only the test aggregate uses a server credential. All identity, holdings and
  // entitlement queries above and below use the original session under RLS.
- const store=isolatedClient(process.env.SERVICE_CENTER_TEST_URL!,process.env.SERVICE_CENTER_TEST_KEY!,{
+ const cloud=process.env.VERCEL_ENV==="preview";
+ const store=cloud? client.from("service_center_preview"):isolatedClient(process.env.SERVICE_CENTER_TEST_URL!,process.env.SERVICE_CENTER_TEST_KEY!,{
   auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
  }).from("service_center_preview");
  for(let attempt=0;attempt<5;attempt++){
-  const result=await store.select("revision,payload").eq("singleton",true).single();
+  const read=store.select("revision,payload").eq("singleton",true).single();
+  if(cloud)read.setHeader("x-pilot-key",process.env.SERVICE_CENTER_TEST_KEY!);
+  const result=await read;
   if(result.error||!result.data)return fail(503);
   const {revision,payload}=result.data;
   const db:object=payload;
@@ -73,7 +76,9 @@ async function handle(request:Request) {
    }
    // A concurrent purchase or revocation invalidates the whole computation.
    detach();
-   const saved=await store.update({payload:db,revision:revision+1}).eq("singleton",true).eq("revision",revision).select("revision");
+   const update=store.update({payload:db,revision:revision+1}).eq("singleton",true).eq("revision",revision).select("revision");
+   if(cloud)update.setHeader("x-pilot-key",process.env.SERVICE_CENTER_TEST_KEY!);
+   const saved=await update;
    if(saved.error)return fail(503);
    if(!saved.data.length)continue;
    attachLegacy(db,rows,now);

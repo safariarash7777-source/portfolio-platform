@@ -88,7 +88,7 @@ function ProductForm({p,webinars,send,conflict}:{conflict?:boolean;p?:Product;we
    {fixed&&conflict&&<label className={s.note}><input type="checkbox" name="confirmConflict" required/> محتوای سطح‌ها و بسته‌های پیوست‌دار را مقایسه کردم. برای سفارش‌های آینده، محتوای همین فرم مبنای هر دو سطح باشد. خریدهای پیشین بدون تغییر می‌مانند.</label>}
    {webinars.map(w=><label key={w.id}><input type="checkbox" name="webinar" value={w.id} defaultChecked={independent?.webinarIds?.includes(w.id)}/> {w.title} · {time(w.startsAt)}</label>)}
    {missing?.map(id=><label key={id}><input type="checkbox" defaultChecked name="webinar" value={id}/> وبینار قبلی · {id}</label>)}
-   <Link href="/admin/webinars">مدیریت وبینارها ←</Link>
+   {process.env.NEXT_PUBLIC_PILOT_562 !== "isolated" && <Link href="/admin/webinars">مدیریت وبینارها ←</Link>}
    {rows.map(k=>{
     const item=independent?.resources?.[Number(k)]
     return <div key={k} className={s.fields}>
@@ -112,7 +112,7 @@ function ProductForm({p,webinars,send,conflict}:{conflict?:boolean;p?:Product;we
 }
 
 function Decision({request:r,admin,send}:{request:ManualRequest;admin:boolean;send:Send}){
- return <article className={s.card} id={"request-"+r.id}>
+ return <article className={s.card} id={"request-"+r.id} tabIndex={-1}>
   <h3>{r.title} · درخواست {r.action==="renew"?"تمدید":"ارتقا"}</h3>
   <small>{admin&&<>عضو <bdi>{r.user}</bdi> · </>}{time(r.createdAt)} · <bdi>{r.id}</bdi></small>
   <p>این درخواست دسترسی قبلی را تغییر نمی‌دهد.</p>
@@ -133,8 +133,8 @@ function Decision({request:r,admin,send}:{request:ManualRequest;admin:boolean;se
 }
 function Receipt({o,admin,send}:{o:Order;admin:boolean;send:Send}){
  const pay=(mode:string)=>send({action:"pay",mode,order:o.id},mode==="normal"?"rights":"orders")
- return <article className={s.card}>
-  <div className={s.row}><h3>{o.title}</h3><span>{states[o.status]}</span></div>
+ return <article className={s.card} id={"receipt-"+o.id} tabIndex={-1}>
+  <div className={s.row}><h3>{o.title}</h3><span className={s.state} data-complete={o.status==="paid"}>{states[o.status]}</span></div>
   <small>{admin&&<>عضو <bdi>{o.user}</bdi> · </>}{time(o.createdAt)} · نسخهٔ {fa(o.version)} · رسید <bdi>{o.id}</bdi></small>
   {o.snapshot.description&&<p>{o.snapshot.description}</p>}
   <p>{fa(o.terms)}</p>
@@ -158,7 +158,7 @@ function Receipt({o,admin,send}:{o:Order;admin:boolean;send:Send}){
    </details>
   </>}
   {["check","pending"].includes(o.status)&&<>
-   <p>دوباره پرداخت نکنید.</p>
+   <p className={s.note}>دوباره پرداخت نکنید. با کد رسید بالا، نتیجهٔ همین پرداخت را پیگیری کنید.</p>
    {!admin&&<button onClick={()=>send({action:"reconcile",order:o.id},"rights")}>پیگیری و تطبیق رسید</button>}
   </>}
  </article>
@@ -227,8 +227,8 @@ function ReviewCard({c,admin,send}:{c:Review;admin:boolean;send:Send}){
   }}><label>{label}<textarea name="text" required maxLength={500}/></label>
   <button>{action==="draft"?"ذخیرهٔ پیش‌نویس":"ارسال"}</button></form>
  }
- return <article className={s.card}>
-  <div className={s.row}><h3>{services[c.service]}</h3><span>{cases[c.state]}</span></div>
+ return <article className={s.card} id={"case-"+c.id} tabIndex={-1}>
+  <div className={s.row}><h3>{services[c.service]}</h3><span className={s.state} data-complete={c.state==="published"}>{cases[c.state]}</span></div>
   {admin&&<small>عضو <bdi>{c.owner}</bdi></small>}
   {!c.file&&!c.budget?<p>نسخهٔ {fa(c.version)}</p>:<>
    {c.budget?<Budget file={c.budget}/>:c.file&&<Positions file={c.file}/>}
@@ -293,12 +293,54 @@ function Offer({p,shop,send,budgetReady}:{budgetReady:boolean;p:Product;shop:Sho
   {p.responseHours&&<p>مهلت پاسخ آزمایشی · {fa(p.responseHours)} ساعت</p>}
   {p.startsAt!=null&&<small>آغاز فروش · {time(p.startsAt)} </small>}
   {p.endsAt!=null&&<small>پایان فروش · {time(p.endsAt)}</small>}
-  {existing?<a href="#orders">پیگیری سفارش ←</a>:p.closed?<p>خارج از زمان فروش</p>:p.service==="budget"&&!budgetReady?<Link href="/dashboard/cashflow">ابتدا بودجهٔ دوره را در دفتر مالی تکمیل کنید ←</Link>:shop.courseConflict&&p.level!=="none"?<p>محتوای دوره در بررسی است.</p>:<>
+  {existing?<a href={"#receipt-"+existing.id}>پیگیری سفارش ←</a>:p.closed?<p>خارج از زمان فروش</p>:p.service==="budget"&&!budgetReady?<Link href="/dashboard/cashflow">ابتدا بودجهٔ دوره را در دفتر مالی تکمیل کنید ←</Link>:shop.courseConflict&&p.level!=="none"?<p>محتوای دوره در بررسی است.</p>:<>
    {p.full&&<p className={s.note}>ظرفیت {p.fullCourse?"دوره":"بررسی"} تکمیل است. انتظار رایگان است و نوبت را تضمین نمی‌کند.</p>}
    <button onClick={()=>send({action:p.full?"wait":"order",product:p.id},"orders")}>{p.full?"انتظار رایگان":"بررسی پیش از پرداخت"}</button>
   </>}
  </article>
 }
+function NextStep({view,admin}:{view:View;admin:boolean}){
+ const {shop,care}=view
+ const held=shop.orders.find(o=>o.status==="pending"||o.status==="check")
+ const manual=shop.orders.find(o=>o.status==="manual")
+ const request=shop.requests.find(r=>r.status==="manual")
+ const review=care.cases.find(c=>admin
+  ? ["pending","reviewing","draft","approved"].includes(c.state)||c.questions?.some(q=>!q.reply)
+  : c.state==="published")
+ const ready=shop.orders.find(o=>o.status==="ready")
+ const jump=(target:string,description:string,link:string)=><div className={s.next}>
+  <span>{description}</span><a href={"#"+target}>{link} ←</a>
+ </div>
+ if(admin){
+  if(manual)return jump("receipt-"+manual.id,"هم‌پوشانی خرید · "+manual.title,"تعیین مبلغ و تعهد")
+  if(request)return jump("request-"+request.id,"درخواست "+(request.action==="renew"?"تمدید":"ارتقا")+" · "+request.title,"ثبت تصمیم")
+  if(review)return jump("case-"+review.id,"پروندهٔ نیازمند اقدام · "+services[review.service],"ادامهٔ بررسی")
+ }else{
+  if(held)return jump("receipt-"+held.id,"نتیجهٔ پرداخت هنوز قطعی نیست. دوباره پرداخت نکنید.","پیگیری رسید")
+  if(ready)return jump("receipt-"+ready.id,"شرایط سفارش «"+ready.title+"» آماده است.","مرور مبلغ و تعهد")
+  if(manual)return jump("receipt-"+manual.id,"مبلغ و تعهد این سفارش در بررسی است. دسترسی قبلی شما برقرار است.","مشاهدهٔ سفارش")
+  if(review)return jump("case-"+review.id,"پاسخ مشاور برای "+services[review.service]+" در دسترس است.","مشاهدهٔ پاسخ")
+ }
+ return null
+}
+
+function actionTarget(data:View,body:Record<string,unknown>,fallback?:string){
+ const action=body.action
+ if(action==="order"||action==="wait"){
+  const order=data.shop.orders.find(o=>o.product===body.product&&
+   (action==="wait"?o.status==="wait":o.status!=="paid"&&o.status!=="wait"))
+  if(order)return "receipt-"+order.id
+ }
+ if(action==="renew"||action==="upgrade"){
+  const r=data.shop.requests.find(r=>r.product===body.product&&r.action===action&&r.status==="manual")
+  if(r)return "request-"+r.id
+ }
+ if(body.order&&fallback!=="rights")return "receipt-"+body.order
+ if(action==="care.request"&&data.care.cases[0])return "case-"+data.care.cases[0].id
+ if(body.caseId)return "case-"+body.caseId
+ return fallback
+}
+
 export function ServiceCenter({admin}:{admin:boolean}){
  const [view,setView]=useState<View|null>(null)
  const [error,setError]=useState("")
@@ -306,6 +348,7 @@ export function ServiceCenter({admin}:{admin:boolean}){
  const [busy,setBusy]=useState(false)
  const [revision,setRevision]=useState(0)
  const lock=useRef(false)
+ const scrollTarget=useRef<string|undefined>(undefined)
  const send=useCallback<Send>(async(body,target)=>{
   if(lock.current)return false
   lock.current=true;setBusy(true);setError("");setNotice("")
@@ -317,11 +360,11 @@ export function ServiceCenter({admin}:{admin:boolean}){
     setError(typeof data.error==="string"?data.error:"دریافت خدمات ناموفق بود.")
     return false
    }
+   scrollTarget.current=body?actionTarget(data,body,target):undefined
    setView(data)
    if(body?.action==="save")setNotice("نسخهٔ جدید بسته ذخیره شد.")
    if(body?.action==="capacity")setNotice("ظرفیت آزمایشی به‌روز شد.")
    if(!body||body.action==="care.request")setRevision(v=>v+1)
-   if(target)requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView())
    return true
   }catch{
    setError("ارتباط برقرار نشد. پیش از پرداخت مجدد، وضعیت سفارش را تازه کنید.")
@@ -329,11 +372,18 @@ export function ServiceCenter({admin}:{admin:boolean}){
   }finally{lock.current=false;setBusy(false)}
  },[admin])
  useEffect(()=>{void send()},[send])
+ useEffect(()=>{
+  if(!view||!scrollTarget.current)return
+  const destination=document.getElementById(scrollTarget.current)
+  scrollTarget.current=undefined
+  destination?.focus({preventScroll:true})
+  destination?.scrollIntoView({block:"start"})
+ },[view])
  const shop=view?.shop,care=view?.care
  const plus=shop?.products.find(p=>p.id==="plus"),group=shop?.products.find(p=>p.id==="group")
- return <div className={s.root} dir="rtl">
+ return <div className={s.root} dir="rtl" data-mode={admin?"admin":"member"} id="service-center">
   <div className={s.hero}>
-   <div className={s.row}><small>{view?.profileName ? view.profileName+" · " : ""}پیش‌نمایش خصوصی</small><MemberLogout /></div>
+   <div className={s.row}><small>{admin?"مدیر":"عضو"} · {view?.profileName ? view.profileName+" · " : ""}پیش‌نمایش خصوصی</small><MemberLogout /></div>
    <div className={s.row}>
     <h1>{admin?"مدیریت خدمات":"خدمات من"}</h1>
     <button className={s.alt} disabled={busy} onClick={()=>send()}><RefreshCw size={17}/> تازه‌سازی</button>
@@ -343,12 +393,13 @@ export function ServiceCenter({admin}:{admin:boolean}){
   {error&&<p role="alert" className={s.alert}>{error} <button className={s.alt} onClick={()=>send()}>دریافت دوباره</button></p>}
   {busy&&<p role="status">در حال دریافت خدمات…</p>}
   {view&&shop&&care&&<fieldset disabled={busy}>
-   <nav>
+   <nav aria-label={admin?"بخش‌های مدیریت خدمات":"بخش‌های خدمات من"}>
     {!admin&&<a href="#rights"><CalendarDays/>دسترسی‌ها</a>}
     <a href="#products"><BookOpen/>بسته‌ها</a><a href="#orders"><ReceiptText/>سفارش‌ها</a>
     <a href="#care"><MessagesSquare/>مشاوره</a>
    </nav>
-   {!admin&&<section id="rights">
+   <NextStep view={view} admin={admin}/>
+   {!admin&&<section id="rights" tabIndex={-1}>
     {shop.requests.filter(r=>r.status!=="manual").map(r=><p className={s.note} key={r.id}>
      درخواست {r.action==="renew"?"تمدید":"ارتقا"} برای {r.title} {r.status==="approved"?"تأیید شد":"رد شد"}. <a href={"#request-"+r.id}>مشاهدهٔ دلیل و شرایط ←</a>
     </p>)}
@@ -370,7 +421,7 @@ export function ServiceCenter({admin}:{admin:boolean}){
     </details>}
    </section>}
    {shop.prior.map(p=><p className={s.note} key={p.id}>{p.note}</p>)}
-   <section id="products">
+   <section id="products" tabIndex={-1}>
     <h2>{admin?"مدیریت بسته‌ها":"انتخاب بسته"}</h2>
     {notice&&<p role="status" className={s.note}>{notice}</p>}
     <p>هر دو سطح دوره شامل {shop.shared.join(" و ")} هستند.</p>
@@ -393,18 +444,22 @@ export function ServiceCenter({admin}:{admin:boolean}){
      <div className={s.grid}>{shop.products.map(p=><Offer budgetReady={care.budgetState==="ready"&&!!care.budget} key={p.id} p={p} shop={shop} send={send}/>)}</div>
     </>}
    </section>
-   <section id="orders">
+   <section id="orders" tabIndex={-1}>
     <h2>سفارش‌ها و رسیدها</h2>
     {!shop.orders.length&&!shop.requests.length&&<p>هنوز سفارشی ثبت نشده است.</p>}
     {shop.requests.map(r=><Decision key={r.id} request={r} admin={admin} send={send}/>)}
     {shop.orders.map(o=><Receipt key={o.id} o={o} send={send} admin={admin}/>)}
    </section>
-   <section id="care">
+   <section id="care" tabIndex={-1}>
     <h2>{admin?"صف بررسی آرش":"پرونده مالی و مشاوره"}</h2>
     {!admin&&<ReviewForm key={[revision,care.file?.holdingsVersionId,care.review?.id].join(":")} care={care} send={send}/>}
     {admin&&!care.cases.length&&<p>درخواستی با رضایت و حق معتبر وجود ندارد.</p>}
     {care.cases.map(c=><ReviewCard key={c.id} c={c} send={send} admin={admin}/>)}
    </section>
+   <div className={s.row}>
+    <a href="#service-center">بالای بخش خدمات ↑</a>
+    {admin?<Link href="/admin">پنل مدیریت ←</Link>:<a href="#main-content">بالای داشبورد ↑</a>}
+   </div>
   </fieldset>}
  </div>
 }

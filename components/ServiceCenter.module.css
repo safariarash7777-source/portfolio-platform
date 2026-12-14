@@ -34,3 +34,32 @@
 @media(max-width:500px){.root nav a{flex-direction:column;justify-content:center;font-size:12px;gap:2px}.root button{flex-grow:1}.hero .row{flex-wrap:nowrap}.hero .alt{flex-grow:0;font-size:13px}}
 .line{padding-block:10px;border-block-start:1px solid var(--line)}
 .root .hero :global(.btn-outline){background:transparent;color:white;border:1px solid #ffffff80;padding:5px 12px;font-size:13px}
+
+/* Keep service navigation within the member dashboard and the admin shell. */
+.root{--shell-offset:76px}
+.root fieldset{margin:0;padding:0;border:0;min-inline-size:0}
+.root nav{position:sticky;top:var(--shell-offset);z-index:4;box-shadow:0 6px 16px -12px #0d1f4a66}
+.root nav a{justify-content:center;flex:1;padding:2px;border-radius:10px}
+.root nav a:is(:hover,:focus-visible){background:var(--surface-2);text-decoration:none}
+.root :is(section,article,details,input,textarea,select,button,a){scroll-margin-top:calc(var(--shell-offset) + 82px)}
+.root :is(section,article)[tabindex="-1"]:focus-visible{outline-offset:3px;outline:2px solid var(--focus)}
+.root .alert{top:var(--shell-offset)}
+.root summary{min-height:44px;padding:5px 0}
+.state{font-weight:700;font-size:13px;border-radius:10px;padding:4px 10px;background:var(--surface-2);color:var(--gold-ink)}
+.state[data-complete=true]{color:var(--success)}
+.next{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;margin-block:14px;padding:10px 16px;border-inline-start:4px solid var(--gold);border-radius:12px;background:var(--surface-2);color:var(--heading)}
+.root .next a{margin-inline-start:auto}
+.root .hero button:focus-visible{outline-color:var(--gold-light)}
+.root .hero .row>div{flex-shrink:0}
+@media(min-width:1024px){.root[data-mode=admin]{--shell-offset:6px}}
+@media(max-width:500px){
+ .root[data-mode=member]{padding-inline:0}
+ .root[data-mode=admin]{--shell-offset:68px;padding-inline:0}
+ .root .hero p{font-size:13px}
+ .root nav{gap:2px;padding:4px}
+ .root nav a{font-size:12px;line-height:1.55}
+ .root .card button{width:100%;margin-block:5px}
+ .root .card .row{row-gap:5px}
+}
+@media(max-height:500px){.root nav{position:static}}
+
