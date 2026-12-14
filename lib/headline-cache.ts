@@ -18,7 +18,7 @@ export function createHeadlineReader(now = Date.now) {
           if (!Number.isFinite(ageMs) || ageMs < 0 || ageMs >= fallbackLimit) throw new Error("Unusable headline cache age");
           if (entry.last && entry.last.readAt <= now() &&
             (entry.last.readAt > snapshot.readAt ||
-              (snapshot.receivedAt !== null && (entry.last.receivedAt ?? 0) > snapshot.receivedAt))) {
+              ((entry.last.receivedAt ?? 0) > (snapshot.receivedAt ?? 0)))) {
             throw new Error("Regressed market reading");
           }
           entry.last = snapshot;
@@ -48,4 +48,27 @@ export function createHeadlineReader(now = Date.now) {
       }),
     };
   };
+}
+
+// Next may return a stale projection while scheduling the same callback.
+// Join that refresh instead of forcing the first visitor to wait another poll.
+// The task is scoped to one cache read and never spans different bindings.
+export async function readSharedProjection(
+  read: () => Promise<StoredMarketHeadline>,
+  shared: (load: () => Promise<StoredMarketHeadline>) => Promise<StoredMarketHeadline>,
+  now = Date.now,
+): Promise<StoredMarketHeadline> {
+  let task: Promise<StoredMarketHeadline> | undefined;
+  const refresh = () => task ??= Promise.resolve().then(read);
+  const snapshot = await shared(refresh);
+  const age = now() - snapshot.readAt;
+  if (Number.isFinite(age) && age >= 0 && age < HEADLINE_TTL_SECONDS * 1000) return snapshot;
+  try {
+    const next = await refresh();
+    if ((next.receivedAt ?? 0) < (snapshot.receivedAt ?? 0)) return snapshot;
+    return next;
+  } catch {
+    // The local reader bounds this fallback and marks every ready row stale.
+    return snapshot;
+  }
 }

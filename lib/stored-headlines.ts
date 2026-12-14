@@ -111,7 +111,12 @@ export async function readStoredMarketHeadline(
       if (!response.ok) return null;
       const rows: unknown = await response.json();
       const snapshot = Array.isArray(rows) && rows.length === 1 ? record(rows[0]) : null;
-      return snapshot ? buildStoredMarketHeadline(snapshot, Date.now()) : null;
+      if (!snapshot || !("indices" in snapshot) || !("currency" in snapshot) || !("gold" in snapshot) ||
+          (snapshot.indices !== null && !record(snapshot.indices)) ||
+          (snapshot.currency !== null && !Array.isArray(snapshot.currency)) ||
+          (snapshot.gold !== null && !Array.isArray(snapshot.gold))) return null;
+      const reading = buildStoredMarketHeadline(snapshot, Date.now());
+      return reading.receivedAt === null ? null : reading;
     }, 4200, options.signal);
   } catch {
     return null;

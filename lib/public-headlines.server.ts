@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
-import { createHeadlineReader, HEADLINE_TTL_SECONDS } from "./headline-cache";
+import { createHeadlineReader, HEADLINE_TTL_SECONDS, readSharedProjection } from "./headline-cache";
 import { readStoredHeadlines } from "./stored-headlines";
 
 const read = createHeadlineReader();
@@ -15,10 +15,10 @@ export async function readPublicHeadlines() {
   ])).digest("hex");
   // Only the four public rows are shared. A failed origin read throws, so
   // the platform never stores the route's 503 placeholder as a success.
-  const projected = unstable_cache(
+  return read(binding, () => readSharedProjection(
     () => readStoredHeadlines({ environment: { url, anon } }),
-    ["market-public-headline-v1", binding],
-    { revalidate: HEADLINE_TTL_SECONDS },
-  );
-  return read(binding, projected);
+    load => unstable_cache(load, ["market-public-headline-v2", binding], {
+      revalidate: HEADLINE_TTL_SECONDS,
+    })(),
+  ));
 }

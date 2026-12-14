@@ -135,3 +135,33 @@ test("rejection, incomplete data, time rollback and fallback expiry are explicit
   await assert.rejects(read("a", async () => mixed), /unavailable/);
   await assert.rejects(read("other", async () => ({...mixed,readAt:clock+1})), /unavailable/);
 });
+
+import { readSharedProjection } from "./headline-cache";
+
+test("the first visitor after thirty minutes joins revalidation, including a failed attempt", async () => {
+  const clock = readAt + 1_900_000;
+  const old = buildStoredMarketHeadline(snapshot, readAt);
+  const fresh = buildStoredMarketHeadline({...snapshot,receivedAt:clock},clock);
+  for (const fail of [false,true]) {
+    const read = createHeadlineReader(() => clock);
+    let count = 0;
+    const run = () => readSharedProjection(async () => {
+      count++;
+      if (fail) throw new Error("offline");
+      return fresh;
+    }, async task => { void task().catch(() => undefined); return old; }, () => clock);
+    const group = Promise.all(Array.from({length:6}, () => read("shared",run)));
+    if (fail) await assert.rejects(group,/unavailable/);
+    else assert.ok((await group).every(r=>r.receivedAt===clock && !r.retained));
+    assert.equal(count,1);
+  }
+});
+
+test("HTTP 200 missing projection cannot replace a recorded public headline", async () => {
+  const environment = {url:"https://db.example.test",anon:"test"};
+  for(const payload of [{},{receivedAt},{...snapshot,receivedAt:null},{...snapshot,receivedAt:Date.now()+1_800_000}]){
+    await assert.rejects(readStoredHeadlines({environment,read:async()=>Response.json([payload])}),/unavailable/);
+  }
+  const empty = await readStoredHeadlines({environment,read:async()=>Response.json([{...snapshot,indices:null,currency:[],gold:[]}])});
+  assert.ok(empty.metrics.every(r=>r.value===null));
+});
