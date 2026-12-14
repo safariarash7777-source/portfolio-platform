@@ -2,6 +2,52 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { deferred, loginPageHost } from "../../../scripts/testing/auth-page-test-host";
 
+const pilot = { NEXT_PUBLIC_PILOT_562: "isolated" };
+test("pilot separates the real owner desk from the member login before any sign-in", () => {
+  const host = loginPageHost(async () => ({ error: null }), "", pilot);
+  const page = host.mount();
+  assert.match(page.text(), /ورود آزمایشی عضو/);
+  assert.match(page.html(), /href="https:\/\/arashsafari\.org\/admin\/desk"/);
+  assert.match(page.html(), /href="\/login\?next=%2Fadmin%2Fservices"/);
+  assert.doesNotMatch(page.html(), /forgot-password|\/register/);
+  assert.equal(host.calls.length, 0);
+});
+
+test("pilot login for the production desk requests no password and sends no query to production", () => {
+  const host = loginPageHost(async () => ({ error: null }), "next=%2Fadmin%2Fdesk%3Ftab%3Dprivate", pilot);
+  const page = host.mount();
+  assert.match(page.html(), /href="https:\/\/arashsafari\.org\/admin\/desk" rel="noreferrer"/);
+  assert.doesNotMatch(page.html(), /<form|<input|tab=private/);
+  assert.equal(host.calls.length, 0);
+});
+
+test("pilot manager uses the same sign-in and returns to services without query forwarding", async () => {
+  const host = loginPageHost(async () => ({ error: null }), "next=%2Fadmin%2Fservices&extra=ignore", pilot);
+  const page = host.mount();
+  assert.match(page.text(), /ورود آزمایشی مدیر خدمات/);
+  assert.doesNotMatch(page.html(), /extra=ignore/);
+  page.fill(); await page.submit();
+  assert.equal(host.calls.length, 1);
+  assert.deepEqual(host.navigation, ["/admin/services"]);
+});
+
+test("pilot sign-in failure keeps the visitor in the pilot", async () => {
+  const host = loginPageHost(async () => ({ error: { message: "Invalid login credentials" } }), "next=%2Fadmin%2Fservices", pilot);
+  const page = host.mount(); page.fill(); await page.submit(); page.render();
+  assert.match(page.text(), /ایمیل و رمز حساب آزمایشی/);
+  assert.equal(host.calls.length, 1);
+  assert.deepEqual(host.navigation, []);
+});
+
+test("normal owner login preserves the desk and password recovery", async () => {
+  const host = loginPageHost(async () => ({ error: null }), "next=%2Fadmin%2Fdesk");
+  const page = host.mount();
+  assert.doesNotMatch(page.text(), /ورود آزمایشی/);
+  assert.match(page.html(), /href="\/forgot-password"/);
+  page.fill(); await page.submit();
+  assert.deepEqual(host.navigation, ["/admin/desk"]);
+});
+
 test("a stalled real login page ends busy UI, exposes full reload, and prevents parallel retry", async () => {
   const response = deferred<{ error: null }>();
   const host = loginPageHost(() => response.promise, "next=%2Fadmin%2Fresearch%3Ftab%3Dnotes");

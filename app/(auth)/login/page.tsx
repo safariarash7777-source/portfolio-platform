@@ -15,6 +15,7 @@ let signInPending = false;
 // A successful full navigation remains terminal until this document unloads.
 let signInRedirecting = false;
 const pendingMessage = "پاسخ ورود هنوز مشخص نشده است. پایان انتظار این صفحه درخواست را لغو نمی‌کند؛ ممکن است ورود بعداً انجام شود. برای بررسی وضعیت و ادامه، صفحهٔ ورود را دوباره بارگذاری کنید.";
+const ownerDesk = "https://arashsafari.org/admin/desk";
 
 function supabaseError(msg: string): string {
   if (msg.includes("Invalid login credentials")) return "ایمیل یا رمز عبور اشتباه است";
@@ -41,7 +42,9 @@ function AuthPageFallback({ label }: { label: string }) {
 
 function LoginPageContent() {
   const searchParams = useSearchParams();
+  const isPilot = process.env.NEXT_PUBLIC_PILOT_562 === "isolated";
   const returnTo = normalizeReturnPath(searchParams.get("next"), "/dashboard");
+  const pilotManager = isPilot && /^\/admin\/services\/?(?:[?#]|$)/.test(returnTo);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -107,7 +110,12 @@ function LoginPageContent() {
         }
         return;
       }
-      if(error){setServerError(supabaseError(error.message));return;}
+      if (error) {
+        setServerError(isPilot && error.message.includes("Invalid login credentials")
+          ? "ورود انجام نشد. ایمیل و رمز حساب آزمایشی را با راهنمای خصوصی تطبیق دهید."
+          : supabaseError(error.message));
+        return;
+      }
       // Full navigation has a visible network result and avoids a silently stalled
       // App Router transition while the protected middleware is unavailable.
       window.location.assign(returnTo);
@@ -123,15 +131,40 @@ function LoginPageContent() {
     }
   }
 
+  if (isPilot && /^\/admin(?:\/desk)?\/?(?:[?#]|$)/.test(returnTo)) {
+    return (
+      <div className="w-full">
+        <h1 className="font-display text-2xl font-bold mb-3">میز تخصصی آرش</h1>
+        <p className="text-sm leading-7 mb-5">میز تخصصی فقط در سایت اصلی در دسترس است. برای بررسی خدمات آزمایشی از حساب راهنمای خصوصی استفاده کنید.</p>
+        <a className="btn btn-gold w-full" href={ownerDesk} rel="noreferrer">ورود به میز تخصصی در سایت اصلی</a>
+        <a className="block py-3 underline" href={accountEntryHref("/login", "/admin/services")}>ورود آزمایشی مدیر خدمات</a>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full">
       <div>
-        <h1 className="font-display text-2xl font-bold mb-3">ورود به حساب کاربری</h1>
+        <h1 className="font-display text-2xl font-bold mb-3">
+          {isPilot ? (pilotManager ? "ورود آزمایشی مدیر خدمات" : "ورود آزمایشی عضو") : "ورود به حساب کاربری"}
+        </h1>
         <div>
-          <p className="text-sm leading-7 mb-5">این مسیر با رمز خود سایت کار می‌کند. رمز Google یا Gmail جای رمز سایت نیست.</p>
+          {isPilot ? (
+            <div className="text-sm leading-7 mb-5">
+              <p>فقط از حساب آزمایشی راهنمای خصوصی استفاده کنید. رمز شخصی خود را اینجا وارد نکنید.</p>
+              <a className="block py-2 font-bold underline" href={ownerDesk} rel="noreferrer">
+                ورود به میز تخصصی در سایت اصلی
+              </a>
+              <a className="block py-2 underline" href={accountEntryHref("/login", pilotManager ? "/dashboard" : "/admin/services")}>
+                {pilotManager ? "رفتن به ورود آزمایشی عضو" : "رفتن به ورود آزمایشی مدیر خدمات"}
+              </a>
+            </div>
+          ) : (
+            <p className="text-sm leading-7 mb-5">این مسیر با رمز خود سایت کار می‌کند. رمز Google یا Gmail جای رمز سایت نیست.</p>
+          )}
           {searchParams.get('error')==='auth_unavailable' && <p role="alert" className="text-sm leading-7 mb-5" style={{color:'var(--danger)'}}>بررسی نشست در سرور پاسخ نداد. رمز را تغییر ندهید؛ کمی بعد دوباره ورود را امتحان کنید.</p>}
           {searchParams.get('error')==='auth_callback_failed' && <p role="alert" className="text-sm leading-7 mb-5" style={{color:'var(--danger)'}}>تأیید ورود کامل نشد. دوباره از صفحهٔ ورود اقدام کنید؛ اگر مشکل ادامه داشت، با پشتیبانی تماس بگیرید.</p>}
-          <GoogleEntry next={returnTo} disabled={loading || redirecting || recoveryRequired} />
+          {!isPilot && <GoogleEntry next={returnTo} disabled={loading || redirecting || recoveryRequired} />}
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             {/* Email */}
             <div className="space-y-1.5">
@@ -187,11 +220,11 @@ function LoginPageContent() {
               )}
             </div>
 
-            <div className="text-start -mt-2">
+            {!isPilot && <div className="text-start -mt-2">
               <Link href="/forgot-password" className="text-sm font-bold" style={{ color: "var(--navy)" }}>
                 رمز عبور را فراموش کرده‌اید؟
               </Link>
-            </div>
+            </div>}
 
             {serverError && (
               <div
@@ -242,7 +275,7 @@ function LoginPageContent() {
             )}
           </form>
 
-          <div className="mt-6 text-center text-sm" style={{ color: "var(--text-3)" }}>
+          {!isPilot && <div className="mt-6 text-center text-sm" style={{ color: "var(--text-3)" }}>
             حساب کاربری ندارید؟{" "}
             <Link
               href={accountEntryHref("/register", returnTo)}
@@ -251,7 +284,7 @@ function LoginPageContent() {
             >
               {process.env.NEXT_PUBLIC_OPEN_REGISTRATION === "true" ? "ثبت‌نام کنید" : "عضویت با گوگل یا دعوت‌نامه"}
             </Link>
-          </div>
+          </div>}
         </div>
       </div>
     </div>

@@ -19,7 +19,7 @@ const text = (node: unknown): string => Array.isArray(node) ? node.map(text).joi
 
 // Execute the actual page and its handlers with deterministic hooks/timers and SDK mocks.
 // This is component behavior coverage, not browser/DOM or live Auth acceptance.
-export function loginPageHost(signIn: SignIn, query = "") {
+export function loginPageHost(signIn: SignIn, query = "", env: Record<string, string> = {}) {
   let active: Instance, index = 0, clock = 0, timerId = 0;
   const timers = new Map<number, { at: number; run: () => void }>();
   const navigation: string[] = [], calls: { email: string; password: string }[] = [];
@@ -58,7 +58,7 @@ export function loginPageHost(signIn: SignIn, query = "") {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React, esModuleInterop: true }, fileName: filename,
   }).outputText, {
     exports: loaded.exports, React,
-    process: { env: {} },
+    process: { env },
     require(name: string) {
       if (name === "@/components/account/GoogleEntry") return { __esModule: true, default: () => null };
       if (name === "react") return hooks;
