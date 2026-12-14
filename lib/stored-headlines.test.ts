@@ -99,3 +99,39 @@ test("freshness expires on a cache hit even if the source is unchanged", async (
   clock += 1;
   assert.equal((await read("a", load)).metrics[2].state, "stale");
 });
+
+test("different route instances share a projection without renewing its timestamps", async () => {
+  let clock = readAt;
+  const page = createHeadlineReader(() => clock), api = createHeadlineReader(() => clock);
+  const old = buildStoredMarketHeadline(snapshot, readAt);
+  let current = old;
+  const shared = async () => current;
+  assert.equal((await page("prod", shared)).retained, false);
+  clock += 30000;
+  const fallback = await api("prod", shared);
+  assert.equal(fallback.cacheAgeMs, 30000);
+  assert.equal(fallback.retained, true);
+  assert.equal(fallback.refreshFailed, false);
+  assert.equal(fallback.metrics[2].sourceAt, old.metrics[2].sourceAt);
+  assert.equal(fallback.receivedAt, receivedAt);
+  assert.ok(fallback.metrics.every(m => m.state === "stale"));
+  clock += 1000;
+  current = buildStoredMarketHeadline(snapshot, clock);
+  assert.equal((await api("prod", shared)).cacheAgeMs, 0);
+  assert.equal((await page("prod", shared)).retained, false);
+});
+
+test("rejection, incomplete data, time rollback and fallback expiry are explicit", async () => {
+  let clock = readAt + 30000;
+  const read = createHeadlineReader(() => clock);
+  const mixed = buildStoredMarketHeadline({...snapshot, gold: [], currency: [{...usd,sourceDate:null}]}, readAt);
+  const cached = await read("a", async () => mixed);
+  assert.deepEqual(cached.metrics.map(m => m.state), ["stale", "stale", "unknown-time", "unavailable"]);
+  assert.equal(cached.metrics[3].value, null);
+  const older = await read("a", async () => buildStoredMarketHeadline(snapshot,readAt - 1000));
+  assert.equal(older.metrics[3].value,null);
+  assert.equal(older.refreshFailed,true);
+  clock = readAt + 1_800_000;
+  await assert.rejects(read("a", async () => mixed), /unavailable/);
+  await assert.rejects(read("other", async () => ({...mixed,readAt:clock+1})), /unavailable/);
+});
