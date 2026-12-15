@@ -23,3 +23,11 @@
   .member-section-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
   .member-section-tabs a { padding-inline: .2rem; font-size: .78rem; }
 }
+@media (max-width: 400px) {
+  [data-member-section] .card fieldset,
+  [data-member-section] .card .btn {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
