@@ -458,7 +458,9 @@ export function ServiceCenter({admin}:{admin:boolean}){
    </section>
    <div className={s.row}>
     <a href="#service-center">بالای بخش خدمات ↑</a>
-    {admin?<Link href="/admin">پنل مدیریت ←</Link>:<a href="#main-content">بالای داشبورد ↑</a>}
+    {admin
+     ? process.env.NEXT_PUBLIC_PILOT_562 !== "isolated" && <Link href="/admin">پنل مدیریت ←</Link>
+     : <a href="#main-content">بالای داشبورد ↑</a>}
    </div>
   </fieldset>}
  </div>

@@ -29,6 +29,7 @@ import {
   BookOpen,
   Settings2,
 } from "lucide-react";
+import MemberLogout from "@/components/dashboard/MemberLogout";
 import Logo from "@/components/ui/Logo";
 import { createClient } from "@/lib/supabase/client";
 
@@ -162,9 +163,20 @@ export default function AdminShell({
     router.refresh();
   };
 
+  // Only service management is routed in the isolated preview.
+  // Keep the full menu available in every other environment.
+  const isolated = process.env.NEXT_PUBLIC_PILOT_562 === "isolated";
+  const navGroups: NavGroup[] = isolated
+    ? NAV_GROUPS.map(group => ({
+        ...group,
+        label: "پیش‌نمایش خصوصی",
+        items: group.items.filter(item => services && item.key === "services"),
+      })).filter(group => group.items.length > 0)
+    : NAV_GROUPS;
+
   const NavList = () => (
     <nav aria-label="ناوبری مدیریت" className="space-y-5">
-      {NAV_GROUPS.map((group) => (
+      {navGroups.map((group) => (
         <div key={group.key}>
           <p className="mb-1.5 px-3 text-[10px] font-bold" style={{ color: "var(--text-3)" }}>
             {group.label}
@@ -218,7 +230,7 @@ export default function AdminShell({
     <>
       <div className="px-3 py-5">
         <Logo size={40} showText textVariant="navy" />
-        <p className="admin-work-caption">فضای مدیریت</p>
+        <p className="admin-work-caption">{isolated ? "مدیریت خدمات آزمایشی" : "فضای مدیریت"}</p>
       </div>
       <div className="flex-1 px-3 overflow-y-auto">
         <NavList />
@@ -227,7 +239,7 @@ export default function AdminShell({
         <p className="px-3 mb-2 text-[11px] truncate" dir="ltr" style={{ color: "var(--text-3)" }}>
           {userEmail}
         </p>
-        <button
+        {isolated ? <MemberLogout /> : <button
           type="button"
           onClick={handleLogout}
           className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-colors"
@@ -235,7 +247,7 @@ export default function AdminShell({
         >
           <LogOut size={18} />
           خروج از حساب
-        </button>
+        </button>}
       </div>
     </>
   );
