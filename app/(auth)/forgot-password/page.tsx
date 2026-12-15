@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useState, type FormEvent, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { accountEntryHref } from "@/components/account/returnPath";
 import Link from "next/link";
 import { Mail, ArrowRight, CheckCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -8,6 +10,17 @@ import Logo from "@/components/ui/Logo";
 import { passwordRecoveryRequestError } from "@/lib/auth/password-recovery";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// This only affects a manual return to login, never the email callback.
+function ReturnToLogin({ children, className, style }: {
+  children: ReactNode;
+  className: string;
+  style?: React.CSSProperties;
+}) {
+  const next = useSearchParams().get("next");
+  const href = next === "/admin/desk" ? accountEntryHref("/login", next) : "/login";
+  return <Link href={href} className={className} style={style}>{children}</Link>;
+}
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -51,7 +64,7 @@ export default function ForgotPasswordPage() {
             <Logo href="/" />
           </div>
           <span className="eyebrow">بازیابی رمز عبور</span>
-          <h1 className="font-display text-2xl font-bold mt-2" style={{ color: "var(--navy-deep)" }}>
+          <h1 className="font-display text-2xl font-bold mt-2" style={{ color: "var(--heading)" }}>
             رمز عبور خود را فراموش کرده‌اید؟
           </h1>
         </div>
@@ -65,17 +78,19 @@ export default function ForgotPasswordPage() {
               >
                 <CheckCircle size={32} />
               </div>
-              <h2 className="font-display text-lg font-bold mb-2" style={{ color: "var(--navy-deep)" }}>
+              <h2 className="font-display text-lg font-bold mb-2" style={{ color: "var(--heading)" }}>
                 درخواست بازیابی ثبت شد
               </h2>
               <p className="text-sm leading-7 mb-6" style={{ color: "var(--text-2)" }}>
                 اگر حسابی با این ایمیل وجود داشته باشد، لینک بازیابی برای آن ارسال می‌شود. صندوق
                 ورودی (و پوشه‌ی اسپم) خود را بررسی کنید.
               </p>
-              <Link href="/login" className="btn btn-outline w-full">
-                <ArrowRight size={16} />
-                بازگشت به ورود
-              </Link>
+              <Suspense fallback={<Link href="/login">ورود</Link>}>
+                <ReturnToLogin className="btn btn-outline w-full">
+                  <ArrowRight size={16} />
+                  بازگشت به ورود
+                </ReturnToLogin>
+              </Suspense>
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -117,9 +132,11 @@ export default function ForgotPasswordPage() {
 
               <div className="text-center text-sm" style={{ color: "var(--text-3)" }}>
                 رمز خود را به یاد آوردید؟{" "}
-                <Link href="/login" className="font-bold" style={{ color: "var(--navy)" }}>
-                  ورود
-                </Link>
+                <Suspense fallback={<Link href="/login">ورود</Link>}>
+                  <ReturnToLogin className="font-bold" style={{ color: "var(--navy-ink)" }}>
+                    ورود
+                  </ReturnToLogin>
+                </Suspense>
               </div>
             </form>
           )}

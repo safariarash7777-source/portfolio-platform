@@ -151,3 +151,14 @@ for (const destination of ["/admin/research?tab=notes#item", "/symbol/طلا?tab
     assert.deepEqual(host.navigation, [destination.startsWith("/admin/") || destination.startsWith("/symbol/") ? destination : "/dashboard"]);
   });
 }
+
+test("owner forgot password link keeps only the exact desk destination", () => {
+  for (const next of ["/admin/desk", "/admin/desk?private=1", "//outside.invalid", "/dashboard", ""]) {
+    const host = loginPageHost(async () => ({ error: null }), "next=" + encodeURIComponent(next));
+    const page = host.mount();
+    assert.equal(page.html().match(/href="(\/forgot-password[^"]*)"/)?.[1],
+      next === "/admin/desk" ? "/forgot-password?next=%2Fadmin%2Fdesk" : "/forgot-password");
+    assert.match(page.text(), /راهنمای عضویت با دعوت‌نامه/);
+    assert.doesNotMatch(page.text(), /عضویت با گوگل/);
+  }
+});

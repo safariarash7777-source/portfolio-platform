@@ -92,12 +92,11 @@ export const viewport: Viewport = {
 // FOUC-free theme bootstrap — runs before paint
 const themeScript = `
 (function(){
-  try {
-    var stored = localStorage.getItem('theme');
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var dark = stored ? stored === 'dark' : false; // Light is the institutional default
-    if (dark) document.documentElement.classList.add('dark');
-  } catch(e) {}
+  var stored;
+  try { stored = localStorage.getItem('theme'); } catch(e) {}
+  var dark = stored === 'dark' || (stored !== 'light' &&
+    window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', !!dark);
 })();
 `;
 

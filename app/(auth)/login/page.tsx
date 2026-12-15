@@ -131,7 +131,9 @@ function LoginPageContent() {
           <p className="text-sm leading-7 mb-5">این مسیر با رمز خود سایت کار می‌کند. رمز Google یا Gmail جای رمز سایت نیست.</p>
           {searchParams.get('error')==='auth_unavailable' && <p role="alert" className="text-sm leading-7 mb-5" style={{color:'var(--danger)'}}>بررسی نشست در سرور پاسخ نداد. رمز را تغییر ندهید؛ کمی بعد دوباره ورود را امتحان کنید.</p>}
           {searchParams.get('error')==='auth_callback_failed' && <p role="alert" className="text-sm leading-7 mb-5" style={{color:'var(--danger)'}}>تأیید ورود کامل نشد. دوباره از صفحهٔ ورود اقدام کنید؛ اگر مشکل ادامه داشت، با پشتیبانی تماس بگیرید.</p>}
-          <GoogleEntry next={returnTo} disabled={loading || redirecting || recoveryRequired} />
+          {process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN === "true" && (
+            <GoogleEntry next={returnTo} disabled={loading || redirecting || recoveryRequired} />
+          )}
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             {/* Email */}
             <div className="space-y-1.5">
@@ -188,7 +190,7 @@ function LoginPageContent() {
             </div>
 
             <div className="text-start -mt-2">
-              <Link href="/forgot-password" className="text-sm font-bold" style={{ color: "var(--navy)" }}>
+              <Link href={returnTo === "/admin/desk" ? "/forgot-password?next=%2Fadmin%2Fdesk" : "/forgot-password"} className="text-sm font-bold" style={{ color: "var(--navy)" }}>
                 رمز عبور را فراموش کرده‌اید؟
               </Link>
             </div>
@@ -249,7 +251,11 @@ function LoginPageContent() {
               className="font-bold"
               style={{ color: "var(--navy)" }}
             >
-              {process.env.NEXT_PUBLIC_OPEN_REGISTRATION === "true" ? "ثبت‌نام کنید" : "عضویت با گوگل یا دعوت‌نامه"}
+              {process.env.NEXT_PUBLIC_OPEN_REGISTRATION === "true"
+                ? "ثبت‌نام کنید"
+                : process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN === "true"
+                  ? "عضویت با گوگل یا دعوت‌نامه"
+                  : "راهنمای عضویت با دعوت‌نامه"}
             </Link>
           </div>
         </div>

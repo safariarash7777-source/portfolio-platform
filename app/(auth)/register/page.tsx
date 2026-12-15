@@ -119,7 +119,7 @@ function RegisterPageContent() {
   if (process.env.NEXT_PUBLIC_OPEN_REGISTRATION !== "true") return (
     <main className="card-elevated mx-auto max-w-md space-y-5 p-8" dir="rtl">
       <h1 className="font-display text-2xl font-bold">ساخت حساب عضو</h1>
-      <GoogleEntry next={returnTo} disabled={false} signup />
+      {process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN === "true" && <GoogleEntry next={returnTo} disabled={false} signup />}
       <p>اگر دعوت‌نامه دارید، لینک داخل ایمیل را باز کنید و رمز حساب خود را انتخاب کنید.</p>
       <Link className="btn btn-gold w-full" href={accountEntryHref("/login", returnTo)}>ورود اعضای فعلی</Link>
     </main>
@@ -171,7 +171,7 @@ function RegisterPageContent() {
         </div>
 
         <div className="card-elevated p-8">
-          <GoogleEntry next={returnTo} disabled={loading} />
+          {process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN === "true" && <GoogleEntry next={returnTo} disabled={loading} />}
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             {/* full_name */}
             <Field

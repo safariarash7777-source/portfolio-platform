@@ -11,8 +11,14 @@ import { toPersianDigits } from "@/lib/format";
 /** «1405/04/27» → «۰۴/۲۷» برای برچسب محور؛ سال در تولتیپ کامل می‌آید. */
 const shortJdate = (j: string) => toPersianDigits(j.slice(5));
 
-export default function IndexTrendChart({ series, height = 280 }: { series: IndexSeries[]; height?: number }) {
-  const [active, setActive] = useState(0);
+export default function IndexTrendChart({ series, height = 280, selection }: {
+  series: IndexSeries[];
+  height?: number;
+  selection?: { id: IndexSeries["id"]; onSelect: (id: IndexSeries["id"]) => void };
+}) {
+  const [localIndex, setLocalIndex] = useState<IndexSeries["id"]>("total");
+  const selected = selection?.id ?? localIndex;
+  const active = Math.max(0, series.findIndex(row => row.id === selected));
   const ref = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<"Line"> | null>(null);
@@ -89,7 +95,8 @@ export default function IndexTrendChart({ series, height = 280 }: { series: Inde
           <button
             key={s.id}
             type="button"
-            onClick={() => setActive(i)}
+            aria-pressed={i === active}
+            onClick={() => (selection ? selection.onSelect(s.id) : setLocalIndex(s.id))}
             className="inline-flex items-center rounded-full px-3 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--navy-ink)]"
             style={
               // ۴۴ پیکسل: کمینهٔ هدفِ لمسی (پیش از این ۲۷ پیکسل بود).

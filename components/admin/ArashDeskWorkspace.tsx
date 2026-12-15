@@ -19,6 +19,7 @@ import {
   ShieldAlert,
   X,
 } from "lucide-react";
+import { deskBrief } from "./deskBrief";
 import DeskFrontPage from "./DeskFrontPage";
 import IndexTrendChart from "@/components/market/IndexTrendChart";
 import {
@@ -99,9 +100,12 @@ export default function ArashDeskWorkspace({ data }: { data: ArashDeskData }) {
   const [range, setRange] = useState(90);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const [selectedIndex, setSelectedIndex] =
+    useState<"total" | "equal_weight">("total");
   const [detail, setDetail] = useState<{
     title: string;
     body: ReactNode;
+    liveChart?: boolean;
   } | null>(null);
   const [settings, setSettings] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -137,10 +141,11 @@ export default function ArashDeskWorkspace({ data }: { data: ArashDeskData }) {
         [...prefs.receipt.preferences.hiddenTools].sort().join());
   const indices = data.market.data?.indices;
   const quality = data.market.availability;
+  const brief = deskBrief(data, observations.alerts[0], observations.opportunities[0]);
   const show = (id: DeskTool) => !prefs.draft.hiddenTools.includes(id);
   const layout = (id: DeskLayout) =>
     prefs.setDraft((current) => ({ ...current, layout: id }));
-  function open(title: string, body: ReactNode) {
+  function open(title: string, body: ReactNode, liveChart = false) {
     const focused =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
@@ -155,7 +160,7 @@ export default function ArashDeskWorkspace({ data }: { data: ArashDeskData }) {
       focused?.focus({ preventScroll: true });
       scroll.forEach(({ el, top, left }) => el.scrollTo(left, top));
     };
-    setDetail({ title, body });
+    setDetail({ title, body, liveChart });
     dialog.current?.showModal();
   }
   function close() {
@@ -249,7 +254,11 @@ export default function ArashDeskWorkspace({ data }: { data: ArashDeskData }) {
     <>
       <div className={s.chartStage}>
         {data.chart.state === "ready" ? (
-          <IndexTrendChart series={series} height={220} />
+          <IndexTrendChart
+            series={series}
+            height={220}
+            selection={{ id: selectedIndex, onSelect: setSelectedIndex }}
+          />
         ) : (
           <Empty>
             {data.chart.reason ?? "تاریخچهٔ شاخص هنوز ثبت نشده است."}
@@ -277,7 +286,7 @@ export default function ArashDeskWorkspace({ data }: { data: ArashDeskData }) {
       dir="rtl"
       className={`${s.workspace} ${s[`layout${prefs.draft.layout}`]}`}
     >
-      <DeskFrontPage quality={qualityLabel(quality.state)} observedAt={stamp(data.readAt)} controls={
+      <DeskFrontPage brief={brief} quality={quality.state === "ready" && brief.uncertainMarket ? "وضعیت بازار نامعلوم است" : qualityLabel(quality.state)} observedAt={stamp(data.readAt)} controls={
         <div className={s.actions}>
           <button
             onClick={() => startRefresh(() => router.refresh())}
@@ -404,7 +413,7 @@ export default function ArashDeskWorkspace({ data }: { data: ArashDeskData }) {
             action={
               <button
                 aria-label="بازکردن جزئیات نمودار"
-                onClick={() => open("روند بازار", chart)}
+                onClick={() => open("روند بازار", null, true)}
               >
                 <LineChart size={17} aria-hidden />
               </button>
@@ -698,7 +707,9 @@ export default function ArashDeskWorkspace({ data }: { data: ArashDeskData }) {
             <X size={20} aria-hidden />
           </button>
         </header>
-        <div className={s.dialogBody}>{detail?.body}</div>
+        <div className={s.dialogBody}>
+          {detail?.liveChart ? chart : detail?.body}
+        </div>
       </dialog>
       {settings && (
         <SettingsDialog prefs={prefs} onClose={() => setSettings(false)} />

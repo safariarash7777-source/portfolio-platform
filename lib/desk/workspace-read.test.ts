@@ -137,3 +137,28 @@ for (const stalled of [["chart"], ["reports"], ["chart", "reports"]] as const) {
     for (const source of stalled) assert.equal(page[source].state, "unavailable");
   });
 }
+
+import { deskBrief } from "../../components/admin/deskBrief";
+
+test("the desk distinguishes an unknown market and missing deadline from source or read time", async () => {
+  const snapshot = await collectDeskReads(healthy, clock);
+  const missing = deskBrief(snapshot);
+  assert.equal(missing.sourceTime, "نامعلوم");
+  assert.equal(missing.due, "ثبت نشده");
+  assert.equal(missing.href, "/admin/health");
+  assert.equal(missing.uncertainMarket, true);
+  assert.ok(missing.disruption);
+  snapshot.market.availability.state = "ready";
+  snapshot.market.data = { indices: { date: "1405/09/24", time: "12:10", total: 123, equalWeight: 111 } } as NonNullable<typeof snapshot.market.data>;
+  snapshot.research.invalidCount = 0;
+  const empty = deskBrief(snapshot);
+  assert.equal(empty.sourceTime, "۱۴۰۵/۰۹/۲۴ · ۱۲:۱۰");
+  assert.equal(empty.disruption, null);
+  assert.match(empty.title, /نامعلوم/);
+  const row = { id:"TEST", kind:"nav_stale", symbol:"TEST", faName:"نمونه", headline:"ارزش قدیمی", band:"متوسط", drivers:[], magnitude:1 } as const;
+  const signal = deskBrief(snapshot, {...row,drivers:[]});
+  assert.equal(signal.href, "/symbol/TEST");
+  assert.equal(signal.reason, row.headline);
+  snapshot.market.availability.state = "stale";
+  assert.equal(deskBrief(snapshot, {...row,drivers:[]}).href, "/admin/health");
+});

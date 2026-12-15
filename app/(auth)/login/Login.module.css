@@ -68,3 +68,31 @@
   .brand::after { width: 75px; height: 150px; inset: -19px auto auto 18px; }
   .content { padding: 24px 20px; }
 }
+
+:global(html.dark) .page {
+  --navy: var(--navy-ink);
+  --navy-deep: var(--text);
+  --heading: var(--text);
+  --text-2: inherit;
+  --text-3: inherit;
+  --danger: var(--danger-ink);
+  background: var(--bg);
+  color-scheme: dark;
+}
+:global(html.dark) .sheet {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+:global(html.dark) .brand {
+  background: var(--surface-2);
+}
+:global(html.dark) .content input {
+  background: var(--bg);
+  border-color: var(--text-3);
+}
+:global(html.dark) .content input::placeholder { color: var(--text-3); }
+:global(html.dark) .content button[type="submit"] {
+  color: var(--bg);
+  background: var(--gold-soft);
+  border-color: var(--gold-soft);
+}
