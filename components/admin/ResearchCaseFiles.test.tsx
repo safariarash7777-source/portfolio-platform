@@ -87,24 +87,28 @@ test('the dynamic research page reads through the existing server reader and kee
   assert.equal(((children[1].props as { children: React.ReactElement }).children).type, Workbook);
 });
 
-for (const role of ['guest', 'member', 'admin']) test(`existing admin layout keeps ${role} access behavior for the connected page`, async () => {
-  let profileReads = 0;
-  const Shell = () => null;
-  const layout = loadModule('../../app/(protected)/admin/layout.tsx', {
-    'next/navigation': { redirect: (path: string) => { throw new Error(`redirect:${path}`); } },
-    '@/components/admin/AdminShell': { default: Shell },
-    '@/lib/supabase/server': { createClient: async () => ({
-      auth: { getUser: async () => ({ data: { user: role === 'guest' ? null : { id: 'synthetic-user' } } }) },
-      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => { profileReads++; return { data: { role } }; } }) }) }),
-    }) },
+for (const services of [false, true]) for (const role of ['guest', 'member', 'admin']) {
+  test(`admin layout keeps ${role} access with services ${services ? 'on' : 'off'}`, async () => {
+    let profileReads = 0;
+    const Shell = () => null;
+    const layout = loadModule('../../app/(protected)/admin/layout.tsx', {
+      'next/navigation': { redirect: (path: string) => { throw new Error(`redirect:${path}`); } },
+      '@/components/admin/AdminShell': { default: Shell },
+      '@/lib/service-center/enabled': { servicesEnabled: () => services },
+      '@/lib/supabase/server': { createClient: async () => ({
+        auth: { getUser: async () => ({ data: { user: role === 'guest' ? null : { id: 'synthetic-user' } } }) },
+        from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => { profileReads++; return { data: { role } }; } }) }) }),
+      }) },
+    });
+    const invoke = layout.default as (props: { children: React.ReactNode }) => Promise<React.ReactElement>;
+    if (role === 'admin') {
+      const tree = await invoke({ children: 'protected research' });
+      assert.equal(tree.type, Shell);
+      assert.equal((tree.props as { services: boolean }).services, services);
+      assert.equal((tree.props as { children: string }).children, 'protected research');
+    } else {
+      await assert.rejects(invoke({ children: 'protected research' }), new RegExp(role === 'guest' ? 'redirect:/login' : 'redirect:/dashboard'));
+    }
+    assert.equal(profileReads, role === 'guest' ? 0 : 1);
   });
-  const invoke = layout.default as (props: { children: React.ReactNode }) => Promise<React.ReactElement>;
-  if (role === 'admin') {
-    const tree = await invoke({ children: 'protected research' });
-    assert.equal(tree.type, Shell);
-    assert.equal((tree.props as { children: string }).children, 'protected research');
-  } else {
-    await assert.rejects(invoke({ children: 'protected research' }), new RegExp(role === 'guest' ? 'redirect:/login' : 'redirect:/dashboard'));
-  }
-  assert.equal(profileReads, role === 'guest' ? 0 : 1);
-});
+}

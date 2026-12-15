@@ -177,7 +177,7 @@ function fixture(): Record<string, Result> {
     portfolio_snapshots: ok(snapshots), transactions: ok([transaction]), telegram_links: ok({ user_id: 'member' }),
     payments: ok({ status: 'paid', invite_link: 'https://example.invalid/channel', ref_id: 'synthetic' }), risk_revalidations: ok(null), announcements: ok([]), announcement_deliveries: ok([]) };
 }
-async function render(results = fixture(), member = "member", queries: { table: string; filters: [string, unknown][] }[] = [], access = { level: "full", standing: "active" }) {
+async function render(results = fixture(), member = "member", queries: { table: string; filters: [string, unknown][] }[] = [], access = { level: "full", standing: "active" }, pilot = false) {
   const loaded = new Map<string, { exports: Record<string, unknown> }>();
   const leaf = (name: string) => function FinancialLeaf(props: Props) { return React.createElement('output', { 'data-component': name },
     name === 'KpiCard' ? `${props.label}: ${props.value}` : ['PerformanceChart', 'AllocationDonut'].includes(name) ? JSON.stringify(props.data) : name === 'HoldingsTable' ? 'دارایی سالم' : name); };
@@ -185,10 +185,11 @@ async function render(results = fixture(), member = "member", queries: { table: 
     const cached = loaded.get(file); if (cached) return cached.exports;
     const compiledModule = { exports: {} as Record<string, unknown> }; loaded.set(file, compiledModule);
     const code = ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
-    runInNewContext(code, { exports: compiledModule.exports, process: { env: {} }, require(name: string) {
+    runInNewContext(code, { exports: compiledModule.exports, process: { env: pilot ? { NEXT_PUBLIC_PILOT_562: "isolated" } : {} }, require(name: string) {
+      if (name === '@/lib/service-center/enabled') return { servicesEnabled: () => pilot };
       if (name === 'react') return React;
       if (name === 'server-only') return {};
-      if (name === 'next/link') return { __esModule: true, default: ({ href, children, ...props }: Props) => React.createElement('a', { href, ...props }, children as ReactNode) };
+      if (name === 'next/link') return { __esModule: true, default: ({ href, children, prefetch: _unused, ...props }: Props) => React.createElement('a', { href, ...props }, children as ReactNode) };
       if (name === 'react/jsx-runtime') { const jsx = (type: React.ElementType, props: Props, key?: string) => { const { children, ...rest } = props; return React.createElement(type, { ...rest, key }, ...React.Children.toArray(children as ReactNode)); }; return { jsx, jsxs: jsx, Fragment: React.Fragment }; }
       if (name === 'next/navigation') return { useRouter: () => ({ refresh() {} }), redirect() { throw Error('Unexpected redirect'); } };
       if (name === 'lucide-react') return new Proxy({}, { get: () => () => React.createElement('i') });
@@ -228,6 +229,16 @@ async function render(results = fixture(), member = "member", queries: { table: 
   const page = (load('app/(protected)/dashboard/page.tsx') as { default: () => Promise<ReactNode> }).default;
   return renderToStaticMarkup(await page());
 }
+
+test('member services are conditional and available in the isolated dashboard', async () => {
+  const ordinary = await render();
+  assert.doesNotMatch(ordinary, /id="services"|data-component="ServiceCenter"/);
+  const pilot = await render(fixture(), 'member', [], undefined, true);
+  assert.match(pilot, /href="#services"/);
+  assert.match(pilot, /id="services"/);
+  assert.match(pilot, /data-component="ServiceCenter"/);
+  assert.doesNotMatch(pilot, /href="\/admin\/services"/);
+});
 
 test('healthy financial data renders current holdings, history, target and channel without alerts', async () => {
   const html = await render(); assert.doesNotMatch(html, /role="alert"/); assert.match(html, /دارایی سالم/); assert.match(html, /ارزش ثبت‌شدهٔ دارایی/); assert.match(html, /هدف سالم/); assert.match(html, /PerformanceChart/); assert.match(html, /example.invalid\/channel/);

@@ -7,15 +7,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import * as format from "../../lib/format";
 
-test("ordinary-member dashboard exposes the real independent cash-flow route without fabricated activity", () => {
+function renderMemberDashboard(pilot = false) {
+  const testProcess = { env: pilot ? { NEXT_PUBLIC_PILOT_562: "isolated" } : {} };
   const loaded = { exports: {} as { default: (props: unknown) => React.ReactElement } };
   const jsx = (type: React.ElementType, props: object) => React.createElement(type, props);
   runInNewContext(ts.transpileModule(readFileSync(new URL("../../app/(protected)/dashboard/DashboardClient.tsx", import.meta.url), "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-  }).outputText, { exports: loaded.exports, require: function dependency(name: string): unknown {
+  }).outputText, { exports: loaded.exports, process: testProcess, require: function dependency(name: string): unknown {
     if (name === "react") return { useState: (initial: unknown) => [initial, () => {}], useCallback: (fn: unknown) => fn, useRef: (value: unknown) => ({ current: value }) };
     if (name === "react/jsx-runtime") return { jsx, jsxs: jsx, Fragment: React.Fragment };
-    if (name === "next/link") return { __esModule: true, default: (props: object) => React.createElement("a", props) };
+    if (name === "next/link") return { __esModule: true, default: ({ prefetch: _unused, ...props }: React.ComponentProps<"a"> & { prefetch?: boolean }) => React.createElement("a", props) };
     if (name === "next/navigation") return { useRouter: () => ({}) };
     if (name === "lucide-react") return new Proxy({}, { get: () => () => null });
     if (name === "@/lib/format") return format;
@@ -24,13 +25,17 @@ test("ordinary-member dashboard exposes the real independent cash-flow route wit
       const code = ts.transpileModule(readFileSync(new URL("./PersonalFinance.tsx", import.meta.url), "utf8"), {
         compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
       }).outputText;
-      runInNewContext(code, { exports: finance.exports, require: dependency });
+      runInNewContext(code, { exports: finance.exports, process: testProcess, require: dependency });
       return finance.exports;
     }
     if (name === "@/components/quiz/quizData") return { RISK_PROFILES: {} };
     return { __esModule: true, default: () => null };
   } });
-  const html = renderToStaticMarkup(loaded.exports.default({ userId: "synthetic-member", userName: "عضو مصنوعی", userEmail: "", userRole: "user", assessment: null, portfolio: null, holdings: [], snapshots: [], transactions: [], telegramLinked: false, payment: null, scoreHistory: [], revalidationExpiredAt: null, announcements: [], portfolioVersions: [] }));
+  return renderToStaticMarkup(loaded.exports.default({ userId: "synthetic-member", userName: "عضو مصنوعی", userEmail: "", userRole: "user", assessment: null, portfolio: null, holdings: [], snapshots: [], transactions: [], telegramLinked: false, payment: null, scoreHistory: [], revalidationExpiredAt: null, announcements: [], portfolioVersions: [] }));
+}
+
+test("ordinary-member dashboard exposes the real independent cash-flow route without fabricated activity", () => {
+  const html = renderMemberDashboard();
   assert.match(html, /href="\/dashboard\/cashflow"[^>]*>بازکردن دفتر جریان نقد/);
   assert.match(html, /href="\/dashboard\/cashflow#period-budget"[^>]*>بررسی بودجه و هزینه‌ها/);
   assert.match(html, /href="\/dashboard\/goals"[^>]*>ثبت و پیگیری هدف مالی/);
@@ -43,4 +48,12 @@ test("ordinary-member dashboard exposes the real independent cash-flow route wit
     const destination = readFileSync(new URL("../../app/(protected)/dashboard/holdings/page.tsx", import.meta.url), "utf8");
     assert.match(destination, new RegExp(`id="${anchor}"`));
   }
+});
+
+test("isolated pilot keeps cash flow and budget, and routes consultation to the embedded service", () => {
+  const html = renderMemberDashboard(true);
+  assert.match(html, /href="\/dashboard\/cashflow"/);
+  assert.match(html, /href="\/dashboard\/cashflow#period-budget"/);
+  assert.match(html, /href="#care"/);
+  assert.doesNotMatch(html, /href="\/(?:admin|dashboard\/(?:goals|consultation))/);
 });
