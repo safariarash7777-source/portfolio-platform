@@ -6,13 +6,15 @@ import { authSessionFailure } from './lib/auth/session-error'
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname
-  if (process.env.NEXT_PUBLIC_PILOT_562 === 'isolated') {
+  const pilot = process.env.NEXT_PUBLIC_PILOT_562 === 'isolated'
+  const finance = pilot && /^\/api\/(portfolio\/(holdings(?:\/scope)?|debts)|personal-finance\/(cash-flow|installments))\/?$/.test(path)
+  if (pilot) {
     if (request.headers.get('host') !== new URL(process.env.NEXT_PUBLIC_APP_URL!).host ||
-        !/^\/(dashboard(?:\/holdings|\/cashflow)?|admin\/services|api\/(service-center(?:\/content)?|portfolio\/holdings|personal-finance\/cash-flow))\/?$/.test(path)) {
+        !finance && !/^\/(dashboard(?:\/holdings|\/cashflow)?|admin\/services|api\/service-center(?:\/content)?)\/?$/.test(path)) {
       return new NextResponse(null, {status:404})
     }
   }
-  if (path.startsWith('/api/') || path.startsWith('/auth/')) return NextResponse.next()
+  if (!finance && (path.startsWith('/api/') || path.startsWith('/auth/'))) return NextResponse.next()
   let supabaseResponse = NextResponse.next({ request })
 
   const controller = new AbortController()
@@ -44,16 +46,26 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
-  const unavailable = () => redirect(accountEntryHref('/login', pathname + request.nextUrl.search) + '&error=auth_unavailable')
+  const deny = (status: number) => NextResponse.json({error: "دسترسی به پرونده تأیید نشد."}, {status, headers: {"Cache-Control":"no-store"}})
+  const unavailable = () => finance ? deny(503) : redirect(accountEntryHref('/login', pathname + request.nextUrl.search) + '&error=auth_unavailable')
   const runGate = async () => {
   const { data: { user }, error } = await supabase.auth.getUser()
   const authFailure = authSessionFailure(error)
   if (authFailure === 503) return unavailable()
+  if (finance && (!user || authFailure === 401)) return deny(401)
   if (authFailure === 401) return redirect(accountEntryHref('/login', pathname + request.nextUrl.search))
 
   const isProtected = pathname.startsWith('/dashboard') || pathname.startsWith('/admin') || pathname.startsWith('/terminal')
   if (isProtected && !user) {
     return redirect(accountEntryHref('/login', pathname + request.nextUrl.search))
+  }
+
+  if (pilot && user && (finance || pathname.startsWith('/dashboard'))) {
+    const { data: profile, error: roleError } = await supabase.from('profiles')
+      .select('role').eq('id', user.id).maybeSingle()
+    if (roleError || !profile) return unavailable()
+    if (profile.role === 'admin') return finance ? deny(403) : redirect('/admin/services')
+    if (profile.role !== 'user') return deny(403)
   }
 
   // Admin gate — DB-backed (single source of truth)

@@ -10,24 +10,40 @@ export default function InstallmentPayments({ data, disabled }: {data:CashFlowRe
  const [ledger,setLedger]=useState<PaymentRead|null>(null),[debts,setDebts]=useState<{id:string;items:DebtPosition[]}|null>(null);
  const [debt,setDebt]=useState(''),[entry,setEntry]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[unknown,setUnknown]=useState(false);
  const pending=useRef<InstallmentPaymentRequest|null>(null),lock=useRef(false),alive=useRef(false);
- useEffect(()=>{alive.current=true;const controller=new AbortController();
-  void Promise.all([fetch(endpoint,{cache:'no-store',signal:controller.signal}),fetch('/api/portfolio/holdings',{cache:'no-store',signal:controller.signal})]).then(async([a,b])=>{
-   if(!a.ok||!b.ok)throw Error();const l=validatePaymentRead(await a.json(),data.ownerId),h=await b.json();
-   if(h.ownerId!==data.ownerId||h.state!=='ready'||!cashFlowUuid(h.version?.id)||!Array.isArray(h.debts))throw Error();
-   if(alive.current){setLedger(l);setDebts({id:h.version.id,items:h.debts.filter((d:DebtPosition)=>d.next_due_on&&Number.isSafeInteger(d.next_installment_toman)&&d.next_installment_toman!>0)});}
-  }).catch(()=>{if(alive.current)setMessage('خواندن دفتر پرداخت یا بدهی‌ها کامل نشد؛ ثبت فعال نیست.');});
+ const [refresh,setRefresh]=useState(0);
+ useEffect(()=>{
+  alive.current=true;
+  const controller=new AbortController();
+  const load=async()=>{
+   const options={cache:'no-store' as const,signal:controller.signal};
+   const [a,b]=await Promise.all([fetch(endpoint,options),fetch('/api/portfolio/holdings',options)]);
+   if(!a.ok||!b.ok)throw Error();
+   const l=validatePaymentRead(await a.json(),data.ownerId),h=await b.json();
+   if(h.ownerId!==data.ownerId||!Array.isArray(h.debts))throw Error();
+   const empty=h.state==='empty'&&h.version===null&&h.debts.length===0;
+   if(!empty&&(h.state!=='ready'||!cashFlowUuid(h.version?.id)))throw Error();
+   if(controller.signal.aborted)return;
+   setLedger(l);
+   setDebts({id:h.version?.id??'',items:h.debts.filter((d:DebtPosition)=>d.next_due_on&&Number.isSafeInteger(d.next_installment_toman)&&d.next_installment_toman!>0)});
+   setMessage('');
+  };
+  void load().catch(()=>{if(!controller.signal.aborted)setMessage('خواندن دفتر پرداخت یا بدهی‌ها کامل نشد. برای تلاش دوباره دفتر را بازخوانی کنید.');});
   return()=>{alive.current=false;controller.abort();};
- },[data.ownerId]);
+ },[data.ownerId,refresh]);
  async function readback(){
+  if(!pending.current){
+   setLedger(null);setDebts(null);setRefresh(refresh+1);return;
+  }
   const r=await fetch(endpoint,{cache:'no-store'});if(!r.ok)throw Error();const next=validatePaymentRead(await r.json(),data.ownerId);
   if(!alive.current)return false;setLedger(next);
   if(pending.current){const found=next.payments.find(p=>p.client_token===pending.current!.clientToken&&samePaymentRequest(p.request,pending.current!));
    if(!found){setUnknown(true);setMessage('نتیجه هنوز مشخص نیست؛ ثبت تکرار نمی‌شود. فقط بازخوانی کنید.');return false;}
-   pending.current=null;setUnknown(false);setMessage('پرداخت مستقل بازخوانی شد؛ مانده بدهی تغییر نکرده است.');
+   pending.current=null;setEntry('');setUnknown(false);setMessage('پرداخت مستقل بازخوانی شد؛ مانده بدهی تغییر نکرده است.');
   }return true;
  }
  async function save(original?:InstallmentPaymentRequest){
-  if(lock.current||disabled||unknown||!ledger||!debts||!data.snapshot)return;
+  if(lock.current||disabled||unknown||pending.current||!ledger||!debts||!data.snapshot)return;
+  if(!original&&(!debts.id||!debts.items.some(d=>d.debt_key===debt)||!available.some(e=>e.entryKey===entry)))return;
   const request:InstallmentPaymentRequest=original?{...original,action:'void',clientToken:crypto.randomUUID(),baseVersion:ledger.version}:{expectedOwnerId:data.ownerId,clientToken:crypto.randomUUID(),baseVersion:ledger.version,paymentKey:crypto.randomUUID(),action:'record',holdingVersionId:debts.id,debtKey:debt,cashVersionId:data.snapshot.id,entryKey:entry};
   lock.current=true;setBusy(true);pending.current=request;setUnknown(true);
   try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});
@@ -40,6 +56,7 @@ export default function InstallmentPayments({ data, disabled }: {data:CashFlowRe
  }
  const entries=data.snapshot?.payload.entries.filter(e=>e.basis==='actual'&&e.kind==='expense'&&e.amountToman!==null&&e.amountToman>0&&e.occurredOn&&e.source)??[];
  const latest=new Map<string,PaymentRead['payments'][number]>();ledger?.payments.forEach(p=>latest.set(p.payment_key,p));
+ const available=entries.filter(e=>![...latest.values()].some(p=>p.action==='record'&&p.request.cashVersionId===data.snapshot?.id&&p.request.entryKey===e.entryKey));
  const groups=ledger?installmentTotals(ledger.payments):[];
  return <section className="card p-5 space-y-4" aria-label="پرداخت اقساط از جریان نقد">
   <h2 className="font-bold">ثبت پرداخت کامل یا جزئی قسط</h2>
@@ -49,10 +66,11 @@ export default function InstallmentPayments({ data, disabled }: {data:CashFlowRe
   {ledger&&debts&&<>
    <fieldset disabled={disabled||busy||unknown} className="grid gap-3 md:grid-cols-2">
     <label>قسط ثبت‌شده<select className="input w-full" value={debt} onChange={e=>setDebt(e.target.value)}><option value="">انتخاب قسط</option>{debts.items.map(d=><option key={d.debt_key} value={d.debt_key}>{d.title} · {formatToman(d.next_installment_toman!)} · {formatJalali(d.next_due_on!)}</option>)}</select></label>
-    <label>خروج نقد واقعی<select className="input w-full" value={entry} onChange={e=>setEntry(e.target.value)}><option value="">انتخاب پرداخت ثبت‌شده</option>{entries.map(e=><option key={e.entryKey} value={e.entryKey}>{e.category??'خروج نقد ثبت‌شده'} · {formatToman(e.amountToman!)} · {formatJalali(e.occurredOn!)}</option>)}</select></label>
-    <button type="button" className="btn btn-primary" disabled={!debt||!entry} onClick={()=>void save()}>اتصال پرداخت به قسط</button>
+    <label>خروج نقد واقعی<select className="input w-full" value={entry} onChange={e=>setEntry(e.target.value)}><option value="">انتخاب پرداخت ثبت‌شده</option>{available.map(e=><option key={e.entryKey} value={e.entryKey}>{e.category??'خروج نقد ثبت‌شده'} · {formatToman(e.amountToman!)} · {formatJalali(e.occurredOn!)}</option>)}</select></label>
+    <button type="button" className="btn btn-primary" disabled={!debts.items.some(d=>d.debt_key===debt)||!available.some(e=>e.entryKey===entry)} onClick={()=>void save()}>اتصال پرداخت به قسط</button>
    </fieldset>
    {debts.items.length===0&&<p>قسط دارای مبلغ و موعد ثبت نشده است؛ <a className="underline" href="/dashboard/holdings#debt-editor">ثبت بدهی و قسط</a>.</p>}
+   {entries.length>0&&available.length===0&&<p>تمام پرداخت‌های قابل اتصال این نسخه ثبت شده‌اند.</p>}
    {entries.length===0&&<p>در نسخه انتخابی خروج نقد واقعیِ دارای مبلغ، روز و منبع وجود ندارد.</p>}
    <ul className="space-y-3">{groups.map(g=><li key={JSON.stringify([g.debtKey,g.dueOn])} className="border rounded-xl p-3" style={{borderColor:'var(--line)'}}>
     <p>{debts.items.find(d=>d.debt_key===g.debtKey)?.title??'قسط ثبت‌شده در سابقه'} · {formatJalali(g.dueOn)}</p>

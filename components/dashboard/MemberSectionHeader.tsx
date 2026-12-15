@@ -13,10 +13,12 @@ const destinations = [
 type Path = (typeof destinations)[number]["path"];
 
 export default function MemberSectionHeader({ current, children }: { current: Path; children: ReactNode }) {
+  const pilot = process.env.NEXT_PUBLIC_PILOT_562 === "isolated";
+  const visible = destinations.filter(item => !pilot || item.path !== "/dashboard/goals");
   return <div className="member-section-head">
     <header className="member-section-title">{children}</header>
     <nav aria-label="مسیرهای مالی عضو" className="member-section-tabs">
-      {destinations.map(({ path, label, icon: Icon }) => <Link key={path} href={path}
+      {visible.map(({ path, label, icon: Icon }) => <Link key={path} href={pilot && path === "/dashboard/consultation" ? "/dashboard#care" : path}
         aria-current={path === current ? "page" : undefined}>
         <Icon size={17} aria-hidden="true" /><span>{label}</span>
       </Link>)}

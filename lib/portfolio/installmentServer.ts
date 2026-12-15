@@ -2,9 +2,9 @@ import { withDeadline } from "../deadline";
 import { financialJson, type FinancialDb } from "./financialHttp";
 import { validatePaymentRead, samePaymentRequest, validateInstallmentRequest, type InstallmentPaymentRequest } from "./installmentPayments";
 import { cashFlowUuid } from "./cashFlowApiContract";
-export async function installmentHttp(request: Request, connect: ()=>Promise<FinancialDb>) {
+export async function installmentHttp(request: Request, connect: ()=>Promise<FinancialDb>, canonicalOrigin = new URL(request.url).origin) {
  try {
-  if(request.method==='POST'&&request.headers.get('origin')!==new URL(request.url).origin)return financialJson({error:"ORIGIN_FORBIDDEN"},403);
+  if(request.method==='POST'&&request.headers.get('origin')!==canonicalOrigin)return financialJson({error:"ORIGIN_FORBIDDEN"},403);
   return await withDeadline(async signal=>{
    const db=await connect(),auth=await db.authenticate();
    if(auth.error)return financialJson({error:"AUTH_UNAVAILABLE"},503);

@@ -41,6 +41,8 @@ const links = [
 ] as const;
 
 export default function PersonalFinance({ summary }: { summary?: MemberFinanceSummary }) {
+  const pilot = process.env.NEXT_PUBLIC_PILOT_562 === "isolated";
+  const ledgers = links.filter(item => !pilot || item.href !== "/dashboard/goals");
   const failed = !summary || summary.assetsState === "error", empty = summary?.assetsState === "empty";
   const p = failed || empty ? undefined : summary?.picture;
   const known = p?.positions.filter(row => row.amount !== null) ?? [];
@@ -101,7 +103,7 @@ export default function PersonalFinance({ summary }: { summary?: MemberFinanceSu
         <Link className="dos-link" href={scope}>بررسی محدودهٔ سبد<ArrowLeft size={15} aria-hidden /></Link>
       </div>
     </div>
-    <div id="dos-ledgers" tabIndex={-1} className="dos-ledgers"><h2>دفترهای پرونده</h2><nav aria-label="دفترهای مالی">{links.map(({href,label,note,Icon}) => <div className="dos-ledger-cell" key={href}><Icon size={18} aria-hidden /><div><Link href={href}>{label}</Link><small>{note}</small></div></div>)}</nav>
+    <div id="dos-ledgers" tabIndex={-1} className="dos-ledgers"><h2>دفترهای پرونده</h2><nav aria-label="دفترهای مالی">{ledgers.map(({href,label,note,Icon}) => <div className="dos-ledger-cell" key={href}><Icon size={18} aria-hidden /><div><Link href={pilot && href === "/dashboard/consultation" ? "#care" : href}>{label}</Link><small>{note}</small></div></div>)}</nav>
       <p className="dos-muted">نبود ثبت، درآمد یا هزینهٔ صفر را تأیید نمی‌کند. دارایی و قسط خودکار به این دفتر منتقل نمی‌شوند.</p>
     </div>
   </section>;

@@ -83,3 +83,16 @@ test("the first dated asset draws one point without implying a trend or inventin
     }
   }
 });
+
+test("isolated finance links return to pilot care and omit blocked destinations",()=>{
+ const previous=process.env.NEXT_PUBLIC_PILOT_562;
+ try {
+  process.env.NEXT_PUBLIC_PILOT_562="isolated";
+  const body=renderToStaticMarkup(<Member summary={fixture}/>);
+  assert.match(body,/href="#care"/);
+  assert.doesNotMatch(body,/href="\/dashboard\/(goals|consultation)"/);
+ } finally {
+  if(previous===undefined)delete process.env.NEXT_PUBLIC_PILOT_562;
+  else process.env.NEXT_PUBLIC_PILOT_562=previous;
+ }
+});

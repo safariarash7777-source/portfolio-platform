@@ -17,3 +17,11 @@ test('cross origin and owner mismatch make no RPC write',async()=>{const d=db();
 test('successful receipt is validated and private',async()=>{const d=db(),r=await installmentHttp(request(),d.connect);assert.equal(r.status,201);assert.equal(r.headers.get('cache-control'),'private, no-store');assert.equal(d.count(),1);});
 test('unconfirmed network write is reported once without retry',async()=>{let calls=0;const r=await installmentHttp(request(),async()=>({authenticate:async()=>({user:{id:id(9)},error:false}),rpc:async()=>{calls++;throw Error('lost');}}));assert.equal(r.status,503);assert.equal((await r.json()).error,'WRITE_UNCONFIRMED');assert.equal(calls,1);});
 test('bounded body and bad version never reach RPC',async()=>{const d=db();assert.equal((await installmentHttp(request({...input,clientToken:'x'.repeat(5000)}),d.connect)).status,400);assert.equal((await installmentHttp(request({...input,baseVersion:-1}),d.connect)).status,400);assert.equal(d.count(),0);});
+
+test("only the configured HTTPS preview origin may write behind the pilot proxy",async()=>{
+ const d=db(),origin="https://pilot.example";
+ assert.equal((await installmentHttp(request(),d.connect,origin)).status,403);
+ assert.equal(d.count(),0);
+ assert.equal((await installmentHttp(request(input,origin),d.connect,origin)).status,201);
+ assert.equal(d.count(),1);
+});
