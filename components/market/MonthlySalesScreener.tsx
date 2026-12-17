@@ -105,16 +105,19 @@ export function SalesScreenResults({ result, symbol = "", outside = false }: { r
 }
 
 export default function MonthlySalesScreener({ period, minGrowth, symbol, outside }: {period:string; minGrowth:string; symbol:string; outside:boolean}) {
+  const endpoint = "/api/screener/monthly-sales?" + screenQuery(
+    toLatinDigits(period), toLatinDigits(minGrowth).replace("٫", "."), outside,
+  );
   const load = useCallback(async (signal: AbortSignal) => {
-    const query = screenQuery(toLatinDigits(period),toLatinDigits(minGrowth).replace("٫","."),outside);
-    const response = await fetch("/api/screener/monthly-sales?" + query, { signal, cache: "no-store" });
+    const response = await fetch(endpoint, { signal, cache: "no-store" });
     if (!response.ok) throw new Error(response.status === 400 ? "دوره یا حد رشد معتبر نیست." : "خواندن داده‌های غربالگر ممکن نشد.");
     const data: MonthlySalesScreen = await response.json();
     if (outside && data.universeKind !== "reported-outside") throw new Error("جامعهٔ درخواستی برای این خواندن تأیید نشد.");
     return {data, clocks: [data.checkedAt]};
-  }, [period, minGrowth, outside]);
+  }, [endpoint, outside]);
   const { data: result, error, retry } = useSalesRead(load);
   return <>
+    <link rel="preload" as="fetch" crossOrigin="anonymous" href={endpoint} />
     <form action="/market/screener" className="card flex flex-wrap items-end gap-3 p-4">
       <label className="grid gap-1 text-sm">جامعهٔ بررسی<select name="universe" defaultValue={outside ? "reported-outside" : "board"} className={control}>
         <option value="board">تابلوی سهام</option><option value="reported-outside">گزارش‌دهندگان خارج از تابلو</option>
