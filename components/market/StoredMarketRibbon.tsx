@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { browserPollEnvironment, startVisiblePoll } from "@/lib/visible-poll";
-import { encodeRibbon, pollHeadline, reconcileHeadline } from "@/lib/headline-poll";
+import { atDisplay, encodeRibbon, pollHeadline, reconcileHeadline } from "@/lib/headline-poll";
 import type { readStoredHeadlines } from "@/lib/stored-headlines";
 
 type Snapshot = Awaited<ReturnType<typeof readStoredHeadlines>>;
@@ -19,7 +19,13 @@ const sourceClock = (seconds: boolean) => new Intl.DateTimeFormat("fa-IR", {
 });
 
 export default function StoredMarketRibbon({ initial }: { initial: Snapshot | null }) {
-  const [result, setResult] = useState(initial);
+  const [result, setResult] = useState(() => initial ? atDisplay(initial) : null);
+  useEffect(() => {
+    const recheck = () => setResult(s => s ? atDisplay(s) : s);
+    const timer = setInterval(recheck, 15_000);
+    document.addEventListener("visibilitychange", recheck);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", recheck); };
+  }, []);
   const [readFailed, setReadFailed] = useState(!initial);
   useEffect(() => startVisiblePoll(async (signal) => {
     try {
@@ -30,7 +36,7 @@ export default function StoredMarketRibbon({ initial }: { initial: Snapshot | nu
     } catch {
       if (!signal.aborted) setReadFailed(true);
     }
-  }, browserPollEnvironment(), 60_000, true), []);
+  }, { ...browserPollEnvironment(), now: () => performance.now() }, 60_000, true), []);
   return (
     <section data-market-pulse-v1={initial ? encodeRibbon(initial) : undefined} aria-label="سنجه‌های اصلی بازار" dir="rtl" className="my-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
       {Object.entries(labels).map(([key, label]) => {
@@ -39,7 +45,10 @@ export default function StoredMarketRibbon({ initial }: { initial: Snapshot | nu
         const sourceAt = row?.sourceAt;
         const present = typeof value === "number" && Number.isFinite(value);
         const status = !present ? (readFailed ? "خواندن داده بازار ناموفق بود" : "مقدار معتبر در منبع موجود نیست")
-          : readFailed || row?.state !== "ready" ? "آخرین مقدار معتبر" : "آخرین نرخ منبع";
+          : row?.marketClosed === true && row.unit === "index"
+            ? (readFailed ? "بازار بسته · بازخوانی ناموفق" : "بازار بسته · آخرین شاخص")
+            : readFailed ? "آخرین مقدار معتبر · بازخوانی ناموفق"
+            : row?.state !== "ready" ? "آخرین مقدار معتبر" : "آخرین نرخ منبع";
         return (
           <article key={key} data-headline-key={key} data-source-at={sourceAt ?? undefined}
             className="min-w-0 rounded-xl border p-3" style={{ background: "var(--surface)", borderColor: "var(--line)" }}>

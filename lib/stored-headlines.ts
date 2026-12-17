@@ -12,6 +12,7 @@ export interface StoredHeadlineMetric extends HeadlineMetric {
   sourceTime: string | null;
   receivedAt: number | null;
   state: DataQuality;
+  marketClosed?: boolean;
 }
 
 export interface StoredMarketHeadline {
@@ -75,6 +76,7 @@ export function buildStoredMarketHeadline(snapshot: Record<string, unknown>, rea
     return {
       key, label, unit, value, note, state, sourceAt, sourceDate, sourceTime: sourceClock,
       receivedAt: familyReceipt,
+      ...(index && row?.state === "بسته" ? { marketClosed: true } : {}),
       coverage: null,
       changePercent: value === null ? null : index
         ? indexChangePercent(value, number(row?.[definition.change]))
