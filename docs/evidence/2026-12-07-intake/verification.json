@@ -1,0 +1,304 @@
+{
+  "dateUTC": "2026-12-07",
+  "production": {
+    "host": "arashsafari.org",
+    "git": "674448d47c80358230a1ca283fdd8c24ed399523"
+  },
+  "browser": {
+    "region": "IAD",
+    "viewportWidth": 390,
+    "publicRoute": "/market/screener?period=1405-08&minGrowth=40",
+    "firstFinancialNumberAndUsableTable": [
+      {
+        "trial": 1,
+        "utc": "2026-12-07T21:57:13.789Z",
+        "edge": "iad1::iad1::svnxc-1796680633863-b871e9e705e2",
+        "apiStatus": 200,
+        "apiEdge": "iad1::iad1::nnfqh-1796680634151-111462ef640d",
+        "firstScreenNumberMs": 2565,
+        "usableTableMs": 2589,
+        "apiTiming": [
+          356,
+          465,
+          2428
+        ]
+      },
+      {
+        "trial": 2,
+        "utc": "2026-12-07T21:57:16.427Z",
+        "edge": "iad1::iad1::l8sn9-1796680636443-e4bdd7f8c2aa",
+        "apiStatus": 200,
+        "apiEdge": "iad1::iad1::m6dt8-1796680636714-4f99ca0ff07d",
+        "firstScreenNumberMs": 451,
+        "usableTableMs": 484,
+        "apiTiming": [
+          284,
+          336,
+          357
+        ]
+      },
+      {
+        "trial": 3,
+        "utc": "2026-12-07T21:57:16.952Z",
+        "edge": "iad1::iad1::j8vm5-1796680637038-69ba7a741773",
+        "apiStatus": 200,
+        "apiEdge": "iad1::iad1::gld2c-1796680637338-dea9d40bb43f",
+        "firstScreenNumberMs": 451,
+        "usableTableMs": 471,
+        "apiTiming": [
+          382,
+          394,
+          397
+        ]
+      },
+      {
+        "trial": 4,
+        "utc": "2026-12-07T21:57:17.456Z",
+        "edge": "iad1::iad1::wqmfn-1796680637473-c65c62ce0301",
+        "apiStatus": 200,
+        "apiEdge": "iad1::iad1::nz5jx-1796680637692-4f988fe4950e",
+        "firstScreenNumberMs": 291,
+        "usableTableMs": 312,
+        "apiTiming": [
+          225,
+          246,
+          248
+        ]
+      }
+    ],
+    "controlledAlternation": {
+      "method": "Intercept server HTML in browser for both variants; add same-origin anonymous fetch preload to treatment, reuse public API; fresh contexts. Does not measure a production release.",
+      "samples": [
+        {
+          "preload": false,
+          "first": 769,
+          "usable": 796,
+          "requests": 1,
+          "resources": [
+            [
+              "fetch",
+              653,
+              734
+            ]
+          ]
+        },
+        {
+          "preload": true,
+          "first": 403,
+          "usable": 429,
+          "requests": 1,
+          "resources": [
+            [
+              "link",
+              93,
+              152
+            ]
+          ]
+        },
+        {
+          "preload": true,
+          "first": 379,
+          "usable": 411,
+          "requests": 1,
+          "resources": [
+            [
+              "link",
+              72,
+              114
+            ]
+          ]
+        },
+        {
+          "preload": false,
+          "first": 418,
+          "usable": 445,
+          "requests": 1,
+          "resources": [
+            [
+              "fetch",
+              317,
+              354
+            ]
+          ]
+        },
+        {
+          "preload": false,
+          "first": 406,
+          "usable": 438,
+          "requests": 1,
+          "resources": [
+            [
+              "fetch",
+              287,
+              308
+            ]
+          ]
+        },
+        {
+          "preload": true,
+          "first": 381,
+          "usable": 403,
+          "requests": 1,
+          "resources": [
+            [
+              "link",
+              70,
+              105
+            ]
+          ]
+        }
+      ]
+    },
+    "candidate": {
+      "sha": "f34c253a600edfbc497ed6a5bb4df9a1dac70f87",
+      "html": {
+        "title": "غربال فروش ماهانه · آرش صفری",
+        "href": [
+          [
+            "/api/screener/monthly-sales?period=1405-08&minGrowth=40",
+            "anonymous"
+          ]
+        ],
+        "rows": 0,
+        "resource": [],
+        "error": false
+      },
+      "api": 503
+    },
+    "peerComparison": [
+      "point فولاد · ۱۴۰۵-۰۸ · ۶۹۶٬۲۹۱٬۴۶۲ میلیون ریال · سند رسمی کدال https://codal.ir/Reports/Decision.aspx?LetterSerial=ziEl96cU8eWbQ3cX6hatvw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+      "point فخوز · ۱۴۰۵-۰۸ · ۲۳۷٬۳۳۰٬۳۵۶ میلیون ریال · سند رسمی کدال https://codal.ir/Reports/Decision.aspx?LetterSerial=xsVtlKeC5HdSgpNGYovDSw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+      "فولاد ۲) حاشیه‌های سود (ناخالص / عملیاتی / خالص)  گزارش دورهٔ ۶ماههٔ منتهی به ۱۴۰۵/۰۶/۳۱ · دادهٔ مقایسه‌ای دورهٔ مشابه سال قبل موجود نیست  اشتراک  خالص  دورهٔ ۶ماههٔ منتهی به ۱۴۰۵/۰۶/۳۱ : ٪۲۳٫۶ دورهٔ ۶ماههٔ منتهی به ۱۴۰۵/۰۶/۳۱ ناخالص عملیاتی خالص ٪۰ ٪۲۵ ٪۵۰ ٪۷۵ ٪۱۰۰ ٪۲۹٫۹ ٪۲۷٫۱ ٪۲۳٫۶",
+      "فخوز ۲) حاشیه‌های سود (ناخالص / عملیاتی / خالص)  گزارش دورهٔ ۶ماههٔ منتهی به ۱۴۰۵/۰۶/۳۱ · دادهٔ مقایسه‌ای دورهٔ مشابه سال قبل موجود نیست  اشتراک  خالص  دورهٔ ۶ماههٔ منتهی به ۱۴۰۵/۰۶/۳۱ : ٪۱٫۱ دورهٔ ۶ماههٔ منتهی به ۱۴۰۵/۰۶/۳۱ ناخالص عملیاتی خالص ٪۰ ٪۲۵ ٪۵۰ ٪۷۵ ٪۱۰۰ ٪۱۲ ٪۳٫۳ ٪۱٫۱"
+    ]
+  },
+  "publicSocial": {
+    "sourceFeeds": [
+      "yt 200 [\"fEFCG5MCI-4\",\"2026-11-21T20:29:37+00:00\"]",
+      "tg 200 [[\"3340\",\"2026-12-03T19:15:01+00:00\"],[\"3341\",\"2026-12-03T20:04:13+00:00\"],[\"3345\",\"2026-12-05T07:04:15+00:00\"],[\"3346\",\"2026-12-05T20:38:51+00:00\"]]"
+    ],
+    "albumMembers": [
+      "3347?embed=1&mode=tme 200 {\"post\":\"arashsafariiiiiiii/3347\",\"date\":\"2026-12-05T20:38:51+00:00\"}",
+      "3346?embed=1&mode=tme 200 {\"post\":\"arashsafariiiiiiii/3346\",\"date\":\"2026-12-05T20:38:51+00:00\"}"
+    ],
+    "instagram": {
+      "officialProfile": "200 after login redirect",
+      "officialReelEmbed": {
+        "id": "Dgf0JI-CExz",
+        "status": 200,
+        "idInBody": true
+      }
+    },
+    "telegram": {
+      "insertAt": "2026-12-06T03:34:56.399831Z",
+      "firstVisibleAt": null,
+      "jobRunId": null
+    }
+  },
+  "privateMobile": {
+    "memberCode": "a9e2ff3f16d6a32ed500c5f3658b17098c075e77",
+    "testScope": "real component with simulated network; team login required, personal member account E2E pending",
+    "reviewDeployment": "dpl_DtC2PZF5bVqBsyLSZpW9atcRt6Mg",
+    "guestStatus": 302,
+    "viewportWidth": 390,
+    "assets": [
+      {
+        "file": "before.png",
+        "sha": "cbd4e065f58b5dd2a81462d21c7e7df4c7bd3ef3",
+        "size": 31244
+      },
+      {
+        "file": "after.png",
+        "sha": "5b8393bed73ad56fe9ba7a80fe9981970b0b8391",
+        "size": 23798
+      },
+      {
+        "file": "retry.png",
+        "sha": "2839e6c8209d587176a2fd81149a1d93790f5ac0",
+        "size": 60791
+      },
+      {
+        "file": "interaction.mp4",
+        "sha": "6889ca6a3559a1e05cdcdec83304b4576a03780f",
+        "size": 88049
+      }
+    ],
+    "clipSeconds": 5.4,
+    "stableEntry": {
+      "url": "https://portfolio-platform-arash-private-review.vercel.app/",
+      "guestStatus": 302,
+      "authorizedStatus": 307,
+      "authorizedLocation": "https://portfolio-platform-li4vnhm8b-safariarash7777-4463s-projects.vercel.app/",
+      "pointerDeployment": "dpl_2wDcLeKPYygVe5b34uxbFYNN6Cev"
+    }
+  },
+  "operations": {
+    "timezone": "UTC",
+    "diskAvailableBytes": [
+      [
+        "21:50:08",
+        2850787328
+      ],
+      [
+        "21:50:26",
+        2786914304
+      ],
+      [
+        "21:50:43",
+        2722091008
+      ],
+      [
+        "21:51:25",
+        2716160000
+      ],
+      [
+        "22:06:23",
+        2606682112
+      ],
+      [
+        "22:07",
+        2535526400
+      ]
+    ],
+    "naturalTradingHoursJob": "https://github.com/safariarash7777-source/portfolio-platform/actions/runs/47777623005/job/146488579167",
+    "at": "2026-12-07T08:08:38Z",
+    "indexAgeSeconds": 2814,
+    "goldDollarAgeSeconds": 56378,
+    "marketApiRead": {
+      "at": "2026-12-07T22:06Z",
+      "storedReceipt": "2026-12-07T22:02:09Z",
+      "stocksWithTimeAndNoDate": 772,
+      "fundsWithTimeAndNoDate": 353,
+      "optionsWithTimeAndNoDate": 1799
+    }
+  },
+  "marketCrossCheck": {
+    "readAtUtc": "2026-12-07T22:14:00Z",
+    "requestId": "fra1::iad1::trzr4-1796681637545-8453f05c8b0b",
+    "source": "supabase",
+    "funds": 353,
+    "fundsWithNavDateAndTime": 268,
+    "fundsWithBubble": 0,
+    "stockSourceDates": 0,
+    "optionSourceDates": 0,
+    "sourceDateAndTime": {
+      "gold": 9,
+      "currency": 28,
+      "crypto": 19
+    },
+    "globalCommodityUnixTimes": 14,
+    "ime": {
+      "page": "https://arashsafari.org/market/ime",
+      "status": 200,
+      "requestId": "fra1::iad1::pphhs-1796681656360-87fffc4ff938",
+      "certificateTradingDay": "1405-09-12",
+      "certificateRows": 13,
+      "example": {
+        "symbol": "GoldBar",
+        "lastToman": 3516000
+      },
+      "physicalTradingDay": "1405-09-15",
+      "displayLimitReached": true
+    }
+  }
+}

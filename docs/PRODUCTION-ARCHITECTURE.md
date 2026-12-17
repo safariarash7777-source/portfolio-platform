@@ -20,7 +20,7 @@
 ```mermaid
 flowchart TD
   B[BRSAPI] --> Q[کنترل درخواست و بودجه]
-  Q --> R[Relay: Liara PaaS arsadata]
+  Q --> R[compact-relay.service روی Liara VPS]
   C[فایل و صفحه رسمی کدال] --> V[هویت، دوره، واحد و پذیرش مالی]
   R --> V
   R --> D[درگاه دیتابیس و Auth: Liara VPS]
@@ -34,9 +34,9 @@ flowchart TD
 
 | جزء | مقصد/کد | مرز شواهد |
 |---|---|---|
-| سایت | https://portfolio-platform-fawn.vercel.app ؛ Next.js App Router | alias اصلی؛ انتشار frontend از Relay جداست |
-| جمع‌آورنده | https://arsadata.liara.run ؛ `relay/server.mjs`؛ پورت 3400 | Liara PaaS؛ زمان‌بندی داخل فرایند |
-| درگاه داده | `https://62.60.191.24/liara-preview` | اتصال مشاهده‌شدهٔ سایت و Relay؛ نام preview اثبات آزمایشی‌بودن نیست |
+| سایت | https://arashsafari.org/ | Next.js روی Vercel. انتشار رابط و گردآورنده مستقل است. |
+| جمع‌آورنده | `compact-relay.service` روی VPS لیارا | سرویس روی loopback گوش می‌دهد. اپراتور روی همان VPS با `curl -fsS http://127.0.0.1:3400/healthz` زنده‌بودن فرایند را بررسی می‌کند. شاهد چرخهٔ داده در [مرکز فرمان](./COMMAND-CENTER.md) است. |
+| درگاه داده | درگاه TLS روی VPS فشردهٔ لیارا | طبق [رسید انتقال ۲۶ نوامبر](./COMMAND-CENTER.md#compact-liara-production-cutover-26-november-2026-utc)، سایت از درگاه و گردآورنده از PostgREST محلی استفاده می‌کنند. |
 | DB/Auth | Postgres/PostgREST و پروتکل Supabase پشت درگاه | نسخهٔ دقیق کانتینرهای زیرین نیازمند بازخوانی مستقل است |
 | انتشار | GitHub Actions و کنترل‌پنل میزبان | SHA، image و release فعال باید تطبیق داده شوند |
 | سرویس‌های تاریخی | Supabase Cloud، Mini App/Manus، هدف Coolify | فعال یا خاموش‌بودن آن‌ها در این ممیزی اثبات نشده است |
@@ -94,7 +94,7 @@ PaaS و VPS دو نقش متفاوت دارند. دو حساب لیارا بدو
 | bridge | Relay | poll هر ۴۵ ثانیه، شروع پس از ۱۵ ثانیه | رسید اجرای واقعی |
 | هشدار/تلگرام | Vercel Cron | `0 6 * * *` / `0 3 * * *` در `vercel.json` | موفقیت واقعی، نه وجود config |
 
-برای IME و سایر jobها، flag و cadence مؤثر نسخه باید بازخوانی شود؛ مقدار حدسی ثبت نمی‌شود. timer با انجماد PaaS متوقف می‌شود. cache یا ترافیک سایت جای scheduler نیست. ماندگاری cursor و بودجه برای restart لازم است و تضمین uptime نیست.
+برای IME و سایر jobها، flag و cadence مؤثر نسخه باید بازخوانی شود؛ مقدار حدسی ثبت نمی‌شود. اجرای زمان‌بند داخل فرایند به فعال بودن سرویس گردآورنده وابسته است. cache یا ترافیک سایت جای scheduler نیست. ماندگاری cursor و بودجه برای restart لازم است و تضمین uptime نیست.
 
 ## ۷. خواندن سایت و امنیت
 

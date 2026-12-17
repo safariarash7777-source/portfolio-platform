@@ -1,0 +1,277 @@
+{
+  "recoveredSymbol": "اروند",
+  "priorExclusion": "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست",
+  "visibleDossierText": "فروش · ۱۴۰۵-۰۸ ۹۰٬۹۴۰٬۴۶۹ میلیون ریال فروش تجمعی از ابتدای سال مالی ۳۱۷٬۷۱۵٬۸۵۳ میلیون ریال · طبق گزارش ۱۴۰۵-۰۸-۳۰ نسبت به ماه قبل ۲۹٫۲٪ رشد ۱۴۰۵-۰۷ · ۷۰٬۳۶۱٬۸۵۳ میلیون ریال نسبت به شش ماه قبل قابل محاسبه نیست ۱۴۰۵-۰۲ · مبلغ نامشخص نسبت به ماه مشابه پارسال ۱۴۹٫۳٪ رشد ۱۴۰۴-۰۸ · ۳۶٬۴۷۹٬۱۵۱ میلیون ریال",
+  "reports": [
+    {
+      "reportId": 17567,
+      "period": "1405-08",
+      "unitHeader": "میلیون ریال",
+      "unitBasis": "header+arithmetic",
+      "monthAmount": 90940469,
+      "yearToDateAmount": 317715853,
+      "publicDossierDocumentAnchor": "https://codal.ir/Reports/Decision.aspx?LetterSerial=qYbqtoavTzGZ3jMww2aUow%3d%3d&rt=0&let=58&ct=0&ft=-1",
+      "archivedWorkbookBinding": {
+        "reportId": 17567,
+        "symbol": "اروند",
+        "periodEnd": "1405-08-30",
+        "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=qYbqtoavTzGZ3jMww2aUow%3d%3d&rt=0&let=58&ct=0&ft=-1#pv2",
+        "sourceRef": "https://excel.codal.ir/service/Excel/GetAll/qYbqtoavTzGZ3jMww2aUow%3d%3d/0",
+        "parserVersion": 2,
+        "htmlSha256": "a76e36293674838cce56d22cdfb39a0be8a2b1c47ab5223642baee89c161c5d7"
+      },
+      "productRows": [
+        {
+          "product_name": "کلر",
+          "market": "داخلی",
+          "sales_amount": 3908832
+        },
+        {
+          "product_name": "کاستيک",
+          "market": "داخلی",
+          "sales_amount": 31819647
+        },
+        {
+          "product_name": "اتيلن دي کلرايد",
+          "market": "داخلی",
+          "sales_amount": 3393373
+        },
+        {
+          "product_name": "وينيل کلرايد مونومر",
+          "market": "داخلی",
+          "sales_amount": 872000
+        },
+        {
+          "product_name": "پلي وينيل کلرايد-سوسپانسيون",
+          "market": "داخلی",
+          "sales_amount": 44583080
+        },
+        {
+          "product_name": "پلي وينيل کلرايد-امولاسيون",
+          "market": "داخلی",
+          "sales_amount": 6259307
+        },
+        {
+          "product_name": "HCL L",
+          "market": "داخلی",
+          "sales_amount": 104230
+        }
+      ],
+      "independentHistoryPoint": {
+        "period": "1405-08",
+        "amount": 90940469,
+        "unit": "میلیون ریال",
+        "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=qYbqtoavTzGZ3jMww2aUow%3d%3d&rt=0&let=58&ct=0&ft=-1",
+        "publishedAt": "1405/09/04",
+        "capturedAt": "2026-11-25T16:24:45.349977+00:00",
+        "amendment": false,
+        "reportId": 17567
+      },
+      "historyCheckedAt": "2026-12-06T20:41:55.126Z",
+      "historyReadState": "fresh"
+    },
+    {
+      "reportId": 22287,
+      "period": "1404-08",
+      "unitHeader": "میلیون ریال",
+      "unitBasis": "header+arithmetic",
+      "monthAmount": 36479151,
+      "yearToDateAmount": 232144823,
+      "publicDossierDocumentAnchor": "https://codal.ir/Reports/Decision.aspx?LetterSerial=icS2aL75QQQaQQQlYarzRGoYIYew%3d%3d&rt=0&let=58&ct=0&ft=-1",
+      "archivedWorkbookBinding": {
+        "reportId": 22287,
+        "symbol": "اروند",
+        "periodEnd": "1404-08-30",
+        "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=icS2aL75QQQaQQQlYarzRGoYIYew%3d%3d&rt=0&let=58&ct=0&ft=-1#pv4",
+        "sourceRef": "https://excel.codal.ir/service/Excel/GetAll/icS2aL75QQQaQQQlYarzRGoYIYew%3d%3d/0",
+        "parserVersion": 4,
+        "htmlSha256": "65e91e6f3127006d0e2ea6685c7f987d824aa41e0552d73a6edd966c4f82b2d9"
+      },
+      "productRows": [
+        {
+          "product_name": "کلر",
+          "market": "داخلی",
+          "sales_amount": 2233444
+        },
+        {
+          "product_name": "کاستيک",
+          "market": "داخلی",
+          "sales_amount": 13461678
+        },
+        {
+          "product_name": "آب ژاول",
+          "market": "داخلی",
+          "sales_amount": 4053
+        },
+        {
+          "product_name": "اتيلن دي کلرايد",
+          "market": "داخلی",
+          "sales_amount": 1039322
+        },
+        {
+          "product_name": "پلي وينيل کلرايد-سوسپانسيون",
+          "market": "داخلی",
+          "sales_amount": 16002249
+        },
+        {
+          "product_name": "پلي وينيل کلرايد-امولاسيون",
+          "market": "داخلی",
+          "sales_amount": 1691053
+        },
+        {
+          "product_name": "اتيلن دي کلرايد",
+          "market": "صادراتی",
+          "sales_amount": 1308103
+        },
+        {
+          "product_name": "پلي وينيل کلرايد-سوسپانسيون",
+          "market": "صادراتی",
+          "sales_amount": 806842
+        },
+        {
+          "product_name": "پلي وينيل کلرايد-امولاسيون",
+          "market": "صادراتی",
+          "sales_amount": 11753
+        },
+        {
+          "product_name": "تخفيفات",
+          "market": "نامشخص",
+          "sales_amount": -79346
+        }
+      ],
+      "independentHistoryPoint": {
+        "period": "1404-08",
+        "amount": 36479151,
+        "unit": "میلیون ریال",
+        "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=icS2aL75QQQaQQQlYarzRGoYIYew%3d%3d&rt=0&let=58&ct=0&ft=-1",
+        "publishedAt": "۱۴۰۴/۱۰/۰۶",
+        "capturedAt": "2026-12-06T08:09:17.426119+00:00",
+        "amendment": true,
+        "reportId": 22287
+      },
+      "historyCheckedAt": "2026-12-06T20:42:27.746Z",
+      "historyReadState": "fresh"
+    }
+  ],
+  "chartCheck": "The two public symbol-history responses expose both chart points with matching month, amount, unit and document URL. Rendered HTML exposed the summary and both document anchors. The initial HTTP-only check did not exercise a chart click. See subsequentBrowserCheck for the mobile browser result.",
+  "officialSourceRead": "Direct Decision.aspx on codal.ir and www.codal.ir and the two excel.codal.ir workbooks timed out. The published portfolio dossier supplies workbook digests and per-product amounts. These are stored witnesses; official bytes were not independently downloaded in this session.",
+  "remainingUnitReview": {
+    "boardMembership": "reported-outside",
+    "publicScreenRow": {
+      "symbol": "فرود",
+      "industry": null,
+      "eligible": true,
+      "reason": "ماه هم‌دورهٔ سال قبل: واحد مبلغ فروش قابل تطبیق نیست",
+      "current": {
+        "period": "1405-08",
+        "amount": 8073177,
+        "unit": "میلیون ریال",
+        "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=ohBUeNAbKOOObOOOHManqXU6WJJA%3d%3d&rt=0&let=58&ct=0&ft=-1",
+        "publishedAt": "1405/09/04",
+        "capturedAt": "2026-11-25T17:12:45.184139+00:00",
+        "amendment": false,
+        "reportId": 17587
+      },
+      "previous": null,
+      "growth": null,
+      "passed": null,
+      "unitReview": [
+        {
+          "reportId": 2840,
+          "symbol": "فرود",
+          "periodEnd": "1404-08-30",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=4h4AICkEmTcCajKu5rA6pg%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "amendment": true
+        }
+      ]
+    },
+    "n30Unavailable": {
+      "unitUnknown": 1,
+      "latestPeriod": "1404-08-30"
+    },
+    "checkedHistory": {
+      "symbol": "فرود",
+      "points": [
+        {
+          "period": "1404-06",
+          "amount": 5212328,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=GqlOOObOOOPmHQqKC4d2ahjnAjAQ%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "۱۴۰۴/۰۹/۲۵",
+          "capturedAt": "2026-12-06T16:15:33.505049+00:00",
+          "amendment": true,
+          "reportId": 22786
+        },
+        {
+          "period": "1404-07",
+          "amount": 5491385,
+          "unit": "میلیون ریال",
+          "sourceUrl": "https://codal.ir/Reports/Decision.aspx?LetterSerial=3G9JvZurqBrs6QQQaQQQtCxv1rAw%3d%3d&rt=0&let=58&ct=0&ft=-1",
+          "publishedAt": "۱۴۰۴/۱۰/۰۱",
+          "capturedAt": "2026-12-06T16:19:31.235931+00:00",
+          "amendment": true,
+          "reportId": 22787
+        }
+      ],
+      "checkedAt": "2026-12-06T20:42:27.656Z",
+      "readState": "fresh"
+    },
+    "officialRead": "Canonical prior-period amendment timed out; report unit remains unverified."
+  },
+  "sourceResponses": {
+    "arvand-1405.html": {
+      "url": "https://arashsafari.org/symbol/%D8%A7%D8%B1%D9%88%D9%86%D8%AF?period=1405-08#fundamental",
+      "httpStatus": 200,
+      "sha256": "58a5e44091fe7584c7328c7514020d5e8542b9f50929c2f629e4e46ad1f74c8c",
+      "localReadCompletedUtc": "2026-12-06T20:41:56.237712+00:00"
+    },
+    "arvand-history.json": {
+      "url": "https://arashsafari.org/api/screener/monthly-sales?period=1405-08&symbol=%D8%A7%D8%B1%D9%88%D9%86%D8%AF",
+      "httpStatus": 200,
+      "sha256": "0f0e54caa0f3be23c7460b7a9534d49f5df427930758562a1ffc5495d41ceb81",
+      "localReadCompletedUtc": "2026-12-06T20:41:55.277721+00:00"
+    },
+    "arvand-1404-history.json": {
+      "url": "https://arashsafari.org/api/screener/monthly-sales?period=1404-08&symbol=%D8%A7%D8%B1%D9%88%D9%86%D8%AF",
+      "httpStatus": 200,
+      "sha256": "203839a11f9fc0b7594f473580c341eb7afa84acbcf3ff7e1b895a768a158758",
+      "localReadCompletedUtc": "2026-12-06T20:42:27.901392+00:00"
+    },
+    "forood-1404.html": {
+      "url": "https://arashsafari.org/symbol/%D9%81%D8%B1%D9%88%D8%AF?period=1404-08#fundamental",
+      "httpStatus": 200,
+      "sha256": "91144f2b3ad6caa3095474aa519dcc24f264fbbb9cdbe4faf0fed7d72082812e",
+      "localReadCompletedUtc": "2026-12-06T20:42:29.465376+00:00"
+    },
+    "forood-1404-history.json": {
+      "url": "https://arashsafari.org/api/screener/monthly-sales?period=1404-08&symbol=%D9%81%D8%B1%D9%88%D8%AF",
+      "httpStatus": 200,
+      "sha256": "9aef699a0f7f055b37a05b67cc86cc00130fb48f9142616180fe6ff02e729a9e",
+      "localReadCompletedUtc": "2026-12-06T20:42:27.811393+00:00"
+    }
+  },
+  "subsequentBrowserCheck": {
+    "testedAtUtc": "2026-12-06T20:47:34Z",
+    "environment": "arashsafari.org production, 674448d4",
+    "browser": "Chromium, iPhone 13 emulation, CSS width 390",
+    "screenRequestId": "iad1::iad1::qzqx7-1796590055687-541421a079f3",
+    "symbols": [
+      "اروند",
+      "شغدیر"
+    ],
+    "industry": "محصولات شیمیایی",
+    "period": "1405-08",
+    "minGrowth": 40,
+    "clicked": {
+      "series": "اروند",
+      "period": "1405-08",
+      "amount": 90940469,
+      "unit": "میلیون ریال",
+      "sourceHref": "https://codal.ir/Reports/Decision.aspx?LetterSerial=qYbqtoavTzGZ3jMww2aUow%3d%3d&rt=0&let=58&ct=0&ft=-1"
+    },
+    "formRetest": "Changed 1405-07 / 20 to 1405-08 / 40 using the form and repeated the same two-company selection and chart tap.",
+    "screenshot": "arvand-shaghadir-mobile.jpg",
+    "screenshotSha256": "8060ebcc0358ab829412ed2ff4615278113fb2ee226b5acdd4710c49ab6b1d30",
+    "directOfficialHtml": "Both official filing navigations timed out after 18 s from browser egress."
+  }
+}
