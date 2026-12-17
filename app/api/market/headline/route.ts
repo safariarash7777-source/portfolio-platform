@@ -6,9 +6,9 @@ import { readPublicHeadlines } from "@/lib/public-headlines.server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(request?: Request) {
+export async function GET(request: Request) {
   const stored = await readPublicHeadlines().catch(() => null);
-  const probe = request?.headers.get("x-market-check");
+  const probe = request.headers.get("x-market-check");
   const headers = new Headers({ "Cache-Control": "private, no-store, max-age=0" });
   if (probe && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(probe)) {
     headers.set("X-Market-Check", probe);
