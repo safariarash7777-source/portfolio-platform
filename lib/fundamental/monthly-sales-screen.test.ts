@@ -99,3 +99,25 @@ test("N31 only explains exclusion with matching template, never creates a sales 
   }
   assert.doesNotMatch(selectPoint("1405-08",[doc],[item]).reason!,expected);
 });
+
+test("same-day amendments may recover their own official clock across parser versions", () => {
+  const a = { ...now, title: now.title+" (اصلاحیه)", publicationTime:"۱۱:۱۲:۰۰", unit:null };
+  const b = { ...a, id:5, source_url:a.source_url.replace("Serial=1","Serial=5"), publicationTime:"10:33:31", amount:19 };
+  const a3 = { ...a, id:30, parser:"3", source_url:a.source_url+"#pv3", publicationTime:null, unit:"میلیون ریال" };
+  const b3 = { ...b, id:31, parser:"3", source_url:b.source_url+"#pv3", publicationTime:null, unit:"میلیون ریال" };
+  const pick = (...xs: SalesFiling[]) => selectPoint("1405-07",xs,[]).point;
+  const chosen = pick(b,a,b3,a3);
+  assert.equal(chosen?.reportId,30);
+  assert.equal(chosen?.publicationEvidenceId,1);
+  assert.equal(chosen?.amount,150);
+  assert.equal(chosen?.publishedAt,"1405/08/05 11:12:00");
+  assert.deepEqual(pick(b3,a3,a,b),chosen);
+  assert.equal(pick(b3,a3,a),null);
+  for (const change of [{ symbol:"ب" }, {reportSymbol:"ب"}, {reportPeriod:"1405-06-31"},
+    {months:"3"}, {title:"اصلاحیه"}, {publicationDate:"1405/08/04"}, {publicationTime:"25:73:01"},
+    {publicationTime:"10:33:31"}, {source_url:a.source_url+"&LetterSerial=1"}]) {
+    assert.equal(pick({...a,...change},b,a3,b3),null);
+  }
+  assert.equal(pick(a,{...a,id:10,publicationTime:"11:12:01"},b,b3,a3),null);
+  assert.equal(pick(a,b,{...a3,unit:null},b3),null);
+});

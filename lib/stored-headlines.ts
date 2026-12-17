@@ -93,30 +93,64 @@ const query = new URLSearchParams({
   limit: "1",
 });
 
+export interface HeadlineFailure {
+  stage: "configuration" | "headers" | "http" | "body" | "snapshot";
+  reason: "missing" | "transport" | "deadline" | "status" | "invalid" | "cancelled";
+  http: number | null;
+  elapsedMs: number;
+  attempts: number;
+}
+
 /** Reads a single compact JSON projection via the same generated public database bindings as Production. */
 export async function readStoredMarketHeadline(
-  options: { read?: typeof fetch; signal?: AbortSignal; environment?: { url?: string; anon?: string } } = {},
+  options: { onFailure?: (info: HeadlineFailure) => void; read?: typeof fetch; signal?: AbortSignal; environment?: { url?: string; anon?: string } } = {},
 ): Promise<StoredMarketHeadline | null> {
   const { url, anon } = options.environment ?? {
     url: process.env.NEXT_PUBLIC_SUPABASE_URL,
     anon: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   };
-  if (!url || !anon) return null;
+  const start = performance.now();
+  let stage: HeadlineFailure["stage"] = "configuration";
+  let http: number | null = null;
+  let attempts = 0;
+  let reported = false;
+  function failed(reason: HeadlineFailure["reason"]) {
+    if (!reported) {
+      reported = true;
+      options.onFailure?.({ stage, reason, http, attempts, elapsedMs: Math.round(performance.now() - start) });
+    }
+    return null;
+  }
+  if (!url || !anon) return failed("missing");
+  stage = "headers";
   try {
     return await withDeadline(async (signal) => {
       const response = await fetchStoredMarketRows(
         url.replace(/\/+$/, "") + "/rest/v1/ir_market_snapshots?" + query,
         { headers: { apikey: anon, Authorization: "Bearer " + anon, Accept: "application/json" }, cache: "no-store", signal },
-        options.read,
+        (input, init) => { attempts++; return (options.read ?? fetch)(input, init); },
         1600,
       );
-      if (!response.ok) return null;
+      signal.throwIfAborted();
+      http = response.status;
+      if (!response.ok) {
+        stage = "http";
+        return failed("status");
+      }
+      stage = "body";
       const rows: unknown = await response.json();
+      signal.throwIfAborted();
+      stage = "snapshot";
       const snapshot = Array.isArray(rows) && rows.length === 1 ? record(rows[0]) : null;
-      return snapshot ? buildStoredMarketHeadline(snapshot, Date.now()) : null;
+      if (!snapshot) return failed("invalid");
+      const frame = buildStoredMarketHeadline(snapshot, Date.now());
+      if (!frame.receivedAt || !frame.metrics.some(m => m.value !== null)) return failed("invalid");
+      return frame;
     }, 4200, options.signal);
-  } catch {
-    return null;
+  } catch (error) {
+    if (options.signal?.aborted) return failed("cancelled");
+    if (error instanceof Error && error.name === "DeadlineError") return failed("deadline");
+    return failed(error instanceof SyntaxError ? "invalid" : "transport");
   }
 }
 
