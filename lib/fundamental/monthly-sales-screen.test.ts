@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { jalaliYmdToGregorian } from "../core/jalali";
-import { monthlySalesScreen, salesHistory, type SalesFiling } from "./monthly-sales-screen";
+import { selectPoint, monthlySalesScreen, salesHistory, type SalesFiling } from "./monthly-sales-screen";
 
 const stocks=[{id:"الف",industryId:27},{id:"ب",industryId:57},{id:"ج",industryId:13}];
 function filing(period:string,id:number,amount:number):SalesFiling {
@@ -80,4 +80,22 @@ test("outside population applies source and same-month rules independently, incl
  const board=run(rows,notices);
  assert.equal(board.coverage.outsideRoster,2); assert.equal(board.coverage.universe,3);
  assert.equal(board.rows.some(r=>outside.rows.some(x=>x.symbol===r.symbol)),false);
+});
+
+test("N31 only explains exclusion with matching template, never creates a sales point",()=>{
+  const doc = filing("1405-08",1,100);
+  const item = {symbol:doc.symbol,title:doc.title,link:doc.source_url.replace("let=58","let=8"),report_code:"ن-۳۱"};
+  const expected = /پرتفوی/;
+  for (const code of ["ن-۳۱","ن-31","ن-٣١"]) {
+    const r = selectPoint("1405-08",[],[{...item,report_code:code}]);
+    assert.equal(r.point,null);
+    assert.match(r.reason!,expected);
+  }
+  for(const other of [{...item,report_code:null},{...item,link:doc.source_url},
+    {...item,link:item.link+"&let=58"},{...item,link:item.link+"&LetterSerial=duplicate"}]) {
+    const r=selectPoint("1405-08",[],[item,other]);
+    assert.equal(r.point,null);
+    assert.doesNotMatch(r.reason!,expected);
+  }
+  assert.doesNotMatch(selectPoint("1405-08",[doc],[item]).reason!,expected);
 });

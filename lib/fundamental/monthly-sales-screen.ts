@@ -20,7 +20,7 @@ export interface SalesFiling {
   measure: string | null; months: string | null; parser: string | null;
   publicationDate: string | null; publicationTime: string | null; captured_at: string | null;
 }
-export interface SalesNotice { symbol: string; title: string; link: string }
+export interface SalesNotice { report_code?: string | null; symbol: string; title: string; link: string }
 export interface UnitReview { reportId: number; symbol: string; periodEnd: string; sourceUrl: string; amendment: boolean }
 export interface ScreenRow {
   unitReview?: UnitReview[];
@@ -81,6 +81,18 @@ function pub(row: SalesFiling) {
   return publishKey({ raw: { date_publish: row.publicationDate || undefined, time_publish: row.publicationTime || undefined } });
 }
 
+// A portfolio disclosure is never a sales observation. Require both the
+// regulatory filing code and the matching Codal template before explaining it.
+function isPortfolioNotice(n: SalesNotice): boolean {
+  if (typeof n.report_code !== "string" || latin(n.report_code.trim()) !== "ن-31") return false;
+  const safe = approvedCodalUrl(n.link);
+  if (!safe) return false;
+  const u = new URL(safe);
+  return u.pathname.toLowerCase() === "/reports/decision.aspx" &&
+    u.searchParams.getAll("let").length === 1 && u.searchParams.get("let") === "8" &&
+    u.searchParams.getAll("LetterSerial").length === 1 && !!u.searchParams.get("LetterSerial")?.trim();
+}
+
 export function selectPoint(period: string, filings: SalesFiling[], notices: SalesNotice[]): { point: SalesPoint | null; reason: string | null; unitReview?: UnitReview } {
   const fail = (reason: string) => ({ point: null, reason });
   const docs = new Map<string, SalesFiling>();
@@ -97,6 +109,9 @@ export function selectPoint(period: string, filings: SalesFiling[], notices: Sal
   const versions = [...docs.values()];
   const amendments = versions.filter(row => isAmendmentTitle(row.title));
   const candidates = amendments.length ? amendments : versions;
+  if (!versions.length && notices.length && notices.every(isPortfolioNotice)) {
+    return fail("اطلاعیهٔ ن‌۳۱ مربوط به پرتفوی است. برای مقایسهٔ فروش محصول به گزارش ن‌۳۰ نیاز داریم.");
+  }
   if (notices.some(n => {
     const ref = documentRef(n.link);
     return (!ref || !docs.has(ref.serial)) && (!amendments.length || isAmendmentTitle(n.title));

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { browserPollEnvironment, startVisiblePoll } from "@/lib/visible-poll";
+import { encodeRibbon, pollHeadline, reconcileHeadline } from "@/lib/headline-poll";
 import type { readStoredHeadlines } from "@/lib/stored-headlines";
 
 type Snapshot = Awaited<ReturnType<typeof readStoredHeadlines>>;
@@ -22,19 +23,16 @@ export default function StoredMarketRibbon({ initial }: { initial: Snapshot | nu
   const [readFailed, setReadFailed] = useState(!initial);
   useEffect(() => startVisiblePoll(async (signal) => {
     try {
-      const response = await fetch("/api/market/headline", { signal, cache: "no-store" });
-      if (!response.ok) throw new Error("stored read failed");
-      const next: Snapshot = await response.json();
-      if (!Array.isArray(next.metrics) || !Number.isFinite(next.readAt)) throw new Error("invalid stored response");
+      const next = await pollHeadline(signal);
       if (signal.aborted) return;
-      setResult((previous) => previous && (previous.receivedAt ?? 0) > (next.receivedAt ?? 0) ? previous : next);
+      setResult(previous => reconcileHeadline(previous, next));
       setReadFailed(false);
     } catch {
       if (!signal.aborted) setReadFailed(true);
     }
   }, browserPollEnvironment(), 60_000, true), []);
   return (
-    <section aria-label="سنجه‌های اصلی بازار" dir="rtl" className="my-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
+    <section data-market-pulse-v1={initial ? encodeRibbon(initial) : undefined} aria-label="سنجه‌های اصلی بازار" dir="rtl" className="my-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
       {Object.entries(labels).map(([key, label]) => {
         const row = result?.metrics.find((item) => item.key === key);
         const value = row?.value;
