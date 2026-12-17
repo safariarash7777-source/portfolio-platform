@@ -9,6 +9,8 @@ export interface SalesPoint {
   unit: string;
   sourceUrl: string;
   publishedAt: string | null;
+  /** Parser row carrying the official clock, when it differs from reportId. */
+  publicationEvidenceId?: number;
   capturedAt: string | null;
   amendment: boolean;
   reportId: number;
@@ -20,7 +22,7 @@ export interface SalesFiling {
   measure: string | null; months: string | null; parser: string | null;
   publicationDate: string | null; publicationTime: string | null; captured_at: string | null;
 }
-export interface SalesNotice { symbol: string; title: string; link: string }
+export interface SalesNotice { report_code?: string | null; symbol: string; title: string; link: string }
 export interface UnitReview { reportId: number; symbol: string; periodEnd: string; sourceUrl: string; amendment: boolean }
 export interface ScreenRow {
   unitReview?: UnitReview[];
@@ -81,6 +83,44 @@ function pub(row: SalesFiling) {
   return publishKey({ raw: { date_publish: row.publicationDate || undefined, time_publish: row.publicationTime || undefined } });
 }
 
+// A portfolio disclosure is never a sales observation. Require both the
+// regulatory filing code and the matching Codal template before explaining it.
+function isPortfolioNotice(n: SalesNotice): boolean {
+  if (typeof n.report_code !== "string" || latin(n.report_code.trim()) !== "ن-31") return false;
+  const safe = approvedCodalUrl(n.link);
+  if (!safe) return false;
+  const u = new URL(safe);
+  return u.pathname.toLowerCase() === "/reports/decision.aspx" &&
+    u.searchParams.getAll("let").length === 1 && u.searchParams.get("let") === "8" &&
+    u.searchParams.getAll("LetterSerial").length === 1 && !!u.searchParams.get("LetterSerial")?.trim();
+}
+
+// A reparse can lose raw.time_publish. Recover only the clock for the same
+// official document. Receipt order, ID order and feed.sent_time are not clocks.
+function clockEvidence(row: SalesFiling, filings: SalesFiling[]) {
+  const ref = documentRef(row.source_url);
+  if (!ref || new URL(ref.url).searchParams.getAll("LetterSerial").length !== 1) return null;
+  const day = validJalali(latin(row.publicationDate ?? "").trim());
+  if (!day) return null;
+  let witness: { key: string; id: number } | null = null;
+  for (const other of filings) {
+    const linked = documentRef(other.source_url);
+    if (linked?.serial !== ref.serial) continue;
+    if (linked.url !== ref.url || issuerKey(other.symbol) !== issuerKey(row.symbol) ||
+        issuerKey(other.reportSymbol || "") !== issuerKey(row.reportSymbol || "") ||
+        row.storedPeriod !== other.storedPeriod || row.reportPeriod !== other.reportPeriod ||
+        Number(other.months) !== 1 || other.title !== row.title ||
+        validJalali(latin(other.publicationDate ?? "").trim()) !== day) return null;
+    if (!other.publicationTime?.trim()) continue;
+    const key = pub(other);
+    if (!key || (witness && witness.key !== key)) return null;
+    if (!witness || other.id === row.id || (witness.id !== row.id && other.id < witness.id)) {
+      witness = { key, id: other.id };
+    }
+  }
+  return witness;
+}
+
 export function selectPoint(period: string, filings: SalesFiling[], notices: SalesNotice[]): { point: SalesPoint | null; reason: string | null; unitReview?: UnitReview } {
   const fail = (reason: string) => ({ point: null, reason });
   const docs = new Map<string, SalesFiling>();
@@ -97,12 +137,16 @@ export function selectPoint(period: string, filings: SalesFiling[], notices: Sal
   const versions = [...docs.values()];
   const amendments = versions.filter(row => isAmendmentTitle(row.title));
   const candidates = amendments.length ? amendments : versions;
+  if (!versions.length && notices.length && notices.every(isPortfolioNotice)) {
+    return fail("اطلاعیهٔ ن‌۳۱ مربوط به پرتفوی است. برای مقایسهٔ فروش محصول به گزارش ن‌۳۰ نیاز داریم.");
+  }
   if (notices.some(n => {
     const ref = documentRef(n.link);
     return (!ref || !docs.has(ref.serial)) && (!amendments.length || isAmendmentTitle(n.title));
   })) return fail("اطلاعیهٔ این دوره هنوز تطبیق و پردازش نشده است");
   if (!candidates.length) return fail(missing);
   let row = candidates[0];
+  let witness: ReturnType<typeof clockEvidence> = null;
   if (candidates.length > 1) {
     if (!amendments.length) return fail(ambiguous);
     const dated = candidates.map(filing => ({
@@ -112,11 +156,14 @@ export function selectPoint(period: string, filings: SalesFiling[], notices: Sal
     dated.sort((a,b) => b.day!.localeCompare(a.day!));
     const latest = dated.filter(entry => entry.day === dated[0].day).map(entry => entry.filing);
     if (latest.length > 1) {
-      if (latest.some(filing => !pub(filing))) return fail(ambiguous);
-      latest.sort((a,b) => pub(b)!.localeCompare(pub(a)!));
-      if (pub(latest[0]) === pub(latest[1])) return fail(ambiguous);
+      const clocks = latest.map(filing => ({ filing, clock: clockEvidence(filing, filings) }));
+      if (clocks.some(x => !x.clock)) return fail(ambiguous);
+      clocks.sort((a, b) => b.clock!.key.localeCompare(a.clock!.key));
+      if (clocks[0].clock!.key === clocks[1].clock!.key) return fail(ambiguous);
+      row = clocks[0].filing;
+      witness = clocks[0].clock;
     }
-    row = latest[0];
+    if (!witness) row = latest[0];
   }
   const nextMonthStart = jalaliYmdToGregorian(monthOffset(period, 1) + "-01");
   const endOfCalendarMonth = nextMonthStart ? new Date(Date.parse(nextMonthStart + "T00:00:00Z") - 86400000).toISOString().slice(0, 10) : null;
@@ -138,7 +185,8 @@ export function selectPoint(period: string, filings: SalesFiling[], notices: Sal
   }
   if (typeof row.amount !== "number" || !Number.isSafeInteger(row.amount) || row.amount < 0) return fail("مبلغ فروش همان ماه معتبر نیست");
   return { point: { period, amount: row.amount, unit: "میلیون ریال", sourceUrl: documentRef(row.source_url)!.url,
-    publishedAt: pub(row) ?? row.publicationDate, capturedAt: row.captured_at, amendment: isAmendmentTitle(row.title), reportId: row.id }, reason: null };
+    ...(witness && witness.id !== row.id ? { publicationEvidenceId: witness.id } : {}),
+    publishedAt: witness?.key ?? pub(row) ?? row.publicationDate, capturedAt: row.captured_at, amendment: isAmendmentTitle(row.title), reportId: row.id }, reason: null };
 }
 
 function group<T extends {symbol:string}>(rows:T[], period:(row:T)=>string|null) {
