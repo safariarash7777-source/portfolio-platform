@@ -57,7 +57,7 @@ export function loginPageHost(signIn: SignIn, query = "") {
   runInNewContext(ts.transpileModule(readFileSync(filename, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React, esModuleInterop: true }, fileName: filename,
   }).outputText, {
-    exports: loaded.exports, React,
+    exports: loaded.exports, React, FormData: URLSearchParams,
     process: { env: {} },
     require(name: string) {
       if (name === "@/components/account/GoogleEntry") return { __esModule: true, default: () => null };
@@ -78,19 +78,21 @@ export function loginPageHost(signIn: SignIn, query = "") {
   });
   function mount() {
     const instance: Instance = { slots: [], effects: [], mounted: true, lateUpdates: 0 };
+    const inputs = new URLSearchParams();
     let tree: unknown;
     function render() {
       active = instance; index = 0;
-      const wrapper = loaded.exports.default();
-      const content = wrapper.props.children as Element;
-      tree = (content.type as (props: unknown) => unknown)(content.props);
+      tree = loaded.exports.default();
       instance.effects.splice(0).forEach(effect => effect());
     }
     const find = (type: string, predicate: (node: Element) => boolean = () => true) => {
       const node = elements(tree).find(item => item.type === type && predicate(item));
       assert.ok(node, "Page element missing: " + type); return node;
     };
-    const submitHandler = () => find("form").props.onSubmit as (event: { preventDefault(): void }) => Promise<void>;
+    const submitHandler = () => {
+      const submit = find("form").props.onSubmit as (event: { preventDefault(): void; currentTarget: URLSearchParams }) => Promise<void>;
+      return (event: { preventDefault(): void }) => submit({ ...event, currentTarget: inputs });
+    };
     const cleanup = () => instance.slots.forEach(slot => (slot as Effect)?.cleanup?.());
     render(); render();
     return {
@@ -98,7 +100,9 @@ export function loginPageHost(signIn: SignIn, query = "") {
       submit: () => submitHandler()({ preventDefault() {} }),
       fill(email = "fixture@example.test", password = "offline-test-only") {
         for (const [id, value] of [["login-email", email], ["login-password", password]]) {
-          (find("input", node => node.props.id === id).props.onChange as (event: unknown) => void)({ target: { value } });
+          const input = find("input", node => node.props.id === id);
+          inputs.set(String(input.props.name), value);
+          (input.props.onChange as (event: unknown) => void)({ target: { value } });
         }
         render();
       },

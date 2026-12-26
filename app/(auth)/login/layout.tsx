@@ -3,6 +3,9 @@ import Link from "next/link";
 import Logo from "@/components/ui/Logo";
 import styles from "./Login.module.css";
 
+// The first HTML response must contain the form and the validated return path.
+export const dynamic = "force-dynamic";
+
 export default function LoginLayout({ children }: { children: ReactNode }) {
   return (
     <main className={styles.page} dir="rtl">

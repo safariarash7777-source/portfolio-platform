@@ -12,3 +12,4 @@ require("../../app/(auth)/login/page.test.ts");
 require("../../app/(auth)/login/callback-error.test.ts");
 require("../../app/auth/callback/route.test.ts");
 require("../../components/account/returnPath.test.ts");
+require("../../app/auth/password/route.test.ts");

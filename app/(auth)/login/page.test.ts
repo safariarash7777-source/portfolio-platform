@@ -151,3 +151,19 @@ for (const destination of ["/admin/research?tab=notes#item", "/symbol/طلا?tab
     assert.deepEqual(host.navigation, [destination.startsWith("/admin/") || destination.startsWith("/symbol/") ? destination : "/dashboard"]);
   });
 }
+
+test("the first document has a usable POST form and the research return path", () => {
+  const page = loginPageHost(async () => ({ error: null }), "next=%2Fadmin%2Fresearch").mount();
+  assert.equal(page.find("form").props.method, "post");
+  assert.equal(page.find("form").props.action, "/auth/password");
+  assert.equal(page.find("input", n => n.props.name === "next").props.value, "/admin/research");
+  assert.equal(page.find("input", n => n.props.name === "email").props.autoComplete, "username");
+  assert.equal(page.find("input", n => n.props.name === "password").props.type, "password");
+  assert.doesNotMatch(page.html(), /در حال آماده‌سازی ورود/);
+});
+
+test("native failure messages are visible without reflecting arbitrary query content", () => {
+  const page = loginPageHost(async () => ({ error: null }), "error=login_unavailable&next=%2Fadmin%2Fresearch").mount();
+  assert.match(page.text(), /سرویس ورود پاسخ نداد/);
+  assert.equal(page.find("input", n => n.props.name === "next").props.value, "/admin/research");
+});
