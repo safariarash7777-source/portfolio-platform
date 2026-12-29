@@ -99,3 +99,21 @@ test("freshness expires on a cache hit even if the source is unchanged", async (
   clock += 1;
   assert.equal((await read("a", load)).metrics[2].state, "stale");
 });
+
+test("failure diagnostics distinguish header, status, body and empty 200 without logging credentials", async () => {
+  const cases: [typeof fetch, string, string, number | null][] = [
+    [async () => { throw new Error("secret-transport"); }, "headers", "transport", null],
+    [async () => new Response(null, { status: 502 }), "http", "status", 502],
+    [async () => new Response(null, { status: 503 }), "http", "status", 503],
+    [async () => new Response("<html>"), "body", "invalid", 200],
+    [async () => Response.json([{}]), "snapshot", "invalid", 200],
+  ];
+  for (const [read, stage, reason, http] of cases) {
+    const seen: unknown[] = [];
+    await assert.rejects(readStoredHeadlines({ read, environment: { url: "https://hidden.invalid", anon: "sensitive" },
+      onFailure: f => seen.push(f) }));
+    assert.equal(seen.length, 1);
+    assert.deepEqual(seen[0], { stage, reason, http, attempts: 1, elapsedMs: (seen[0] as { elapsedMs: number }).elapsedMs });
+    assert.doesNotMatch(JSON.stringify(seen), /sensitive|secret-transport|hidden/);
+  }
+});

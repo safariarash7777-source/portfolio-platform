@@ -33,7 +33,7 @@ export default function PublicMarketHeader({
             <p className={s.quality}>
               شاخص: {marketQualityLabel(availability.families.indices.state)}
               {availability.families.indices.validAt && (
-                <> · زمان شاخص در منبع: {formatJalali(availability.families.indices.validAt)}، {formatTehranClock(availability.families.indices.validAt)}</>
+                <> · زمان منبع شاخص در آخرین بارگذاری تابلو: {formatJalali(availability.families.indices.validAt)}، {formatTehranClock(availability.families.indices.validAt)}</>
               )}
               {" · "}سهام: {marketQualityLabel(availability.families.stocks.state)}
             </p>

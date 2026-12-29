@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { browserPollEnvironment, startVisiblePoll } from "@/lib/visible-poll";
+import { atDisplay, encodeRibbon, pollHeadline, reconcileHeadline } from "@/lib/headline-poll";
 import type { readStoredHeadlines } from "@/lib/stored-headlines";
 
 type Snapshot = Awaited<ReturnType<typeof readStoredHeadlines>>;
@@ -18,30 +19,36 @@ const sourceClock = (seconds: boolean) => new Intl.DateTimeFormat("fa-IR", {
 });
 
 export default function StoredMarketRibbon({ initial }: { initial: Snapshot | null }) {
-  const [result, setResult] = useState(initial);
+  const [result, setResult] = useState(() => initial ? atDisplay(initial) : null);
+  useEffect(() => {
+    const recheck = () => setResult(s => s ? atDisplay(s) : s);
+    const timer = setInterval(recheck, 15_000);
+    document.addEventListener("visibilitychange", recheck);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", recheck); };
+  }, []);
   const [readFailed, setReadFailed] = useState(!initial);
   useEffect(() => startVisiblePoll(async (signal) => {
     try {
-      const response = await fetch("/api/market/headline", { signal, cache: "no-store" });
-      if (!response.ok) throw new Error("stored read failed");
-      const next: Snapshot = await response.json();
-      if (!Array.isArray(next.metrics) || !Number.isFinite(next.readAt)) throw new Error("invalid stored response");
+      const next = await pollHeadline(signal);
       if (signal.aborted) return;
-      setResult((previous) => previous && (previous.receivedAt ?? 0) > (next.receivedAt ?? 0) ? previous : next);
+      setResult(previous => reconcileHeadline(previous, next));
       setReadFailed(false);
     } catch {
       if (!signal.aborted) setReadFailed(true);
     }
-  }, browserPollEnvironment(), 60_000, true), []);
+  }, { ...browserPollEnvironment(), now: () => performance.now() }, 60_000, true), []);
   return (
-    <section aria-label="سنجه‌های اصلی بازار" dir="rtl" className="my-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
+    <section data-market-pulse-v1={initial ? encodeRibbon(initial) : undefined} aria-label="سنجه‌های اصلی بازار" dir="rtl" className="my-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
       {Object.entries(labels).map(([key, label]) => {
         const row = result?.metrics.find((item) => item.key === key);
         const value = row?.value;
         const sourceAt = row?.sourceAt;
         const present = typeof value === "number" && Number.isFinite(value);
         const status = !present ? (readFailed ? "خواندن داده بازار ناموفق بود" : "مقدار معتبر در منبع موجود نیست")
-          : readFailed || row?.state !== "ready" ? "آخرین مقدار معتبر" : "آخرین نرخ منبع";
+          : row?.marketClosed === true && row.unit === "index"
+            ? (readFailed ? "بازار بسته · بازخوانی ناموفق" : "بازار بسته · آخرین شاخص")
+            : readFailed ? "آخرین مقدار معتبر · بازخوانی ناموفق"
+            : row?.state !== "ready" ? "آخرین مقدار معتبر" : "آخرین نرخ منبع";
         return (
           <article key={key} data-headline-key={key} data-source-at={sourceAt ?? undefined}
             className="min-w-0 rounded-xl border p-3" style={{ background: "var(--surface)", borderColor: "var(--line)" }}>

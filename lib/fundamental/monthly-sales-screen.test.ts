@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { jalaliYmdToGregorian } from "../core/jalali";
-import { monthlySalesScreen, salesHistory, type SalesFiling } from "./monthly-sales-screen";
+import { selectPoint, monthlySalesScreen, salesHistory, type SalesFiling } from "./monthly-sales-screen";
 
 const stocks=[{id:"الف",industryId:27},{id:"ب",industryId:57},{id:"ج",industryId:13}];
 function filing(period:string,id:number,amount:number):SalesFiling {
@@ -80,4 +80,44 @@ test("outside population applies source and same-month rules independently, incl
  const board=run(rows,notices);
  assert.equal(board.coverage.outsideRoster,2); assert.equal(board.coverage.universe,3);
  assert.equal(board.rows.some(r=>outside.rows.some(x=>x.symbol===r.symbol)),false);
+});
+
+test("N31 only explains exclusion with matching template, never creates a sales point",()=>{
+  const doc = filing("1405-08",1,100);
+  const item = {symbol:doc.symbol,title:doc.title,link:doc.source_url.replace("let=58","let=8"),report_code:"ن-۳۱"};
+  const expected = /پرتفوی/;
+  for (const code of ["ن-۳۱","ن-31","ن-٣١"]) {
+    const r = selectPoint("1405-08",[],[{...item,report_code:code}]);
+    assert.equal(r.point,null);
+    assert.match(r.reason!,expected);
+  }
+  for(const other of [{...item,report_code:null},{...item,link:doc.source_url},
+    {...item,link:item.link+"&let=58"},{...item,link:item.link+"&LetterSerial=duplicate"}]) {
+    const r=selectPoint("1405-08",[],[item,other]);
+    assert.equal(r.point,null);
+    assert.doesNotMatch(r.reason!,expected);
+  }
+  assert.doesNotMatch(selectPoint("1405-08",[doc],[item]).reason!,expected);
+});
+
+test("same-day amendments may recover their own official clock across parser versions", () => {
+  const a = { ...now, title: now.title+" (اصلاحیه)", publicationTime:"۱۱:۱۲:۰۰", unit:null };
+  const b = { ...a, id:5, source_url:a.source_url.replace("Serial=1","Serial=5"), publicationTime:"10:33:31", amount:19 };
+  const a3 = { ...a, id:30, parser:"3", source_url:a.source_url+"#pv3", publicationTime:null, unit:"میلیون ریال" };
+  const b3 = { ...b, id:31, parser:"3", source_url:b.source_url+"#pv3", publicationTime:null, unit:"میلیون ریال" };
+  const pick = (...xs: SalesFiling[]) => selectPoint("1405-07",xs,[]).point;
+  const chosen = pick(b,a,b3,a3);
+  assert.equal(chosen?.reportId,30);
+  assert.equal(chosen?.publicationEvidenceId,1);
+  assert.equal(chosen?.amount,150);
+  assert.equal(chosen?.publishedAt,"1405/08/05 11:12:00");
+  assert.deepEqual(pick(b3,a3,a,b),chosen);
+  assert.equal(pick(b3,a3,a),null);
+  for (const change of [{ symbol:"ب" }, {reportSymbol:"ب"}, {reportPeriod:"1405-06-31"},
+    {months:"3"}, {title:"اصلاحیه"}, {publicationDate:"1405/08/04"}, {publicationTime:"25:73:01"},
+    {publicationTime:"10:33:31"}, {source_url:a.source_url+"&LetterSerial=1"}]) {
+    assert.equal(pick({...a,...change},b,a3,b3),null);
+  }
+  assert.equal(pick(a,{...a,id:10,publicationTime:"11:12:01"},b,b3,a3),null);
+  assert.equal(pick(a,b,{...a3,unit:null},b3),null);
 });
