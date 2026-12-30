@@ -1,3 +1,4 @@
+import { isArsaOwner } from "@/lib/arsa/access.server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -164,12 +165,21 @@ export default async function DashboardPage() {
     targetState: memberSnapshot.targetState ?? "error",
   };
 
+  const researchLink = !profileRes.error && isArsaOwner(user, profileRes.data?.role) && (
+    <div dir="rtl" className="mx-auto w-full max-w-6xl px-4 pt-4">
+      <a href="/admin/arsa" className="btn btn-primary">
+        مرکز پژوهش آرسا <ArrowLeft size={16} aria-hidden="true" />
+      </a>
+    </div>
+  );
+
   // A failed read is not a new member or an empty risk history.
   if (profileRes.error || !profileRes.data || assessmentRes.error || scoreHistoryRes.error) {
     return (
       <>
         <Navbar />
         <main id="main-content" dir="rtl" className="mx-auto w-full max-w-6xl py-6 space-y-6">
+          {researchLink}
           <div role="alert" className="card p-6 space-y-4">
             <p>اطلاعات پروفایل یا سابقهٔ ارزیابی ریسک دریافت نشد. بخش ارزیابی ریسک تا بازیابی اطلاعات نمایش داده نمی‌شود؛ دفتر مالی شما در ادامه در دسترس است.</p>
             <a href="/dashboard" className="btn btn-outline">تلاش دوباره</a>
@@ -193,6 +203,7 @@ export default async function DashboardPage() {
     <>
       <Navbar />
       <main id="main-content" style={{ background: "var(--bg)", minHeight: "calc(100vh - 72px)" }}>
+        {researchLink}
         <DashboardClient
           userId={user.id}
           userEmail={user.email ?? ""}

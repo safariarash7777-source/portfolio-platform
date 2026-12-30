@@ -99,9 +99,11 @@ const NAV_GROUPS: NavGroup[] = [
 
 export default function AdminShell({
   userEmail,
+  showArsa = false,
   children,
 }: {
   userEmail: string;
+  showArsa?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -120,6 +122,7 @@ export default function AdminShell({
   }, [open]);
   const closeDrawer = () => { drawer.current?.close(); };
   const pathname = usePathname();
+  const inArsa = pathname === "/admin/arsa";
   const searchParams = useSearchParams();
   const router = useRouter();
   const tab = searchParams.get("tab") ?? "users";
@@ -154,12 +157,23 @@ export default function AdminShell({
   const handleLogout = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
+    if (inArsa) {
+      window.location.replace("/");
+      return;
+    }
     router.push("/");
     router.refresh();
   };
 
   const NavList = () => (
     <nav aria-label="ناوبری مدیریت" className="space-y-5">
+      {showArsa && (
+        <a href="/admin/arsa" aria-current={inArsa ? "page" : undefined}
+          className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold"
+          style={{ background: "var(--navy-deep)", color: "var(--text-on-navy)" }}>
+          <Telescope size={18} /> مرکز پژوهش آرسا
+        </a>
+      )}
       {NAV_GROUPS.map((group) => (
         <div key={group.key}>
           <p className="mb-1.5 px-3 text-[10px] font-bold" style={{ color: "var(--text-3)" }}>
@@ -255,6 +269,9 @@ export default function AdminShell({
         >
           <Menu size={20} />
         </button>
+        {showArsa && !inArsa && (
+          <a className="btn btn-ghost text-sm" href="/admin/arsa">پژوهش آرسا</a>
+        )}
         <Logo size={34} showText textVariant="navy" />
       </div>
 

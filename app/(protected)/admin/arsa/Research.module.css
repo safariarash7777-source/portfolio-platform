@@ -1,0 +1,124 @@
+.arsa {
+  max-width: 1040px;
+  margin-inline: auto;
+  font-size: .94rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.95;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.hero {
+  background: linear-gradient(110deg, var(--navy), var(--navy-deep) 85%);
+  color: #fff;
+  padding: clamp(18px, 3vw, 36px);
+  border-radius: 20px 20px 0 0;
+}
+.hero > div, .menu button, .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.hero > div { color: var(--gold-light); font-size: .83rem; }
+.hero h1 { font-size: clamp(1.35rem, 3vw, 2rem); color: inherit; margin: 4px 0; font-weight: 850; }
+.hero p { font-size: .89rem; color: #e2e8f0; margin: 0; }
+.menu {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 0 0 16px 16px;
+  overflow: hidden;
+}
+.menu button {
+  justify-content: center;
+  min-height: 56px;
+  padding: 8px 4px;
+  border-bottom: 3px solid transparent;
+  color: var(--text-2);
+}
+.menu button[aria-pressed=true] {
+  border-color: var(--gold);
+  color: var(--navy-ink);
+  font-weight: 800;
+}
+.choices { display: flex; flex-wrap: wrap; gap: 7px; margin-block: 20px; }
+.choices button {
+  min-height: 44px;
+  flex: 1 0 auto;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  color: var(--text-2);
+  background: var(--surface);
+  font-size: .92rem;
+}
+.arsa button:hover { background: var(--surface-2); }
+.choices button[aria-pressed=true] { color: white; background: var(--navy); border-color: var(--navy); }
+.arsa :is(button, summary, a):focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+.arsa article {
+  min-width: 0;
+  background: var(--surface);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  margin-top: 20px;
+  padding: clamp(14px, 3vw, 30px);
+}
+.arsa h2 { color: var(--heading); font-size: 1.14rem; font-weight: 800; }
+.arsa article p { color: var(--text-2); margin: 10px 0; }
+.arsa small, .arsa footer { color: var(--text-3); font-size: .84rem; }
+.arsa footer { padding: 18px 4px; }
+.arsa .note { color: var(--warning-ink); }
+.line, .summary, .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.summary { justify-content: flex-start; margin: 12px 0 18px; }
+.summary strong { font-size: clamp(1.5rem, 4vw, 2.15rem); line-height: 1.4; color: var(--heading); }
+.summary b { font-size: 1.1rem; }
+.up { color: var(--success); }
+.down { color: var(--danger); }
+.bar {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: 6.5em minmax(0,1fr) 7em;
+  font-size: .89rem;
+  margin-block: 7px;
+}
+.bar div { background: var(--surface-2); border-radius: 10px; }
+.bar i { display: block; height: 10px; border-radius: inherit; }
+.bar bdi { text-align: left; }
+.arsa details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
+.arsa summary {
+  padding: 9px 0;
+  cursor: pointer;
+  min-height: 44px;
+  color: var(--navy-ink);
+  font-weight: 700;
+}
+.link { text-decoration: underline; text-underline-offset: 4px; color: var(--navy-ink); min-height: 44px; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-block: 8px; }
+.metrics div { padding: 10px 14px; background: var(--surface-2); border-radius: 12px; }
+.metrics dt { color: var(--text-3); font-size: .84rem; }
+.metrics dd { font-weight: 800; text-align: right; }
+.row { border-top: 1px dashed var(--line); padding-block: 10px; }
+.row small { width: 100%; }
+.plot { width: 100%; color: var(--data-1); }
+.scroll { overflow-x: auto; margin-block: 12px; }
+.scroll table { width: 100%; text-align: right; font-size: .9rem; white-space: nowrap; }
+.scroll :is(td, th) { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.scroll thead { background: var(--surface-2); }
+.scroll th:first-child { position: sticky; right: 0; background: var(--surface); }
+@media (max-width: 560px) {
+  .menu button { flex-direction: column; font-size: .81rem; gap: 2px; }
+  .metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .metrics div { padding: 8px; }
+  .metrics dd { font-size: .87rem; }
+  .choices { margin-block: 14px; }
+  .choices button { flex-basis: 27%; padding-inline: 5px; }
+  .bar { grid-template-columns: 1fr auto; gap: 4px; }
+  .bar div { grid-column: 1 / -1; grid-row: 2; }
+}

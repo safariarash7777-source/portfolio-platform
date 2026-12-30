@@ -94,6 +94,10 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  if (pathname === '/admin/arsa' || pathname.startsWith('/admin/arsa/')) {
+    supabaseResponse.headers.set('Cache-Control', 'private, no-store, max-age=0, must-revalidate')
+    supabaseResponse.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive')
+  }
   return supabaseResponse
   }
   let deadline: ReturnType<typeof setTimeout> | undefined

@@ -1,3 +1,4 @@
+import { isArsaOwner } from "@/lib/arsa/access.server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/admin/AdminShell";
@@ -27,5 +28,5 @@ export default async function AdminLayout({
 
   if (profile?.role !== "admin") redirect("/dashboard");
 
-  return <AdminShell userEmail={user.email ?? ""}>{children}</AdminShell>;
+  return <AdminShell showArsa={isArsaOwner(user, profile.role)} userEmail={user.email ?? ""}>{children}</AdminShell>;
 }
